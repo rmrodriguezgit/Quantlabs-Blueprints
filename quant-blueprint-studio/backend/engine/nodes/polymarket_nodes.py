@@ -18,6 +18,7 @@ longer than ``timeout`` seconds per request.
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
 import time
@@ -549,6 +550,13 @@ def laya_question(window: str, text: str | None = None, risk: str | None = None,
 RISK_Q = 'Is there an elevated risk of volatility or a false breakout in the remaining minutes of the window, enough to reverse the current direction?'
 
 
+def reversal_risk(z_target: float | None) -> float | None:
+    """P(the side leading now loses at the close) ≈ Φ(−|z|) under a random walk; z already scales by √minutes left."""
+    if z_target is None or not np.isfinite(z_target):
+        return None
+    return float(.5 * math.erfc(abs(z_target) / math.sqrt(2)))
+
+
 def execution_policy(conf: float, risk: float | None, execute_at: float, escalate_at: float, max_risk: float) -> tuple[str, str]:
     """Three-tier policy: EXECUTE / ESCALATE (System 2) / CANCEL."""
     if conf >= execute_at and (risk is None or risk < max_risk):
@@ -816,6 +824,9 @@ def laya_updown(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = Non
         raise ValueError('Lookback 3–2000 barras, confianza mínima 0.5–0.99, pesos manual|calibrated|online.')
     execute_at, escalate_at, max_risk = float(p.get('execute_confidence', .80)), float(p.get('escalate_confidence', .50)), float(p.get('max_risk', .30))
     ask_risk = bool(p.get('ask_risk', True))
+    risk_source = str(p.get('risk_source', 'distance'))
+    if risk_source not in ('distance', 'laya', 'max'):
+        raise ValueError('Fuente de riesgo: distance (Φ(−|z|)), laya (noul) o max (la mayor de las dos).')
     if not (.5 <= escalate_at <= execute_at < 1 and 0 < max_risk <= 1):
         raise ValueError('Política: 0.5 ≤ confianza para escalar ≤ confianza para ejecutar < 1 y riesgo máximo en (0, 1].')
     risk = None
@@ -912,6 +923,13 @@ def laya_updown(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = Non
     conf = max(p_up, 1 - p_up)
     decision = 'UP' if p_up >= .5 else 'DOWN'
     actionable = conf >= threshold
+    risk_laya = risk
+    has_target = bool((meta.get('underlying') or {}).get('signal'))
+    risk_dist = reversal_risk(z['target']) if has_target else None
+    if risk_source == 'distance':
+        risk = risk_dist if risk_dist is not None else risk_laya
+    elif risk_source == 'max':
+        risk = max([r for r in (risk_dist, risk_laya) if r is not None], default=None)
     action, action_why = execution_policy(conf, risk, execute_at, escalate_at, max_risk)
     trace = [{'señal': k, 'z (log-odds)': round(z[k], 4), 'peso': round(w[k], 4), 'contribución': round(contrib[k], 4)} for k in SIGNALS]
     trace.append({'señal': 'bias', 'z (log-odds)': 1.0, 'peso': round(bias, 4), 'contribución': round(bias, 4)})
@@ -930,6 +948,7 @@ def laya_updown(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = Non
     out.attrs.update(frame.attrs)
     result = {'decision': decision, 'probability_up': round(p_up, 4), 'confidence': round(conf, 4), 'actionable': actionable,
               'action': action, 'action_reason': action_why, 'risk_high_volatility': None if risk is None else round(risk, 4),
+              'risk_source': risk_source, 'risk_distance': None if risk_dist is None else round(risk_dist, 4), 'risk_laya': None if risk_laya is None else round(risk_laya, 4),
               'policy': {'execute_confidence': execute_at, 'escalate_confidence': escalate_at, 'max_risk': max_risk},
               'horizon': window, 'market': meta.get('slug'), 'as_of': str(frame.index[-1]), 'weights': {**w, 'bias': bias},
               'weight_source': origin, 'signals': z, 'contributions': {**contrib, 'bias': bias}, 'laya': laya_detail,
@@ -943,7 +962,8 @@ def laya_updown(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = Non
         'notes': [
             f'Decisión {decision} para la ventana {window}: P(UP) = σ(bias + Σ wᵢ·zᵢ) = {p_up:.4f}. ' + ('Supera' if actionable else 'No supera') + f' la confianza mínima {threshold}.',
             f'Política de ejecución: {action} — {action_why}. Reglas: confianza ≥ {execute_at} y riesgo < {max_risk} → EXECUTE; ≥ {escalate_at} → ESCALATE (System 2); resto → CANCEL.'
-            + ('' if risk is not None else ' Sin pregunta de riesgo (Laya desactivado, Laya Signal con ask_risk=false o ask_risk=false aquí): solo cuenta la confianza.'),
+            + (f' Riesgo usado ({risk_source}): {risk:.3f} · distancia Φ(−|z|) = ' + ('—' if risk_dist is None else f'{risk_dist:.3f}') + ' · Laya noul = ' + ('—' if risk_laya is None else f'{risk_laya:.3f}') + '.'
+               if risk is not None else ' Sin medida de riesgo: solo cuenta la confianza.'),
             (f'Minuto {bucket + 1} de {n_buckets} ({elapsed:.0f}s transcurridos, tramos de {bucket_s}s): se usan los pesos de ese tramo.' if bucket is not None else 'Un único juego de pesos para toda la ventana.'),
             ('Aprendizaje en línea: al resolverse cada ventana, w ← w − lr·((p − y)·z + L2·w) con la decisión registrada antes del cierre. '
              + (f'Acierto últimas {learning["window"]}: {learning["hit_rate"]:.1%} vs mercado {learning["market_hit_rate"]:.1%}.' if learning and learning['hit_rate'] is not None and learning['market_hit_rate'] is not None else 'Aún sin ventanas resueltas.')) if source == 'online' else

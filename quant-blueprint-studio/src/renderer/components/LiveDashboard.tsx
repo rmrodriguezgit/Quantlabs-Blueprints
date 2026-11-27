@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import type { PolymarketSnapshot, StudyReport, UpDownDecision } from "../types/blueprint";
+import { ClosePrediction } from "./ClosePrediction";
 
 export interface LiveTick {
   time: string;
@@ -101,6 +102,8 @@ export function LiveDashboard({ ticks, history, live, running, refreshSeconds, n
           </button>
         </div>
       </header>
+
+      <ClosePrediction ticks={ticks} toClose={toClose} />
 
       {u && (
         <div className="live-price">

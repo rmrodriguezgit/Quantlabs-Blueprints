@@ -2641,3 +2641,17 @@ button.live-on { background: #f7768e33; border-color: #f7768e; }
 .repair-button.cerebro-fix { border-color: #bb9af7; color: #d6c4ff; }
 .repair-button.cerebro-fix:not(:disabled):hover { background: #bb9af722; }
 .validation-exec-error { margin: 6px 0; padding: 6px 8px; border-left: 3px solid #f7768e; background: #f7768e14; font-size: 12px; }
+
+/* Predicción al cierre (LAYA UP/DOWN) */
+.close-prediction { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 12px; border: 1px solid #ffffff1a; border-radius: 10px; padding: 12px; }
+.close-prediction.up { border-color: #9ece6a; background: #9ece6a10; }
+.close-prediction.down { border-color: #f7768e; background: #f7768e10; }
+.close-prediction .cp-main { display: grid; gap: 4px; align-content: start; font-size: 12px; }
+.close-prediction .cp-side { font-size: 40px; font-weight: 800; line-height: 1.05; }
+.close-prediction .cp-pct { font-size: 28px; font-weight: 700; }
+.close-prediction.up .cp-side { color: #9ece6a; } .close-prediction.down .cp-side { color: #f7768e; }
+.close-prediction .cp-clock { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.close-prediction .cp-action { font-weight: 600; }
+.close-prediction .cp-action.execute { color: #9ece6a; } .close-prediction .cp-action.escalate { color: #e0af68; } .close-prediction .cp-action.cancel { color: #f7768e; }
+.close-prediction .cp-foot { font-size: 11px; margin-top: 4px; }
+@media (max-width: 760px) { .close-prediction { grid-template-columns: 1fr; } }
