@@ -161,7 +161,12 @@ function Item({
     case "figure":
       return (
         <figure className="rv-figure">
-          {item.kind === "lines" && <LinesFigure data={item.data as unknown as LinesData} />}
+          {item.kind !== "ols_fit" && item.title && (
+            <figcaption className="rv-fig-title">{item.title}</figcaption>
+          )}
+          {item.kind === "lines" && (
+            <LinesFigure data={item.data as unknown as LinesData} />
+          )}
           {item.kind === "poly_curves" && (
             <PolyCurvesFigure data={item.data as unknown as PolyCurvesData} />
           )}
@@ -278,32 +283,21 @@ export function StudyReportSheet({
 /** Cierre del reporte imprimible: cautelas, siguientes pasos y glosario de lo usado. */
 export function ReportClosing({ reports }: { reports: StructuredReport[] }) {
   const cautions = [...new Set(reports.flatMap((r) => r.cautions))];
-  const steps = [...new Set(reports.flatMap((r) => r.next_steps))];
   const terms = new Map(
     reports.flatMap((r) => r.glossary ?? []).map((g) => [g.id, g]),
   );
   return (
     <>
-      {(cautions.length > 0 || steps.length > 0) && (
+      {cautions.length > 0 && (
         <section className="report-section">
           <header>
-            <h2>Cautelas y siguientes pasos</h2>
+            <h2>Cautelas</h2>
           </header>
           <ul className="sheet-list">
             {cautions.map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
-          {steps.length > 0 && (
-            <>
-              <h3 className="sheet-h">Siguiente paso sugerido</h3>
-              <ul className="sheet-list">
-                {steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </>
-          )}
         </section>
       )}
       {terms.size > 0 && (

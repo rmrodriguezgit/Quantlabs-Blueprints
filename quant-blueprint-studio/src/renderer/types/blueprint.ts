@@ -3196,6 +3196,7 @@ export function inputHandles(kind: Kind): Record<string, string> {
 
 export interface CustomPlot {
   id: string;
+  in_report?: boolean;
   title: string;
   origin?: string;
   colors?: Record<string, string>;

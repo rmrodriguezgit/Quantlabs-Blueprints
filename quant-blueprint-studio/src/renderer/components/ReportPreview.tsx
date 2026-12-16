@@ -124,8 +124,12 @@ export function ReportPreview({
   }, [result]);
   const ids = order(graph);
   const kinds = new Set(graph.nodes.map((n) => n.data.kind));
-  const concepts = TERMS.filter((t) =>
-    t.tools?.some((k) => kinds.has(k as never)),
+  const hasStructured = (result.studies ?? []).some((s) => s.report);
+  const concepts = TERMS.filter(
+    (t) =>
+      t.tools?.some((k) => kinds.has(k as never)) &&
+      // «Cómo leer las tablas» ya define MSE, RMSE y MAE en los reportes estructurados.
+      !(hasStructured && /\b(MSE|RMSE|MAE)\b/.test(t.title)),
   );
   const sources = graph.nodes
     .filter((n) => n.data.kind === "source" || n.data.kind === "portfolio_data")
@@ -308,11 +312,23 @@ export function ReportPreview({
                   />
                 </div>
               ))}
-              {figures && plots.length > 0 && (
+              {figures && plots.some((p) => !p.in_report) && (
                 <PlotDock
-                  plots={plots.map((p, i) => presentPlot(p, node, i))}
+                  plots={plots
+                    .filter((p) => !p.in_report)
+                    .map((p, i) => presentPlot(p, node, i))}
                   onInspect={() => undefined}
                 />
+              )}
+              {figures && plots.some((p) => p.in_report) && (
+                <p className="muted">
+                  Gráfico incluido en el reporte del modelo (paso anterior):{" "}
+                  {plots
+                    .filter((p) => p.in_report)
+                    .map((p) => p.title)
+                    .join(" · ")}
+                  .
+                </p>
               )}
             </section>
           );

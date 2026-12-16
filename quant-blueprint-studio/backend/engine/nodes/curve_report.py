@@ -33,7 +33,8 @@ def network_report(*, label: str, architecture: dict[str, Any] | None, activatio
     layers = [f'{l["operation"]} {l["input_shape"]}→{l["output_shape"]} ({l["parameters"]:,} par.)' for l in (architecture or {}).get('layers', [])]
     rep.card('data', 'Datos', f'{n} cierres mensuales; la entrada es la coordenada artificial −2…2 y el objetivo es Close centrado en la media de TR ({base:.5f}).',
              'La coordenada no tiene poder explicativo económico: la red sólo aproxima la forma de la serie.', 'muestra')
-    rep.metrics('data', [('Observaciones', n), *([('TR', a), ('VA', b - a), ('TE', n - b)] if temporal else [])], 'Tamaños')
+    if temporal:
+        rep.metrics('data', [('Observaciones', n), ('TR', a), ('VA', b - a), ('TE', n - b)], 'Tamaños')
     rep.card('method', 'Arquitectura', ' · '.join(layers) or label, f'{params:,} parámetros entrenables, activación {activation}. Con 256 unidades ReLU la red es un interpolador de tramos lineales muy flexible.')
     rep.card('method', 'Entrenamiento', f'{optimizer} · lr {lr:g} · L2 {l2:g} · lote {batch} · hasta {epochs} épocas · semilla {seed}' + (' · entradas estandarizadas con TR' if normalize else ''),
              'Con la misma semilla el resultado es reproducible; cambia la semilla para medir la variabilidad.')
@@ -86,7 +87,7 @@ def network_report(*, label: str, architecture: dict[str, Any] | None, activatio
     rep.reading = [f'La red ({params:,} parámetros) aprende una curva flexible: {"mejora" if skill > 0 else "no mejora"} a la línea base en {last} ({g(rm[last])} frente a {g(rows[-1][5])}, {abs(skill):.0%} {'menos' if skill > 0 else 'más'} de RMSE).',
                    ('Es una medida honesta: TE no intervino en el entrenamiento ni en la parada.' if temporal else 'Es una medida de muestra: con 256 unidades la red puede aproximar casi cualquier curva, por eso el error es bajo.'),
                    'Un MSE de entrenamiento que oscila entre épocas es normal con RMSprop; fíjate en la tendencia (media móvil), no en cada punto.']
-    rep.cautions = ['La coordenada es artificial: no hay relación económica que pronosticar.', 'PyTorch no reproduce bit a bit el Keras del libro; los errores serán parecidos, no idénticos.']
+    rep.cautions = ['La coordenada −2…2 es artificial: sirve para ver cómo se comportan los modelos, no para pronosticar.', 'PyTorch no reproduce bit a bit el Keras del libro; los errores serán parecidos, no idénticos.']
     rep.step('Compara con OLS y el evaluador de polinomios sobre los mismos datos.')
     rep.step('Prueba la evaluación temporal, L2 > 0 o menos unidades para ver el efecto en TE.')
     return rep.build()

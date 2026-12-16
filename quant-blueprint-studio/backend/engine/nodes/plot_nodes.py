@@ -142,4 +142,7 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
             'rows': [{x_key: row[x_key], **{column: row[column] for column in series}} for row in rows]}
 
     if line_rows is not None: result['line_rows']=line_rows
+    if isinstance(value,dict) and value.get('charts'):
+        idx=int(params.get('study_chart',0))
+        if 0<=idx<len(value['charts']) and value['charts'][idx].get('in_report'):result['in_report']=True  # el reporte ya incluye este gráfico
     return result

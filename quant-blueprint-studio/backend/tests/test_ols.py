@@ -177,7 +177,7 @@ class OLSTest(unittest.TestCase):
         for kind, params in (('ols', {}), ('poly_evaluator', {})):
             rep = run_curve(kind, params)['report']
             keys = [b['key'] for b in rep['blocks']]
-            self.assertEqual(keys, [k for k in ('data', 'method', 'results', 'diagnostics', 'synthesis', 'validation', 'conclusion') if k in keys])
+            self.assertEqual(keys, [k for k in ('data', 'method', 'results', 'diagnostics', 'validation', 'conclusion') if k in keys])
             self.assertTrue({'data', 'method', 'results', 'conclusion'} <= set(keys), kind)
             items = [i for b in rep['blocks'] for i in b['items']]
             self.assertTrue(all(i['status'] in {'exito', 'alerta', 'info', 'rechaza', 'no_rechaza'} for i in items if i['type'] == 'check'))

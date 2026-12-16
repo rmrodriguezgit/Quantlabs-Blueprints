@@ -78,17 +78,7 @@ class Report:
 
     def build(self) -> dict[str, Any]:
         """Síntesis automática: cada chequeo de diagnóstico/validación deja su «qué significa» una sola vez, en la síntesis."""
-        checks = [c for k in ('diagnostics', 'validation') for c in self.blocks[k] if c['type'] == 'check']
-        warn = [c['title'] for c in checks if c['status'] == 'alerta']
-        verdict = next((c.get('found', '') for c in self.blocks['conclusion'] if c['type'] == 'card' and c.get('title') == 'Veredicto'), '')
-        reading = ([f'Veredicto: {verdict}'] if verdict and verdict not in self.reading else []) + list(self.reading)
-        if checks:
-            reading.append(f'Chequeos: {len(checks) - len(warn)} de {len(checks)} en orden' + (f'; por revisar: {", ".join(warn)}.' if warn else ': ningún aviso.'))
-        self.reading = reading
-        synth = [{'type': 'check_ref', 'title': c['title'], 'status': c['status'], 'means': c.get('means', '')}
-                 for k in ('diagnostics', 'validation') for c in self.blocks[k] if c['type'] == 'check']
-        blocks = {k: ([{**c, 'means': ''} if c['type'] == 'check' else c for c in v] if k in ('diagnostics', 'validation') else v) for k, v in self.blocks.items()}
-        blocks['synthesis'] = [*blocks['synthesis'], *synth]
+        blocks = dict(self.blocks)  # cada chequeo conserva su «qué significa»: la síntesis aparte repetía los mismos títulos
         terms = list(dict.fromkeys(i['term'] for v in blocks.values() for i in v if i.get('term') in GLOSSARY))
         return {'title': self.title, 'blocks': [{'key': k, 'title': BLOCKS[k], 'items': [{kk: vv for kk, vv in i.items() if vv != ''} for i in v]} for k, v in blocks.items() if v],
                 'next_steps': self.steps, 'formulas': self.formulas, 'equation': self.equation, 'reading': self.reading, 'cautions': self.cautions,

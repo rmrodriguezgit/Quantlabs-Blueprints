@@ -2931,3 +2931,4 @@ button.live-on { background: #f7768e33; border-color: #f7768e; }
 .study-charts figcaption small{color:#8ea6bd;font-size:11px}
 .plot-dock .plot-title strong{color:#e8eef5}
 .plot-dock header small{color:#8ea6bd}
+.rv-fig-title{font-weight:600;font-size:13px;color:#e8eef5;margin:10px 0 4px}

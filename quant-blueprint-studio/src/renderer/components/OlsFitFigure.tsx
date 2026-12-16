@@ -139,9 +139,6 @@ export function OlsFitFigure({
   return (
     <figure className="ols-fit">
       <figcaption className="ols-fit-header">
-        <div className="ols-fit-equation">
-          {equation ?? `${data.y} sobre ${data.x}`}
-        </div>
         <div className="ols-fit-chips">
           {rSquared !== undefined && <span>R² {num(rSquared)}</span>}
           <span>σ̂ {num(data.sigma)}</span>

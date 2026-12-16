@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.2 — 2026-12-16
+
+- Reporte sin redundancias: se elimina el bloque «Síntesis» (cada chequeo conserva su «qué significa»), la lectura ya no repite el veredicto ni el resumen de chequeos, la ecuación aparece una sola vez, la tarjeta «Pendiente» y el cálculo del contraste no se repiten, la curva de aprendizaje pasa de tabla a figura y se retira el gráfico duplicado. Cierre con «Cautelas» sin duplicados y sin repetir los siguientes pasos; «Conceptos usados» omite lo que ya define «Cómo leer las tablas».
+- Reporte imprimible: los pasos Plot cuyo gráfico ya está en el reporte del modelo se sustituyen por una referencia; las figuras llevan título.
+
 ## v0.9.1 — 2026-12-16
 
 - Los nodos Plot (por ejemplo «Red · datos y curva» y «Red · MSE por época») usan el mismo motor Plotly que las figuras del reporte: ejes rotulados, leyenda, zoom, hover unificado y título legible en el Reporte imprimible. Las series largas y ruidosas añaden media móvil y escala log automática.

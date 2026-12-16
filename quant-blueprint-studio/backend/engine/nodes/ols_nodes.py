@@ -129,12 +129,18 @@ def _book(x: np.ndarray, y: np.ndarray, reg: np.ndarray, deg: int, p: dict[str, 
     charts = [chart(f'Sample data y regresión (grado {deg})', [{'x': float(x[i]), 'sample data': float(y[i]), 'regression': float(pred[i])} for i in order], ['sample data', 'regression'], 'x', 'scatter_line')]
     if rows:
         charts.append(chart(f'MSE al ampliar los datos (grado {ldeg})', rows, ['MSE'], 'samples'))
-    return {'text': '\n'.join(lines), 'rows': rows, 'charts': charts, 'mse': mse}
+    for c in charts:
+        c['in_report'] = True  # ya está como figura del reporte
+    return {'text': '\n'.join(lines), 'rows': rows, 'charts': charts, 'mse': mse, 'degree': ldeg if rows else 0}
 
 
 def _book_items(rep: R.Report, book: dict[str, Any]) -> None:
     if book['rows']:
-        rep.table('results', 'Curva de aprendizaje OLS', ['Muestras i', 'MSE (predicción con toda la muestra)'], [[r['samples'], r['MSE']] for r in book['rows']])
+        rows = book['rows']
+        rep.figure('results', 'lines', f'Curva de aprendizaje: MSE al ampliar los datos (grado {book["degree"]})', {'xtitle': 'Muestras usadas para ajustar', 'ytitle': 'MSE (predicción con toda la muestra)', 'ylog': True,
+                   'traces': [{'name': 'MSE', 'mode': 'lines', 'x': [r['samples'] for r in rows], 'y': [max(r['MSE'], 1e-12) for r in rows], 'color': '#4cc9f0', 'width': 3},
+                              {'name': 'Puntos de la tabla', 'mode': 'markers', 'x': [r['samples'] for r in rows], 'y': [max(r['MSE'], 1e-12) for r in rows], 'color': '#ffd166', 'size': 9}]},
+                   'muestra', f'Con pocas observaciones el MSE es enorme; baja al ampliar los datos hasta {rows[-1]["samples"]:.0f} filas ({rows[-1]["MSE"]:.3g}).')
 
 
 # ---------------------------------------------------------------- OLS simple
@@ -188,15 +194,13 @@ def _ols_report(res: Any, table: list[dict[str, Any]], m: dict[str, float], mode
     if robust:
         rep.formulas.append('HC3: V̂ = (X′X)⁻¹ [Σ xᵢxᵢ′ êᵢ² / (1 − hᵢᵢ)²] (X′X)⁻¹')
     rep.metrics('data', [('Respuesta (y)', y), ('Regresor (x)', x), ('Observaciones', a), ('Filas excluidas', dropped)])
-    rep.card('method', f'ŷ = β₀ + β₁·{x}', f'Recta que minimiza la suma de residuos al cuadrado con los {a} pares completos.', term='mco')
+    rep.card('method', 'Recta de mínimos cuadrados', f'Recta que minimiza la suma de residuos al cuadrado con los {a} pares completos.', term='mco')
     R.covariance_card(rep, cov)
     R.evaluation_card(rep, mode, a, b, n)
     cols, rows = R.coefficient_table(table, robust)
     rep.table('results', 'Estimación e inferencia', ['Término', 'Coeficiente', 'Error estándar', 'Estadístico t robusto' if robust else 'Estadístico t', 'p-valor', 'IC95 inferior', 'IC95 superior'], rows, 'coeficiente')
-    rep.card('results', f'Pendiente de {x}', f'β₁ = {R.g(slope, 3)} (IC 95 % de {R.g(ci[0])} a {R.g(ci[1])}).',
-             f'Cada unidad adicional de {x} se asocia, en promedio, con {R.g(abs(slope), 3)} unidades {"más" if slope > 0 else "menos"} de {y}. Es una asociación, no un efecto causal.', 'pendiente')
     formula = (f't robusto (HC3) = β̂ / ee_HC3(β̂) = {slope:.5g} / {se:.5g} = {t:.4f}; valores críticos de la normal estándar' if robust else f't = β̂ / ee(β̂) = {slope:.5g} / {se:.5g} = {t:.4f}, con {res.df_resid:g} gl')
-    rep.check('results', 'Contraste de la pendiente (H₀: β₁ = 0)', 'rechaza' if reject else 'no_rechaza', f'{formula}; valor crítico {crit:.2f}; p {shown_p}.', decision, 'contraste_t')
+    rep.check('results', 'Contraste de la pendiente (H₀: β₁ = 0)', 'rechaza' if reject else 'no_rechaza', f'{formula}; valor crítico {crit:.2f}; p {shown_p}.', f'IC 95 % de β₁: [{ci[0]:.4g}, {ci[1]:.4g}] ({"excluye" if reject else "incluye"} el cero). Detalle de la prueba abajo.', 'contraste_t')
     rep.steps_box('results', [
         ('Modelo', f'{y} = β₀ + β₁·{x} + u. La pregunta es si {x} se asocia linealmente con {y}, es decir, si β₁ es distinto de cero.'),
         ('Hipótesis', f'H₀: β₁ = 0 ({x} no se asocia linealmente con {y}) frente a Hₐ: β₁ ≠ 0 (prueba bilateral: interesa una asociación en cualquier dirección).'),
@@ -207,7 +211,7 @@ def _ols_report(res: Any, table: list[dict[str, Any]], m: dict[str, float], mode
         ('p-valor', f'p {shown_p}: probabilidad, si H₀ fuera cierta, de obtener un |t| al menos tan grande como el observado. IC 95 % de β₁: [{ci[0]:.4g}, {ci[1]:.4g}] ({"excluye" if reject else "incluye"} el cero).'),
         ('Decisión', 'Se rechaza H₀ al 5 %.' if reject else 'No se rechaza H₀ al 5 % (no rechazar no prueba que β₁ = 0).')], decision, reject, 'hipotesis')
     rep.figure('results', 'ols_fit', 'Recta ajustada, banda de confianza y residuos', _fit_figure(res, xa, ya, x, y), 'residuos')
-    rep.metrics('results', [('R²', float(res.rsquared)), ('R² ajustado', float(res.rsquared_adj)), ('AIC', float(res.aic)), ('BIC', float(res.bic))], term='r2')
+    rep.metrics('results', [('R² ajustado', float(res.rsquared_adj)), ('AIC', float(res.aic)), ('BIC', float(res.bic))], term='r2')
     cols, rows = R.error_table(table)
     rep.table('results', 'Errores por conjunto', cols, rows, 'mae')
     _book_items(rep, book)
@@ -217,7 +221,7 @@ def _ols_report(res: Any, table: list[dict[str, Any]], m: dict[str, float], mode
     R.diagnostic_checks(rep, m, outliers, a)
     if mode == 'temporal':
         R.generalization_checks(rep, table, base_rmse)
-    rep.card('conclusion', 'Veredicto', f'{"Hay" if reject else "No hay"} evidencia al 5 % de asociación lineal entre {x} y {y}; el modelo explica el {res.rsquared:.1%} de la variación de {y} en la muestra.', term='hipotesis')
+    rep.card('conclusion', 'Veredicto', f'{"Hay" if reject else "No hay"} evidencia al 5 % de asociación lineal entre {x} y {y}; R² = {res.rsquared:.1%} en la muestra.')
     rep.reading = [f'Ecuación: {y} ≈ {float(res.params[0]):.5g} {'+' if slope >= 0 else '−'} {abs(slope):.5g}·{x}. Por cada unidad más de {x}, {y} cambia {slope:+.5g} (IC 95 %: [{ci[0]:.4g}, {ci[1]:.4g}]).',
                    f'La pendiente {"es" if reject else "no es"} distinta de cero al 5 % (t = {t:.2f}, p {shown_p}): {"hay" if reject else "no hay"} evidencia de asociación lineal.',
                    f'R² = {res.rsquared:.3f}: la recta explica el {res.rsquared:.1%} de la variación de {y}; el {1 - res.rsquared:.1%} restante queda en los residuos.',
@@ -480,7 +484,7 @@ def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, i
     rep.equation = f'ŷ = ' + ' '.join([f'{c:+.4g}·x^{d_best - i}' if d_best - i else f'{c:+.4g}' for i, c in enumerate(np.polyfit(x[:a], y[:a], d_best))]) + f'   (grado {d_best}, objetivo Close − media)'
     rep.metrics('data', [('Observaciones', n), ('Grados comparados', hi - lo + 1), ('Objetivo', f'Close − media ({mean:.6g})'), ('Regresor', 'coordenada −2…2')] +
                 ([] if mode == 'in_sample' else [('TR / VA / TE', f'{a} / {b - a} / {n - b}')]))
-    rep.card('method', 'ŷ = β₀ + β₁·x + … + β_g·x^g', f'OLS sobre monomios de la coordenada, un modelo por grado ({lo}–{hi}), sin regularizar.',
+    rep.card('method', 'Modelo polinómico', f'OLS sobre monomios de la coordenada, un modelo por grado ({lo}–{hi}), sin regularizar.',
              'Cada grado añade un parámetro: el error de ajuste sólo baja, así que el grado se elige con datos que no se usaron para ajustar.')
     R.evaluation_card(rep, mode, a, b, n)
     rep.card('method', 'Cómo se elige el grado', f'Menor RMSE en {pick}; además se muestran AIC/BIC y el contraste F secuencial sobre las filas de ajuste.',
@@ -547,7 +551,7 @@ def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, i
     rep.reading = [f'Parsimonia (el menor grado casi igual de bueno): grado {parsimonious}. Criterios de información: AIC → {by_aic}, BIC → {by_bic}; si coinciden con el elegido, la decisión es robusta.',
                    ('Con evaluación temporal, subir el grado baja el error en TR pero VA y TE lo castigan: la cola del polinomio se dispara al extrapolar.' if mode == 'temporal' else 'En la misma muestra el error sólo baja con el grado: no mide pronóstico, sólo aproximación.'),
                    'Lee primero la figura de curvas: la línea gruesa es el grado elegido; los colores distintos permiten ver dónde los demás se separan de la serie.']
-    rep.cautions = ['La coordenada −2…2 es artificial: un buen ajuste no implica capacidad de pronóstico.', 'Los grados altos se ajustan al ruido y extrapolan muy mal fuera del rango de TR.']
+    rep.cautions = ['La coordenada −2…2 es artificial: sirve para ver cómo se comportan los modelos, no para pronosticar.', 'Los grados altos se ajustan al ruido y extrapolan muy mal fuera del rango de TR.']
     rep.card('conclusion', 'Veredicto', f'El grado {d_best} es el elegido por {pick} (RMSE {R.g(best[f"{ref} RMSE"])} en {ref}); '
              f'{"AIC/BIC y parsimonia sugieren " + str(parsimonious) if parsimonious != d_best else "parsimonia, AIC y BIC no contradicen la elección"}.')
     rep.step('Ajusta el rango de grados en el Inspector y vuelve a ejecutar para ver dónde empieza el sobreajuste.')
