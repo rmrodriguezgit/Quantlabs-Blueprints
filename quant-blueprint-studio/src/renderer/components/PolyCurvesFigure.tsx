@@ -44,6 +44,7 @@ export function PolyCurvesFigure({ data }: { data: PolyCurvesData }) {
   const nData = new Set(data.split).size;
   useEffect(() => {
     let alive = true;
+    let watcher: ResizeObserver | null = null;
     let loaded: typeof import("plotly.js-dist-min").default | null = null;
     const el = root.current;
     if (!el) return;
@@ -133,9 +134,13 @@ export function PolyCurvesFigure({ data }: { data: PolyCurvesData }) {
         },
         { responsive: true, displaylogo: false },
       );
+      // el contenedor puede cambiar de ancho sin que cambie la ventana (panel del Blueprint, divisor): reajusta al nuevo ancho
+      watcher = new ResizeObserver(() => Plotly.Plots.resize(el));
+      watcher.observe(el);
     });
     return () => {
       alive = false;
+      watcher?.disconnect();
       if (loaded && el) loaded.purge(el); // síncrono: una limpieza asíncrona borraría el gráfico del efecto siguiente
     };
   }, [data]);

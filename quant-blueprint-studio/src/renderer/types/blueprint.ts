@@ -6516,7 +6516,7 @@ export type LinesData = {
     name: string;
     mode: "lines" | "markers";
     x: number[];
-    y: number[];
+    y: (number | null)[];
     color: string;
     width?: number;
     size?: number;

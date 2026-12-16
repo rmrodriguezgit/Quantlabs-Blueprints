@@ -23,7 +23,12 @@ def _scatter(name: str, x: Any, y: Any, color: str, size: int = 6) -> dict[str, 
 
 
 def _line(name: str, x: Any, y: Any, color: str, width: int = 2) -> dict[str, Any]:
-    return {'name': name, 'mode': 'lines', 'x': np.asarray(x, float).tolist(), 'y': np.asarray(y, float).tolist(), 'color': color, 'width': width}
+    ys = [float(v) if np.isfinite(v) else None for v in np.asarray(y, float)]  # None = hueco (JSON válido, la línea se corta)
+    return {'name': name, 'mode': 'lines', 'x': np.asarray(x, float).tolist(), 'y': ys, 'color': color, 'width': width}
+
+
+def _times(v: float) -> str:
+    return 'más de un millón de veces' if v > 1e6 else f'{v:,.0f} veces'.replace(',', ' ') if v >= 100 else f'{v:.1f} veces'
 
 
 def capacity_report(*, n: int, f: np.ndarray, l: np.ndarray, fits: dict[str, np.ndarray], table: list[dict[str, Any]], epochs: int, mono: bool, best: dict[str, Any]) -> dict[str, Any]:
@@ -131,23 +136,24 @@ def biasvar_report(*, pts: int, low: int, high: int, f_tr: np.ndarray, l_tr: np.
     grid = np.linspace(f_tr.min(), f_va.max(), 160)
     traces = [_scatter('Datos TR', f_tr, l_tr, '#5ad1a8', 8), _scatter('Datos VA', f_va, l_va, '#ffd166', 8)]
     for k, nm in enumerate(names):
-        traces.append(_line(nm, grid, np.clip(np.polyval(models[nm], grid), -lim, lim), ['#4cc9f0', '#f72585'][k], 3))
-    _lines(rep, 'results', 'Ajustes con pocos datos (eje recortado)', 'Coordenada (−2…2)', 'Close centrado', traces, 'La curva rígida no sigue los puntos; la flexible pasa por TR y se desbarata entre ellos.', 'residuos')
+        traces.append(_line(nm, grid, np.where(np.abs(np.polyval(models[nm], grid)) <= lim, np.polyval(models[nm], grid), np.nan), ['#4cc9f0', '#f72585'][k], 3))
+    _lines(rep, 'results', 'Ajustes con pocos datos', 'Coordenada (−2…2)', 'Close centrado', traces, 'La curva rígida no sigue los puntos; la flexible pasa por TR y se desbarata entre ellos (la parte que sale de la ventana no se dibuja).', 'residuos')
     bias, var = names
     gap = by[(var, 'VA')]['MSE'] / max(by[(var, 'TR')]['MSE'], 1e-12)
-    rep.metrics('results', [(f'MSE VA {bias}', by[(bias, 'VA')]['MSE']), (f'MSE VA {var}', by[(var, 'VA')]['MSE']), ('VA/TR alta varianza', gap)], 'Resumen')
+    rep.metrics('results', [(f'MSE VA {bias}', by[(bias, 'VA')]['MSE']), (f'MSE VA {var}', by[(var, 'VA')]['MSE']), ('VA/TR alta varianza', _times(gap))], 'Resumen')
     sub = by[(bias, 'VA')]['MSE'] / max(by[(bias, 'TR')]['MSE'], 1e-12)
-    rep.check('diagnostics', 'Alto sesgo (subajuste)', 'exito' if sub < 3 else 'alerta', f'MSE TR {g(by[(bias, "TR")]["MSE"])} · MSE VA {g(by[(bias, "VA")]["MSE"])}: error alto y parecido en ambos.',
-              'Se comporta como el modelo rígido esperado: el error es de forma, no de datos.', 'sobreajuste')
-    rep.check('diagnostics', 'Alta varianza (sobreajuste)', 'exito' if gap > 10 else 'alerta', f'MSE VA ÷ MSE TR = {g(gap, 3)}.',
+    rep.check('diagnostics', 'Alto sesgo (subajuste)', 'info' if sub < 3 else 'alerta', f'MSE TR {g(by[(bias, "TR")]["MSE"])} · MSE VA {g(by[(bias, "VA")]["MSE"])}: error alto y parecido en ambos.',
+              'Se comporta como el modelo rígido esperado: el error es de forma, no de datos.' if sub < 3 else 'El error de VA es mucho mayor que el de TR: no es sólo sesgo.', 'sobreajuste')
+    rep.check('diagnostics', 'Alta varianza (sobreajuste)', 'info' if gap > 10 else 'alerta', f'MSE VA ÷ MSE TR = {_times(gap)}.',
               'Error ≈ 0 en TR y mucho mayor en VA: memoriza los puntos.' if gap > 10 else 'La brecha es moderada; con más puntos o menos grado se reduce todavía más.', 'sobreajuste')
     r2 = by[(var, 'VA')]['R2']
     rep.check('validation', 'R² del modelo flexible en VA', 'exito' if r2 > 0 else 'alerta', f'R² = {g(r2)}.', 'Mejor que la media.' if r2 > 0 else 'Peor que predecir la media: el modelo flexible no vale fuera de TR.', 'r2')
     winner = bias if by[(bias, 'VA')]['MSE'] < by[(var, 'VA')]['MSE'] else var
     rep.card('conclusion', 'Veredicto', f'En VA gana {winner}.', 'Más flexibilidad sólo ayuda si hay datos para sostenerla.')
-    rep.reading = [f'El grado {low} se equivoca parecido en TR y VA: sesgo.', f'El grado {high} acierta TR casi perfecto y falla VA ×{g(gap, 3)} más: varianza.', f'Gana {winner} en datos no vistos.']
+    rep.reading = [f'El grado {low} se equivoca parecido en TR y VA: sesgo.', f'El grado {high} acierta TR casi perfecto y falla VA {_times(gap)} más: varianza.', f'Gana {winner} en datos no vistos.']
     rep.cautions = [f'Sólo {pts} puntos: la conclusión cambia con otra muestra o semilla.', NOTE_COORD]
     rep.step('Aumenta «puntos» y observa cómo la varianza cae al haber más datos.')
+    rep.step('Compara con «Validación cruzada» para ver cuánto cambia el error al variar la partición.')
     return rep.build()
 
 
@@ -157,22 +163,32 @@ def crossval_report(*, scheme: str, k: int, focus: int, clip: float, table: list
     rep.formulas = ['k pliegues: cada uno es VA una vez y TR las demás', 'R² = 1 − SRC/STC por pliegue', 'Elegido = mayor R² mediano']
     rep.card('data', 'Esquema', f'{scheme} con {k} pliegues sobre los cierres mensuales.', {'kfold': 'Bloques contiguos sin barajar: cada pliegue extrapola a una zona de la serie.', 'kfold_shuffle': 'Barajado: mezcla pasado y futuro, interpola entre vecinos.',
              'timeseries': 'Expansivo: entrena siempre con el pasado y valida en el futuro.'}.get(scheme, ''), 'validacion')
-    rep.card('method', 'Modelos', f'{len(table)} modelos: OLS por grado' + (' y redes.' if any(r['familia'] == 'DNN' for r in table) else '.'), 'La mediana resiste al pliegue extremo que arruina la media.')
-    rows = [[r['modelo'], r['familia'], r['R² medio'], r['R² mediana'], r['R² peor pliegue'], r['pliegues']] for r in table]
+    rep.card('method', 'Modelos', f'{len(table)} modelos: polinomios por grado (OLS)' + (' y redes.' if any(r['familia'] == 'DNN' for r in table) else '.'), 'La mediana resiste al pliegue extremo que arruina la media.')
+    rows = [[r['modelo'], 'Polinomio' if r['familia'] == 'OLS' else r['familia'], r['R² medio'], r['R² mediana'], r['R² peor pliegue'], r['pliegues']] for r in table]
     rep.table('results', 'R² por modelo', ['Modelo', 'Familia', 'R² medio', 'R² mediana', 'Peor pliegue', 'R² por pliegue'], rows, 'r2')
     pos = [r for r in table]
-    _lines(rep, 'results', f'R² mediano por modelo (recortado en {clip:g})', 'Modelo', 'R² mediana', [{**_scatter('R² mediana', list(range(len(pos))), [max(r['R² mediana'], clip) for r in pos], '#4cc9f0', 11), 'text': [r['modelo'] for r in pos]}], 'Orden de la tabla: de izquierda a derecha, grado creciente y luego redes.', 'r2')
+    xs = list(range(len(pos)))
+    floor = 1e-6
+    _lines(rep, 'results', 'Error relativo a la media por modelo (1 − R², escala log)', 'Modelo (orden de la tabla)', '1 − R²  (1 = igual que la media; <1 mejor)',
+           [_line('Predecir la media (1 − R² = 1)', [-.3, len(pos) - .7], [1, 1], '#8ea6bd', 1.5),
+            _line('Tendencia de la mediana', xs, [max(1 - r['R² mediana'], floor) for r in pos], '#4cc9f0', 2),
+            {**_scatter('Mediana de pliegues', xs, [max(1 - r['R² mediana'], floor) for r in pos], '#4cc9f0', 9), 'text': [r['modelo'] for r in pos]},
+            {**_scatter('Peor pliegue', xs, [max(1 - r['R² peor pliegue'], floor) for r in pos], '#f72585', 8), 'text': [r['modelo'] for r in pos]}],
+           'Por debajo de la línea gris el modelo gana a la media; por encima es peor. Cada marca es un modelo (grado creciente y luego redes).', 'r2', ylog=True)
     rep.table('results', f'Polinomio grado {focus}: R² según el esquema', ['Esquema', 'R² medio', 'R² mediana'], [[r['esquema'], r['R² medio'], r['R² mediana']] for r in compare], 'validacion')
     rep.check('diagnostics', 'Mejor modelo', 'exito' if best['R² mediana'] > 0 else 'alerta', f'{best["modelo"]}: R² mediano {g(best["R² mediana"])} (peor pliegue {g(best["R² peor pliegue"])}).',
               'Explica más que la media en datos no vistos.' if best['R² mediana'] > 0 else 'Ningún modelo supera a la media: la coordenada no tiene poder explicativo.', 'r2')
     spread = best['R² mediana'] - best['R² peor pliegue']
     rep.check('diagnostics', 'Estabilidad entre pliegues', 'exito' if spread < 1 else 'alerta', f'Distancia mediana–peor pliegue: {g(spread, 3)}.',
               'Resultado estable.' if spread < 1 else 'Un pliegue (normalmente un extremo) cambia mucho el resultado.')
-    rep.check('validation', 'Esquema barajado frente a temporal', 'alerta' if leak > .05 else 'exito', f'K-Fold barajado supera a TimeSeriesSplit en {g(leak, 3)} de R² mediano.',
+    med = {r['esquema']: r['R² mediana'] for r in compare}
+    shuf, ts = med.get('kfold_shuffle', float('nan')), med.get('timeseries', float('nan'))
+    rep.check('validation', 'Esquema barajado frente a temporal', 'alerta' if leak > .05 else 'exito', f'R² mediano {g(shuf)} con K-Fold barajado frente a {g(ts)} con TimeSeriesSplit (diferencia {g(leak, 3)}).',
               'Esa diferencia viene de mirar al futuro (interpola entre vecinos); no es rendimiento real en series temporales.' if leak > .05 else 'Sin ventaja engañosa del barajado.', 'validacion')
     rep.card('conclusion', 'Veredicto', f'{best["modelo"]} (R² mediano {g(best["R² mediana"])}).', 'Elegido sin depender de un solo corte; para series, confirma con «timeseries».')
-    rep.reading = [f'{best["modelo"]} tiene la mejor mediana de R² entre {len(table)} modelos.', f'Los grados altos se hunden en los pliegues extremos (peor pliegue hasta {g(min(r["R² peor pliegue"] for r in table))}).',
-                   f'Barajar infla el R² en {g(leak, 3)} frente a respetar el orden temporal.']
-    rep.cautions = ['El gráfico recorta R² bajo el umbral; la tabla guarda los valores exactos.', NOTE_COORD]
+    rep.reading = [f'{best["modelo"]} tiene la mejor mediana de R² entre {len(table)} modelos' + (', pero sigue siendo negativa: ningún modelo supera a la media.' if best['R² mediana'] <= 0 else '.'), f'Los grados altos se hunden en los pliegues extremos (peor pliegue hasta {g(min(r["R² peor pliegue"] for r in table))}).',
+                   f'Barajar da R² {g(shuf)} frente a {g(ts)} respetando el orden temporal: la diferencia es fuga de futuro, no mérito del modelo.']
+    rep.cautions = ['La escala del gráfico es logarítmica en 1 − R²: lee la tabla para los R² exactos.', NOTE_COORD]
     rep.step('Repite con «timeseries» para series financieras.')
+    rep.step('Activa «Incluir redes neuronales» para comparar capacidad baja y alta con los mismos pliegues.')
     return rep.build()

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.3 — 2026-12-16
+
+- Sesgo y varianza: la curva que sale de la ventana ya no se recorta a una pared vertical (se corta); los diagnósticos esperados pasan de «Éxito» a «Info»; razones enormes se muestran como «más de un millón de veces».
+- Validación cruzada: el gráfico de R² mediano (plano en el umbral −10) se sustituye por «1 − R²» en escala log con la línea de la media, mediana y peor pliegue por modelo; los polinomios se llaman «Polinomio»; la comparación barajado/temporal muestra ambos R²; la lectura aclara cuando la mejor mediana sigue siendo negativa.
+- Los gráficos Plotly se reajustan al ancho de su contenedor (panel del Blueprint/divisor) y aceptan huecos (null) en las curvas.
+
 ## v0.10.2 — 2026-12-16
 
 Revisión del reporte de Cap. 5 · 4 (inconsistencias encontradas y corregidas):
