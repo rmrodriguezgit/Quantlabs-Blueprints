@@ -1,0 +1,95 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "ols-simple-mensual",
+      "title": "OLS · regresión lineal simple sobre cierres mensuales",
+      "area": "Regresión OLS",
+      "category": "Machine learning clásico y taxonomía",
+      "description": "Herramienta OLS: recta y = b0 + b1·x del cierre mensual sobre un regresor, con error estándar, t y p-valor de cada coeficiente y MAE, MSE, RMSE y R² por conjunto.",
+      "instructions": [
+        "Una herramienta, «OLS»: un solo regresor (por defecto la coordenada artificial −2…2) y una recta. Para otros grados usa «Evaluador de polinomios»; para varios regresores, «OLS múltiple».",
+        "temporal (por defecto): TR 60 % ajusta; VA y TE se miden sin influir en el ajuste. in_sample: todo sobre la muestra (descriptivo).",
+        "La tabla muestra los coeficientes (coef, error estándar, t, p-valor) y los errores por conjunto; el informe añade R² ajustado y el p-valor de F.",
+        "Cambia «Variable dependiente» o «Regresor» en el Inspector (cualquier columna numérica del frame). La salida añade OLS_Fit y OLS_Residual.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "ols",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "ols",
+              "label": "OLS · recta",
+              "params": {
+                "y_column": "Close",
+                "x_column": "Coordinate",
+                "evaluation": "temporal",
+                "train_ratio": 0.6,
+                "val_ratio": 0.2
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-ols",
+            "source": "monthly",
+            "target": "ols",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

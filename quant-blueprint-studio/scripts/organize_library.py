@@ -21,7 +21,7 @@ CATEGORIES: dict[str, list[str]] = {
     'Notebook EUR/USD': ['Notebook · aproximación EUR/USD', 'Notebook · arquitectura neuronal'],
     'Deep Learning · Unidades 2–10': ['Redes feedforward', 'Entrenamiento', 'Regularización', 'Hiperparámetros', 'Redes convolucionales', 'Redes recurrentes', 'Representaciones',
                                       'Modelos generativos', 'Aprendizaje por refuerzo', 'Arquitectura y backtest', 'DL · atención'],
-    'Machine learning clásico y taxonomía': ['ML · modelos clásicos', 'Machine learning', 'Taxonomía ML · panorámica', 'RL · políticas'],
+    'Machine learning clásico y taxonomía': ['Regresión OLS', 'ML · modelos clásicos', 'Machine learning', 'Taxonomía ML · panorámica', 'RL · políticas'],
     'Series temporales y yFinance': ['ML / Redes Neuronales · Time Series & yFinance'],
     'Portafolios y riesgo': ['Portafolios y riesgo'],
     'Laya y Polymarket': ['Laya · decisiones tipadas', 'Polymarket · decisiones UP/DOWN'],

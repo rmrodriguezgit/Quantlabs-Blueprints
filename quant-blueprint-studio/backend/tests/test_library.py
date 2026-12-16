@@ -34,7 +34,7 @@ class LibraryTests(unittest.TestCase):
                 for node in graph['nodes']:
                     if node['data']['kind']=='plot':node['data']['params']['skip_rows']=0
                     if node['data']['kind']=='nn_data':node['data']['params']['source']='synthetic'  # sin red
-                    if node['data']['kind']=='source' and entry['id'].startswith(('notebook-','laya-','cap5-')):
+                    if node['data']['kind']=='source' and entry['id'].startswith(('notebook-','laya-','cap5-','ols-')):
                         node['data']['params']['source']='synthetic'
                     if node['data']['kind'] in ('study','rl_agent','model','curve_fit','sup_train','sup_hpo','rl_train','rl_baselines','gen_vae_train','gen_gan_train','gen_dcgan_train','ae_train','nn_train','nn_finetune','cap5_capacity','cap5_evaluation'):
                         node['data']['params']['epochs']=2

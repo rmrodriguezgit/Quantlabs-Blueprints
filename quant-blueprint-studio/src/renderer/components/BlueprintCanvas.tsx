@@ -81,6 +81,9 @@ const icons = {
   cap5_evaluation: Layers3,
   cap5_biasvar: SlidersHorizontal,
   cap5_crossval: Layers3,
+  ols: SlidersHorizontal,
+  ols_multiple: Layers3,
+  poly_evaluator: BrainCircuit,
   ae_split: Layers3,
   sup_target: SlidersHorizontal,
   sup_split: Layers3,
@@ -205,6 +208,12 @@ function nodeSummary(data: BlueprintNode["data"]): string {
       return `${p.split} · OLS ${p.degrees}${p.dnn ? ` · DNN ${p.hidden_layers}×${p.hidden_units}` : ""}`;
     case "cap5_biasvar":
       return `grado ${p.low_degree} vs ${p.high_degree} · ${p.points} puntos`;
+    case "ols":
+      return `${p.y_column} ~ ${p.x_column} · ${p.evaluation}`;
+    case "ols_multiple":
+      return `${p.target} (${p.target_mode}) ~ ${p.features || "todos"} · ${p.evaluation}`;
+    case "poly_evaluator":
+      return `grados ${p.degree_min}–${p.degree_max} · ${p.evaluation}`;
     case "cap5_crossval":
       return `${p.scheme} · ${p.folds} pliegues${p.dnn ? " · + DNN" : ""}`;
     case "ml_visualize":
@@ -409,7 +418,7 @@ export const VIEW_KINDS: Kind[] = [
   "nn_data", "nn_guard", "nn_input", "nn_split", "nn_scaler", "nn_embedding", "nn_hidden", "nn_output", "nn_train", "nn_finetune", "nn_predict",
   "yfinance_data", "plot", "study", "ml_model", "rl_agent", "curve_fit", "portfolio", "risk", "model", "backtest",
   "laya_signal", "laya_calibrate", "laya_feedback", "laya_updown", "polymarket_source", "polymarket_dashboard",
-  "dl_recurrent_compare", "dl_tabular_forecast", "dl_sequence_classifier", "dl_anomaly_autoencoder", "ml_select", "ml_returns", "ml_clean", "ml_split", "ml_train", "ml_evaluate", "ml_predict", "ml_visualize", "ml_cluster", "ml_reduce", "ml_assoc", "ml_anomaly", "ml_semi", "ml_selfsup", "ml_rl", "cap5_capacity", "cap5_evaluation", "cap5_biasvar", "cap5_crossval",
+  "dl_recurrent_compare", "dl_tabular_forecast", "dl_sequence_classifier", "dl_anomaly_autoencoder", "ml_select", "ml_returns", "ml_clean", "ml_split", "ml_train", "ml_evaluate", "ml_predict", "ml_visualize", "ml_cluster", "ml_reduce", "ml_assoc", "ml_anomaly", "ml_semi", "ml_selfsup", "ml_rl", "cap5_capacity", "cap5_evaluation", "cap5_biasvar", "cap5_crossval", "ols", "ols_multiple", "poly_evaluator",
   "gen_windows", "gen_condition", "gen_split", "gen_scale", "gen_cvae", "gen_reparam", "gen_vae_train", "gen_gan_train", "gen_select", "gen_evaluate",
   "ae_split", "ae_standardize", "ae_pca", "ae_encoder", "ae_decoder", "ae_noise", "ae_train", "ae_select", "ae_ridge", "ae_test",
   "sup_target", "sup_split", "sup_scale", "sup_windows", "sup_init", "sup_mlp", "sup_cnn", "sup_rnn", "sup_optimizer", "sup_regularizer", "sup_loss", "sup_hpo", "sup_train", "sup_select", "sup_evaluate", "rl_env", "rl_qnet", "rl_replay", "rl_target", "rl_sync", "rl_train", "rl_baselines", "rl_evaluate", "gen_dcgan_train", "gen_regime_compare",

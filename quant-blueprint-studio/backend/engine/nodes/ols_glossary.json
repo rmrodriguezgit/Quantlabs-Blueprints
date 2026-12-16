@@ -1,0 +1,122 @@
+{
+ "mco": {
+  "term": "Mínimos cuadrados ordinarios (MCO)",
+  "what": "Estimador que elige la recta (o el plano) que minimiza la suma de residuos al cuadrado.",
+  "how": "Los coeficientes describen asociaciones en la muestra; su interpretación causal depende de los supuestos RLM.1–RLM.4."
+ },
+ "errores_robustos": {
+  "term": "Errores estándar robustos (HC3)",
+  "what": "Errores estándar válidos aunque la varianza del error cambie entre observaciones.",
+  "how": "Cambian la inferencia (t, p-valores, intervalos), no los coeficientes MCO."
+ },
+ "coeficiente": {
+  "term": "Coeficiente",
+  "what": "Efecto estimado de un término del modelo.",
+  "how": "Mira su signo, su tamaño y si su intervalo de confianza excluye el cero."
+ },
+ "pendiente": {
+  "term": "Pendiente",
+  "what": "Cambio estimado en la respuesta por una unidad adicional del regresor, manteniendo lo demás constante.",
+  "how": "Lee su signo y su tamaño en las unidades de las variables; un p-valor bajo no la hace grande ni causal."
+ },
+ "contraste_t": {
+  "term": "Contraste t",
+  "what": "Compara una estimación con el valor de H₀ en unidades de su error estándar: t = (estimación − valor H₀) / ee.",
+  "how": "Se rechaza H₀ si |t| supera el valor crítico o, equivalentemente, si p < α."
+ },
+ "residuos": {
+  "term": "Residuos",
+  "what": "Diferencia entre el valor observado y el ajustado (û = y − ŷ).",
+  "how": "Deben verse como ruido sin patrón alrededor de cero; patrones o abanicos señalan problemas de forma funcional o de varianza."
+ },
+ "r2": {
+  "term": "R² y R² ajustado",
+  "what": "Proporción de la variación de la respuesta que explica el modelo en la muestra (R² = SEC/STC = 1 − SRC/STC).",
+  "how": "Mide ajuste, no validez: un R² bajo puede convivir con coeficientes precisos; el ajustado penaliza regresores que no aportan."
+ },
+ "criterios_informacion": {
+  "term": "AIC, BIC y HQIC",
+  "what": "Criterios que equilibran ajuste (log verosimilitud) y complejidad (número de parámetros).",
+  "how": "Menor es mejor, pero solo al comparar modelos de la misma serie y el mismo orden de diferenciación."
+ },
+ "atipicos": {
+  "term": "Residuos atípicos",
+  "what": "Observaciones con residuo estudentizado |r| > 2: el modelo las explica peor que al resto.",
+  "how": "Un 5 % es esperable por azar; muchos más sugieren errores de datos, colas pesadas o una forma funcional inadecuada."
+ },
+ "hipotesis": {
+  "term": "Hipótesis nula y alternativa",
+  "what": "H₀ es la afirmación que se pone a prueba; Hₐ es lo que se concluye si los datos la contradicen.",
+  "how": "No rechazar H₀ no demuestra que sea cierta: solo que la muestra no aporta evidencia suficiente en su contra."
+ },
+ "muestra": {
+  "term": "Muestra usada",
+  "what": "Filas completas que entran al cálculo, en orden temporal cuando la herramienta es de series.",
+  "how": "Comprueba que el período y el número de observaciones son los que esperabas antes de leer resultados."
+ },
+ "bondad_ajuste": {
+  "term": "Descomposición STC = SEC + SRC",
+  "what": "La variación total (STC) se reparte en explicada (SEC) y residual (SRC) cuando el modelo tiene intercepto.",
+  "how": "R² = SEC/STC; si la comprobación no cuadra, el modelo no tiene intercepto."
+ },
+ "intervalo_confianza": {
+  "term": "Intervalo de confianza 95 %",
+  "what": "Rango de valores del parámetro compatibles con los datos.",
+  "how": "Si no contiene el cero, el término es significativo al 5 %."
+ },
+ "p_valor": {
+  "term": "p-valor",
+  "what": "Probabilidad de obtener un estadístico tan extremo si H₀ fuera cierta.",
+  "how": "Por debajo de α (habitualmente 0.05) se rechaza H₀; no mide el tamaño del efecto."
+ },
+ "alfa": {
+  "term": "Nivel de significancia α",
+  "what": "Probabilidad de rechazar H₀ cuando es cierta que se acepta de antemano (error tipo I).",
+  "how": "Habitualmente 0.05; elígelo antes de ver los datos."
+ },
+ "heterocedasticidad_h": {
+  "term": "Heterocedasticidad (H)",
+  "what": "Compara la varianza de los residuos del primer y último tercio de la muestra (H₀: varianza constante).",
+  "how": "p ≤ 0.05: la volatilidad cambia por regímenes; considera GARCH para el riesgo."
+ },
+ "vif": {
+  "term": "Factor de inflación de la varianza (VIF)",
+  "what": "1/(1 − R²ⱼ), con R²ⱼ de la regresión de una variable sobre las demás.",
+  "how": "VIF > 10 indica que la varianza de su coeficiente se multiplica por más de 10 por la colinealidad."
+ },
+ "reset": {
+  "term": "Contraste RESET de Ramsey",
+  "what": "Añade potencias de los valores ajustados y contrasta si son significativas.",
+  "how": "p < 0.05: la forma funcional omite no linealidades."
+ },
+ "durbin_watson": {
+  "term": "Autocorrelación de los errores (DW, Breusch-Godfrey)",
+  "what": "Relación entre el error de un período y el de períodos anteriores.",
+  "how": "DW ≈ 2 sin autocorrelación; < 2 positiva. Con autocorrelación, los EE de MCO no son válidos."
+ },
+ "mae": {
+  "term": "MAE",
+  "what": "Error absoluto medio del pronóstico, en las unidades de la serie.",
+  "how": "Menor es mejor; es el error «típico» de un período normal."
+ },
+ "rmse": {
+  "term": "RMSE",
+  "what": "Raíz del error cuadrático medio; penaliza más los errores grandes.",
+  "how": "Si es mucho mayor que el MAE, unos pocos días atípicos pesan mucho."
+ },
+ "validacion": {
+  "term": "Validación fuera de muestra",
+  "what": "Se reservan los últimos períodos, se estima sin ellos y se pronostican como si fueran futuros.",
+  "how": "Es la prueba honesta del pronóstico: compara con el pronóstico ingenuo."
+ },
+ "sobreajuste": {
+  "term": "Sobreajuste",
+  "what": "El modelo memoriza el ruido del ajuste y generaliza peor.",
+  "how": "Un error de validación mucho mayor que el de ajuste (cociente > 1.5) es la señal típica."
+ },
+ "rlm3": {
+  "term": "RLM.3 Sin colinealidad perfecta",
+  "what": "Ningún regresor es combinación lineal exacta de los demás y todos varían.",
+  "how": "VIF > 10 no viola el supuesto, pero infla los errores estándar."
+ }
+}

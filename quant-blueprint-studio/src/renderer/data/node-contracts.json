@@ -600,6 +600,21 @@
       "input": "frame",
       "output": "frame",
       "extraInputs": {}
+    },
+    "ols": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
+    },
+    "ols_multiple": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
+    },
+    "poly_evaluator": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
     }
   },
   "tensorSources": {

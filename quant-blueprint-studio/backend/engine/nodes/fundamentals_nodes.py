@@ -25,6 +25,7 @@ from sklearn.metrics import r2_score
 from sklearn.model_selection import KFold, TimeSeriesSplit
 from torch import nn
 
+from .cap5_reports import biasvar_report, capacity_report, crossval_report, evaluation_report
 from .ml_pipeline_nodes import _report
 from .study_nodes import chart
 
@@ -206,7 +207,9 @@ def capacity(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) 
     charts = [chart('Datos y ajustes por capacidad', _rows(f, l, **{k.replace(' ', '_'): v for k, v in fits.items()}), ['actual', *[k.replace(' ', '_') for k in fits]], 'coordinate'),
               chart('MSE por modelo (ajuste en muestra)', [{'modelo': r['modelo'], 'MSE': r['MSE']} for r in table], ['MSE'], 'modelo', 'bar'),
               chart('Parámetros entrenables por modelo', [{'modelo': r['modelo'], 'parámetros': r['parámetros']} for r in table], ['parámetros'], 'modelo', 'bar')]
-    return _out(frame), _report('cap5_capacity', selected=best['modelo'], scope='ajuste en muestra completa (in-sample)', features=FEATURES,
+    for c in charts: c['in_report'] = True
+    report = capacity_report(n=len(f), f=f, l=l, fits=fits, table=table, epochs=epochs, mono=mono, best=best)
+    return _out(frame), _report('cap5_capacity', report=report, selected=best['modelo'], scope='ajuste en muestra completa (in-sample)', features=FEATURES,
                                 splits=_splits(len(f)), metrics={'mejor MSE': best['MSE'], 'MSE OLS grado mínimo': ols[0]['MSE'] if ols else 0.0},
                                 table=table, charts=charts, notes=notes)
 
@@ -253,6 +256,7 @@ def evaluation(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None
              'ALERTA: la partición aleatoria mezcla pasado y futuro (TR contiene fechas posteriores a TE). Es válida para datos no temporales; en series financieras usa «chronological».' if lookahead
              else 'Partición cronológica: todo TR es anterior a TE; no hay mirada al futuro.',
              f'VA elige OLS grado {d_best}. Un grado mayor baja el MSE en TR pero el de VA acaba subiendo: sobreajuste.']
+    hist, net_label, monitor, patience = None, '', 'val_loss', 0
     if p.get('dnn', True):
         hl, hu, epochs = int(p.get('hidden_layers', 2)), int(p.get('hidden_units', 256)), _epochs(p, 3000)
         patience, monitor = int(p.get('patience', 100)), str(p.get('monitor', 'val_loss'))
@@ -264,6 +268,7 @@ def evaluation(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None
         net = dnn_model(hl, hu)
         h = fit_dnn(net, f[i_tr], l[i_tr], epochs, (f[i_va], l[i_va]), patience, monitor)
         te_pred['DNN'] = predict(net, f[i_te])
+        hist, net_label = h, f'DNN {hl}×{hu}'
         metrics.update({'MSE TE DNN': mse(l[i_te], te_pred['DNN']), 'épocas entrenadas': float(len(h['loss'])), 'mejor época': float(h['best_epoch'] or 0)})
         table.append({'bloque': 'DNN · early stopping', 'grado': f'{hl}×{hu}', 'MSE TR': mse(l[i_tr], predict(net, f[i_tr])), 'MSE VA': mse(l[i_va], predict(net, f[i_va])),
                       'brecha VA−TR': h['best_epoch'] or 0})
@@ -276,7 +281,11 @@ def evaluation(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None
     out = frame.copy()
     out['Split'] = split
     out.attrs = dict(frame.attrs)
-    return out, _report('cap5_evaluation', selected=f'OLS grado {d_best}', scope=f'{mode} · TR ajusta · VA elige · TE una vez', features=FEATURES,
+    for c in charts: c['in_report'] = True
+    te_mse = {k: mse(l[i_te], v) for k, v in te_pred.items()}
+    report = evaluation_report(mode=mode, sizes=(len(i_tr), len(i_va), len(i_te)), lookahead=lookahead, mean_tr=float(close[i_tr].mean()), f=f, l=l, idx=(i_tr, i_va, i_te), sweep=sweep, d_best=d_best,
+                               te_pred=te_pred, te_mse=te_mse, hist=hist, net_label=net_label, monitor=monitor, patience=patience)
+    return out, _report('cap5_evaluation', report=report, selected=f'OLS grado {d_best}', scope=f'{mode} · TR ajusta · VA elige · TE una vez', features=FEATURES,
                         splits={'train': len(i_tr), 'validation': len(i_va), 'test': len(i_te)}, metrics={**metrics, 'mirada al futuro': float(lookahead)},
                         table=table, charts=charts, notes=notes)
 
@@ -307,7 +316,9 @@ def biasvar(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) -
     notes = [f'Sólo {pts} primeros puntos: TR = posiciones pares ({len(f_tr)}), VA = impares ({len(f_va)}). Con tan pocos datos el grado {high} casi interpola.',
              'Alto sesgo: error alto y parecido en TR y VA (sub-ajuste). Alta varianza: error ≈ 0 en TR y mucho peor en VA; la curva cambia mucho para ajustar cada punto.',
              'Sesgo = |l − p| medio; varianza = varianza de las predicciones; R² muy negativo = peor que predecir la media.']
-    return _out(frame), _report('cap5_biasvar', selected=names[0] if by[(names[0], 'VA')]['MSE'] < by[(names[1], 'VA')]['MSE'] else names[1],
+    for c in charts: c['in_report'] = True
+    report = biasvar_report(pts=pts, low=low, high=high, f_tr=f_tr, l_tr=l_tr, f_va=f_va, l_va=l_va, models=models, table=table, lim=lim)
+    return _out(frame), _report('cap5_biasvar', report=report, selected=names[0] if by[(names[0], 'VA')]['MSE'] < by[(names[1], 'VA')]['MSE'] else names[1],
                                 scope='dos modelos · TR/VA entrelazados', features=FEATURES, splits={'train': len(f_tr), 'validation': len(f_va), 'test': 0},
                                 metrics={'MSE VA alto sesgo': by[(names[0], 'VA')]['MSE'], 'MSE VA alta varianza': by[(names[1], 'VA')]['MSE'], 'VA/TR alta varianza': gap},
                                 table=table, charts=charts, notes=notes)
@@ -375,7 +386,9 @@ def crossval(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) 
              'Los pliegues de los extremos (extrapolar a izquierda o derecha) son los peores para polinomios de grado alto; el pliegue central suele ser el mejor.',
              f'Comparación de esquemas con OLS grado {focus}: K-Fold barajado supera a TimeSeriesSplit en {leak:.2f} de R² mediano; esa diferencia viene de mirar al futuro (interpola entre vecinos) y no es rendimiento real en series temporales.',
              'El gráfico recorta el R² por debajo del umbral para poder leerse; la tabla guarda los valores exactos.']
-    return _out(frame), _report('cap5_crossval', selected=best['modelo'], scope=f'{scheme} · {k} pliegues', features=FEATURES, splits=_splits(len(f)),
+    for c in charts: c['in_report'] = True
+    report = crossval_report(scheme=scheme, k=k, focus=focus, clip=clip, table=table, compare=compare, best=best, leak=leak)
+    return _out(frame), _report('cap5_crossval', report=report, selected=best['modelo'], scope=f'{scheme} · {k} pliegues', features=FEATURES, splits=_splits(len(f)),
                                 metrics={'mejor R² mediana': best['R² mediana'], f'R² mediana KFold barajado (g{focus})': next(r for r in compare if r['esquema'] == 'kfold_shuffle')['R² mediana'],
                                          f'R² mediana TimeSeriesSplit (g{focus})': next(r for r in compare if r['esquema'] == 'timeseries')['R² mediana']},
                                 table=[*table, *[{'modelo': f'OLS grado {focus}', 'familia': 'comparación', **r, 'pliegues': ''} for r in compare]], charts=charts, notes=notes)

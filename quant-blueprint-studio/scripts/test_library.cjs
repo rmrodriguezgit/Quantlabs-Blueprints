@@ -9,7 +9,7 @@ try {
   const {parseLibrary,isGraph,readSaved,storeSaved,categoryOf}=require(path.join(temporary,'library.js'));
   const {networkBindings,syncNetworkInputs}=require(path.join(temporary,'types/blueprint.js'));
   const original=JSON.parse(readFileSync('public/blueprints/library.json','utf8'));
-  assert.equal(parseLibrary(original).length,57);
+  assert.equal(parseLibrary(original).length,60);
   assert.equal(parseLibrary(original).filter(e=>e.infographic).length,11);
   assert.ok(original.entries.every(e=>typeof e.category==='string'&&e.category.length),'every entry has a category');
   assert.equal(original.entries.filter(e=>e.category==='Fundamentos ML · Capítulo 5').length,6);
@@ -54,5 +54,5 @@ try {
   storeSaved(original.entries);assert.deepEqual(readSaved(),original.entries);
   storeSaved([{...original.entries[0],id:"blank",graph:{nodes:[],edges:[]}}]);assert.equal(readSaved()[0].graph.nodes.length,0);
   storeSaved([]);assert.deepEqual(readSaved(),[]);
-  console.log('Library checks passed: 57 graphs, 11 references, versioned/legacy roundtrip, persistent storage, malformed pins, dimensions and metadata.');
+  console.log('Library checks passed: 60 graphs, 11 references, versioned/legacy roundtrip, persistent storage, malformed pins, dimensions and metadata.');
 } finally {rmSync(temporary,{recursive:true,force:true});}

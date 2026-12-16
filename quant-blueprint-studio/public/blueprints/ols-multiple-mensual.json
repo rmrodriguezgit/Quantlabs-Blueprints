@@ -1,0 +1,151 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "ols-multiple-mensual",
+      "title": "OLS múltiple · varios rasgos sobre cierres mensuales",
+      "area": "Regresión OLS",
+      "category": "Machine learning clásico y taxonomía",
+      "description": "Herramienta OLS múltiple: retorno logarítmico del mes siguiente explicado por LogReturn, Volatility, RSI, EMA y SMA mensuales; coeficientes, betas estandarizadas, VIF, R² ajustado y MAE, MSE, RMSE y R² por conjunto.",
+      "instructions": [
+        "Cadena: cierres mensuales → indicadores → limpieza → «OLS múltiple». La herramienta divide el tiempo (TR/VA/TE), ajusta con TR y compara con una línea base (media de TR).",
+        "Los rasgos de t predicen el objetivo de t+1 (modo next); el modo same lo usa en el mismo periodo y no admite el objetivo entre los rasgos.",
+        "VIF > 10 avisa de multicolinealidad; la beta estandarizada permite comparar la influencia de rasgos de distinta escala.",
+        "Con pocas filas mensuales y rasgos casi sin información, un R² ≤ 0 en VA/TE es lo esperable. La salida añade OLS_Prediction y Split.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "resample",
+              "label": "Cierres mensuales (OHLCV, último)",
+              "params": {
+                "columns": "Open,High,Low,Close,Volume",
+                "frequency": "ME",
+                "aggregation": "last",
+                "exclude_incomplete": true
+              }
+            }
+          },
+          {
+            "id": "features",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "features",
+              "label": "Indicadores sobre cierres mensuales",
+              "params": {
+                "lags": 0,
+                "use_rsi": true,
+                "use_ema": true,
+                "use_sma": true,
+                "use_macd": false,
+                "use_vwap": false,
+                "use_bb": false
+              }
+            }
+          },
+          {
+            "id": "clean",
+            "type": "blueprint",
+            "position": {
+              "x": 1000,
+              "y": 60
+            },
+            "data": {
+              "kind": "ml_clean",
+              "label": "Limpieza",
+              "params": {
+                "missing": "drop"
+              }
+            }
+          },
+          {
+            "id": "ols",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 300
+            },
+            "data": {
+              "kind": "ols_multiple",
+              "label": "OLS múltiple",
+              "params": {
+                "target": "LogReturn",
+                "target_mode": "next",
+                "features": "LogReturn,Volatility,RSI,EMA,SMA",
+                "evaluation": "temporal",
+                "train_ratio": 0.6,
+                "val_ratio": 0.2
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-features",
+            "source": "monthly",
+            "target": "features",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "features-clean",
+            "source": "features",
+            "target": "clean",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "clean-ols",
+            "source": "clean",
+            "target": "ols",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

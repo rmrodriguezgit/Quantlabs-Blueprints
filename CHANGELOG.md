@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.0 — 2026-12-15
+
+- Regresión OLS: tres herramientas independientes con MAE, MSE, RMSE y R²: **OLS** (recta simple), **OLS múltiple** (coeficientes, beta, VIF, contraste de un coeficiente) y **Evaluador de polinomios** (grados 1–10, AIC/BIC, F secuencial, parsimonia). Covarianza HC3, IC 95 %, bondad de ajuste STC/SEC/SRC y diagnósticos (Durbin-Watson, Breusch-Pagan, RESET), siguiendo QL-EconometricsIA. Tres recetas nuevas; 60 entradas en la biblioteca.
+- Reporte estructurado compartido (Pregunta y datos → Método → Resultados → Diagnóstico → Síntesis → Validación → Conclusión) con chequeos de estado, glosario, fórmulas, ecuación estimada y «Lectura de los resultados» (veredicto, interpretación numérica y resumen de chequeos). Se muestra en el panel del Blueprint y en el Reporte imprimible con el diseño de QL-EconometricsIA.
+- Reportes nuevos para la red 1→256 ReLU→1 (`curve_fit`) y para las cuatro herramientas `cap5_*` (capacidad, evaluación, sesgo-varianza, validación cruzada).
+- Gráficos con Plotly (`plotly.js-dist-min`): curvas de cada grado con leyenda por color y fichas para ocultar, curva aprendida y MSE por época de la red, y gráficos de estudio con ejes rotulados, escala log y recorte automáticos. Los gráficos duplicados por el reporte se ocultan.
+- Cap. 5 · 2 Éxito usa las herramientas OLS y Evaluador de polinomios en lugar del nodo «OLS grado 5».
+
 ## v0.8.0 — 2026-12-15
 
 - Capítulo 5 · Machine Learning: seis Blueprints (datos, éxito, capacidad, evaluación, sesgo-varianza y validación cruzada) y cuatro herramientas nuevas `cap5_*`. [Guía](docs/FUNDAMENTOS_ML_CAP5.md).

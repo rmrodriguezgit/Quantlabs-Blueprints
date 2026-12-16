@@ -34,6 +34,9 @@ export type Kind =
   | "cap5_evaluation"
   | "cap5_biasvar"
   | "cap5_crossval"
+  | "ols"
+  | "ols_multiple"
+  | "poly_evaluator"
   | "ae_split"
   | "sup_target"
   | "sup_split"
@@ -183,6 +186,34 @@ export interface NetworkSummary {
 }
 export type ChartType =
   "line" | "area" | "bar" | "scatter" | "scatter_line" | "histogram";
+export type ReportItem =
+  | { type: "card"; title: string; found?: string; means?: string; term?: string }
+  | {
+      type: "check";
+      title: string;
+      status: "exito" | "alerta" | "info" | "rechaza" | "no_rechaza";
+      found?: string;
+      means?: string;
+      term?: string;
+      ideal?: string;
+    }
+  | { type: "check_ref"; title: string; status: "exito" | "alerta" | "info" | "rechaza" | "no_rechaza"; means?: string }
+  | { type: "metrics"; title?: string; term?: string; items: { label: string; value: string | number | null }[] }
+  | { type: "pre"; title: string; text: string }
+  | { type: "table"; title: string; term?: string; columns: string[]; rows: (string | number | null)[][] }
+  | { type: "figure"; kind: string; title: string; term?: string; found?: string; data: Record<string, unknown> }
+  | { type: "steps"; term?: string; steps: { title: string; text: string }[]; decision: string; reject: boolean };
+export interface StructuredReport {
+  title: string;
+  blocks: { key: string; title: string; items: ReportItem[] }[];
+  next_steps: string[];
+  formulas: string[];
+  equation: string;
+  reading: string[];
+  cautions: string[];
+  r_squared?: number;
+  glossary: { id: string; term: string; what: string; how: string }[];
+}
 export interface StudyReport {
   id: string;
   title: string;
@@ -190,6 +221,7 @@ export interface StudyReport {
   scope?: string;
   architecture?: NetworkSummary | null;
   market?: PolymarketSnapshot;
+  report?: StructuredReport;
   selected: string;
   features: string[];
   splits: { train: number; validation: number; test: number };
@@ -202,6 +234,7 @@ export interface StudyReport {
     series: string[];
     x_key: string;
     chart_type: ChartType;
+    in_report?: boolean;
   }[];
 }
 export interface Field {
@@ -761,7 +794,7 @@ export const catalog: Record<Kind, Definition> = {
     ],
   },
   cap5_capacity: {
-    label: "Capacidad", subtitle: "Cap. 5 · OLS por grado · DNN por capas × unidades", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Capacidad", subtitle: "Cap. 5 · OLS por grado · DNN por capas × unidades", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
     fields: [
       { key: "ols_degrees", label: "Grados OLS (coma, 0–21)", value: "1,3,5,7,9,11" },
       { key: "dnn", label: "Incluir redes neuronales", value: true },
@@ -771,7 +804,7 @@ export const catalog: Record<Kind, Definition> = {
     ],
   },
   cap5_evaluation: {
-    label: "Evaluación TR / VA / TE", subtitle: "Cap. 5 · sobreajuste · early stopping · test una vez", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Evaluación TR / VA / TE", subtitle: "Cap. 5 · sobreajuste · early stopping · test una vez", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
     fields: [
       { key: "split", label: "Partición", value: "chronological", options: ["chronological", "random"] },
       { key: "val_ratio", label: "Fracción VA", value: 0.25, min: 0.05, max: 0.4, step: 0.05 },
@@ -787,7 +820,7 @@ export const catalog: Record<Kind, Definition> = {
     ],
   },
   cap5_biasvar: {
-    label: "Sesgo y varianza", subtitle: "Cap. 5 · alto sesgo vs alta varianza · MSE, R², sesgo, varianza", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Sesgo y varianza", subtitle: "Cap. 5 · alto sesgo vs alta varianza · MSE, R², sesgo, varianza", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
     fields: [
       { key: "points", label: "Primeros puntos usados", value: 20, min: 12, max: 60 },
       { key: "low_degree", label: "Grado del modelo de alto sesgo", value: 1, min: 0, max: 20 },
@@ -795,7 +828,7 @@ export const catalog: Record<Kind, Definition> = {
     ],
   },
   cap5_crossval: {
-    label: "Validación cruzada", subtitle: "Cap. 5 · K-Fold · K-Fold barajado · TimeSeriesSplit · OLS y DNN", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Validación cruzada", subtitle: "Cap. 5 · K-Fold · K-Fold barajado · TimeSeriesSplit · OLS y DNN", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
     fields: [
       { key: "scheme", label: "Esquema", value: "kfold", options: ["kfold", "kfold_shuffle", "timeseries"] },
       { key: "folds", label: "Pliegues", value: 5, min: 3, max: 10 },
@@ -806,6 +839,54 @@ export const catalog: Record<Kind, Definition> = {
       { key: "epochs", label: "Épocas DNN", value: 300, min: 1, max: 5000 },
       { key: "clip_r2", label: "Recorte de R² en gráficos", value: -10, min: -1000, max: -1 },
       { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
+    ],
+  },
+  ols: {
+    label: "OLS", subtitle: "Regresión lineal simple y = b0 + b1·x · coeficientes · MAE · MSE · RMSE · R²", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "y_column", label: "Variable dependiente y", value: "Close" },
+      { key: "x_column", label: "Regresor x (vacío/ausente: coordenada −2…2)", value: "Coordinate" },
+      { key: "evaluation", label: "Evaluación", value: "temporal", options: ["temporal", "in_sample"] },
+      { key: "covariance", label: "Covarianza de los errores estándar", value: "nonrobust", options: ["nonrobust", "HC3"] },
+      { key: "goodness", label: "Mostrar STC, SEC, SRC", value: "no", options: ["no", "si"] },
+      { key: "train_ratio", label: "Fracción TR (temporal)", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
+      { key: "val_ratio", label: "Fracción VA (temporal)", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
+      { key: "learning", label: "Curva de aprendizaje (ajusta con las primeras i filas)", value: "si", options: ["no", "si"] },
+      { key: "learning_degree", label: "Grado de la curva de aprendizaje", value: 1, min: 1, max: 15 },
+      { key: "learning_start", label: "Muestras iniciales", value: 10, min: 2, max: 200 },
+      { key: "learning_step", label: "Paso entre muestras", value: 20, min: 1, max: 500 },
+    ],
+  },
+  ols_multiple: {
+    label: "OLS múltiple", subtitle: "y(t+1) ~ varios rasgos · coeficientes · beta · VIF · MAE · MSE · RMSE · R²", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "target", label: "Objetivo (columna)", value: "LogReturn" },
+      { key: "target_mode", label: "Momento del objetivo", value: "next", options: ["next", "same"] },
+      { key: "features", label: "Rasgos (coma; vacío = numéricas salvo OHLCV y objetivo)", value: "LogReturn,Volatility,RSI,EMA,SMA" },
+      { key: "evaluation", label: "Evaluación", value: "temporal", options: ["temporal", "in_sample"] },
+      { key: "covariance", label: "Covarianza de los errores estándar", value: "nonrobust", options: ["nonrobust", "HC3"] },
+      { key: "goodness", label: "Mostrar STC, SEC, SRC", value: "no", options: ["no", "si"] },
+      { key: "test_var", label: "Contraste de un coeficiente: rasgo (vacío = ninguno)", value: "" },
+      { key: "alternative", label: "Alternativa", value: "two-sided", options: ["two-sided", "greater", "less"] },
+      { key: "h0_value", label: "Valor bajo H₀", value: 0, step: 0.1 },
+      { key: "alpha", label: "Nivel α", value: 0.05, min: 0.001, max: 0.2, step: 0.005 },
+      { key: "train_ratio", label: "Fracción TR (temporal)", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
+      { key: "val_ratio", label: "Fracción VA (temporal)", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
+    ],
+  },
+  poly_evaluator: {
+    label: "Evaluador de polinomios", subtitle: "OLS de grado 1…N comparados · MAE · MSE · RMSE · R² · elección por VA", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "degree_min", label: "Grado mínimo", value: 1, min: 1, max: 15 },
+      { key: "degree_max", label: "Grado máximo", value: 10, min: 1, max: 15 },
+      { key: "evaluation", label: "Evaluación", value: "temporal", options: ["temporal", "in_sample"] },
+      { key: "train_ratio", label: "Fracción TR (temporal)", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
+      { key: "val_ratio", label: "Fracción VA (temporal)", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
+      { key: "plot_degrees", label: "Grados a dibujar (coma)", value: "1,3,5,10" },
+      { key: "learning", label: "Curva de aprendizaje (ajusta con las primeras i filas)", value: "si", options: ["no", "si"] },
+      { key: "learning_degree", label: "Grado de la curva de aprendizaje", value: 3, min: 1, max: 15 },
+      { key: "learning_start", label: "Muestras iniciales", value: 10, min: 2, max: 200 },
+      { key: "learning_step", label: "Paso entre muestras", value: 20, min: 1, max: 500 },
     ],
   },
   ml_evaluate: {

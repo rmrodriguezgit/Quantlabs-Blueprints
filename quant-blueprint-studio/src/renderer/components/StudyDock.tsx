@@ -1,6 +1,8 @@
 import type { StudyReport } from "../types/blueprint";
+import { StudyCharts } from "./StudyCharts";
 import { PlotDock } from "./PlotDock";
 import { ExplainBox } from "./ExplainBox";
+import { StudyReportSheet } from "./StudyReportView";
 export function StudyDock({
   studies,
   onInspect,
@@ -106,55 +108,102 @@ export function StudyDock({
                 </div>
               </details>
             )}
-            <div className="study-metrics">
-              {Object.entries(study.metrics).map(([key, v]) => (
-                <article key={key}>
-                  <small>{key}</small>
-                  <strong>
-                    {v == null ? "N/A" : Number(v).toPrecision(5)}
-                  </strong>
-                </article>
-              ))}
-            </div>
-            <div className="study-table">
-              <table>
-                <thead>
-                  <tr>
-                    {columns.map((c) => (
-                      <th key={c}>{c}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {study.table.map((row, i) => (
-                    <tr key={i}>
-                      {columns.map((c) => (
-                        <td key={c}>
-                          {typeof row[c] === "number"
-                            ? Number(row[c]).toPrecision(5)
-                            : (row[c] ?? "—")}
-                        </td>
-                      ))}
-                    </tr>
+            {study.report && <StudyReportSheet report={study.report} />}
+            {study.report ? (
+              <details className="raw-study">
+                <summary>Métricas y tabla completa</summary>
+                <div className="study-metrics">
+                  {Object.entries(study.metrics).map(([key, v]) => (
+                    <article key={key}>
+                      <small>{key}</small>
+                      <strong>
+                        {v == null ? "N/A" : Number(v).toPrecision(5)}
+                      </strong>
+                    </article>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+                <div className="study-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        {columns.map((c) => (
+                          <th key={c}>{c}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {study.table.map((row, i) => (
+                        <tr key={i}>
+                          {columns.map((c) => (
+                            <td key={c}>
+                              {typeof row[c] === "number"
+                                ? Number(row[c]).toPrecision(5)
+                                : (row[c] ?? "—")}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            ) : (
+              <>
+                <div className="study-metrics">
+                  {Object.entries(study.metrics).map(([key, v]) => (
+                    <article key={key}>
+                      <small>{key}</small>
+                      <strong>
+                        {v == null ? "N/A" : Number(v).toPrecision(5)}
+                      </strong>
+                    </article>
+                  ))}
+                </div>
+                <div className="study-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        {columns.map((c) => (
+                          <th key={c}>{c}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {study.table.map((row, i) => (
+                        <tr key={i}>
+                          {columns.map((c) => (
+                            <td key={c}>
+                              {typeof row[c] === "number"
+                                ? Number(row[c]).toPrecision(5)
+                                : (row[c] ?? "—")}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
             <ExplainBox report={study} />
             {study.notes.map((n, i) => (
               <p className="muted" key={i}>
                 {n}
               </p>
             ))}
-            <PlotDock
-              plots={study.charts.map((c, i) => ({
-                ...c,
-                id: study.id + ":" + i,
-                origin: study.selected,
-                source: "study",
-              }))}
-              onInspect={() => onInspect(study.id)}
-            />
+            {study.report ? (
+              <StudyCharts charts={study.charts} />
+            ) : (
+              <PlotDock
+                plots={study.charts.map((c, i) => ({
+                  ...c,
+                  id: study.id + ":" + i,
+                  origin: study.selected,
+                  source: "study",
+                }))}
+                onInspect={() => onInspect(study.id)}
+              />
+            )}
           </section>
         );
       })}
