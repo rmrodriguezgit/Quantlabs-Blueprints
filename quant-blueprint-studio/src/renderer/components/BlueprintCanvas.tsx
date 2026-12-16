@@ -84,6 +84,7 @@ const icons = {
   ols: SlidersHorizontal,
   ols_multiple: Layers3,
   poly_evaluator: BrainCircuit,
+  dnn_capacity: BrainCircuit,
   ae_split: Layers3,
   sup_target: SlidersHorizontal,
   sup_split: Layers3,
@@ -190,7 +191,11 @@ function nodeSummary(data: BlueprintNode["data"]): string {
     case "ml_train":
       return `${p.algorithm} / ${p.algorithm_cls} · ajuste TR · selección VA`;
     case "ml_evaluate":
-      return [p.eval_tr && "TR", p.eval_va && "VA", p.eval_te && "TE"].filter(Boolean).join(" · ") + " · línea base";
+      return (
+        [p.eval_tr && "TR", p.eval_va && "VA", p.eval_te && "TE"]
+          .filter(Boolean)
+          .join(" · ") + " · línea base"
+      );
     case "ml_predict":
       return `${p.scope} → ${p.output_column}`;
     case "ml_cluster":
@@ -213,17 +218,28 @@ function nodeSummary(data: BlueprintNode["data"]): string {
     case "ols_multiple":
       return `${p.target} (${p.target_mode}) ~ ${p.features || "todos"} · ${p.evaluation}`;
     case "poly_evaluator":
-      return `grados ${p.degree_min}–${p.degree_max} · ${p.evaluation}`;
+      return `grados ${p.degrees || `${p.degree_min}–${p.degree_max}`} · ${p.evaluation}`;
+    case "dnn_capacity":
+      return `DNN ${p.configs} · ${p.evaluation} · ${p.epochs} épocas`;
     case "cap5_crossval":
       return `${p.scheme} · ${p.folds} pliegues${p.dnn ? " · + DNN" : ""}`;
     case "ml_visualize":
-      return [p.series && "serie", p.scatter && "dispersión", p.residuals && "residuos", p.importance && "importancia"].filter(Boolean).join(" · ");
+      return [
+        p.series && "serie",
+        p.scatter && "dispersión",
+        p.residuals && "residuos",
+        p.importance && "importancia",
+      ]
+        .filter(Boolean)
+        .join(" · ");
     case "gen_windows":
       return `w = ret[i:i+${p.horizon}] · paso ${p.stride}`;
     case "gen_condition":
       return `${[p.use_log_vol && "log σ", p.use_momentum && "momentum"].filter(Boolean).join(" + ")} de ret[i-${p.lookback}:i]`;
     case "gen_split":
-      return p.cut_mode === "dates" ? `VAL ${p.val_start} · TEST ${p.test_start} · purga cortes` : `TR ${p.train_ratio} / VA ${p.val_ratio} · purga cortes`;
+      return p.cut_mode === "dates"
+        ? `VAL ${p.val_start} · TEST ${p.test_start} · purga cortes`
+        : `TR ${p.train_ratio} / VA ${p.val_ratio} · purga cortes`;
     case "gen_scale":
       return `media/σ TR · retornos ${p.return_scale} · condición`;
     case "gen_cvae":
@@ -241,7 +257,9 @@ function nodeSummary(data: BlueprintNode["data"]): string {
     case "sup_target":
       return `${String(p.features).split(",").filter(Boolean).length} rasgos · ${p.task === "direction" ? "dirección t+1" : "y_bps intradía t+1"}`;
     case "sup_split":
-      return p.cut_mode === "dates" ? `VAL ${p.val_start} · TEST ${p.test_start}` : `TR ${p.train_ratio} / VA ${p.val_ratio}`;
+      return p.cut_mode === "dates"
+        ? `VAL ${p.val_start} · TEST ${p.test_start}`
+        : `TR ${p.train_ratio} / VA ${p.val_ratio}`;
     case "sup_scale":
       return `${p.method} · fit TR${p.scale_target ? " · y_scaler" : ""}`;
     case "sup_windows":
@@ -281,7 +299,13 @@ function nodeSummary(data: BlueprintNode["data"]): string {
     case "rl_train":
       return `${p.epochs} épocas · Huber · clip ${p.grad_clip}`;
     case "rl_baselines":
-      return [p.q_learning && "Q-learning", p.always_long && "largo", p.cash && "efectivo"].filter(Boolean).join(" · ");
+      return [
+        p.q_learning && "Q-learning",
+        p.always_long && "largo",
+        p.cash && "efectivo",
+      ]
+        .filter(Boolean)
+        .join(" · ");
     case "rl_evaluate":
       return "greedy en TE · sin aprender";
     case "gen_dcgan_train":
@@ -386,7 +410,9 @@ function nodeSummary(data: BlueprintNode["data"]): string {
     case "nn_split":
       return `TR ${p.train_ratio} / VA ${p.val_ratio} / TE · ${p.mode}`;
     case "nn_scaler":
-      return p.operation === "load_transform" ? `cargar ${p.save_as}` : `${p.method}${p.method === "minmax" ? ` [${p.feature_range}]` : ""} · fit TR${p.persist ? ` · guarda ${p.save_as}` : ""}`;
+      return p.operation === "load_transform"
+        ? `cargar ${p.save_as}`
+        : `${p.method}${p.method === "minmax" ? ` [${p.feature_range}]` : ""} · fit TR${p.persist ? ` · guarda ${p.save_as}` : ""}`;
     case "nn_embedding":
       return `${[p.weekday && "día", p.month && "mes", p.regime && "régimen", p.ticker && "ticker"].filter(Boolean).join(" · ")} · dim ${p.dim} · ${p.fusion}`;
     case "nn_hidden":
@@ -415,19 +441,117 @@ interface Pin {
 const PinContext = createContext<(pin: Pin) => void>(() => {});
 /** Nodes whose result is shown as a view (report, plot, dashboard…) and can be switched off with the eye. */
 export const VIEW_KINDS: Kind[] = [
-  "nn_data", "nn_guard", "nn_input", "nn_split", "nn_scaler", "nn_embedding", "nn_hidden", "nn_output", "nn_train", "nn_finetune", "nn_predict",
-  "yfinance_data", "plot", "study", "ml_model", "rl_agent", "curve_fit", "portfolio", "risk", "model", "backtest",
-  "laya_signal", "laya_calibrate", "laya_feedback", "laya_updown", "polymarket_source", "polymarket_dashboard",
-  "dl_recurrent_compare", "dl_tabular_forecast", "dl_sequence_classifier", "dl_anomaly_autoencoder", "ml_select", "ml_returns", "ml_clean", "ml_split", "ml_train", "ml_evaluate", "ml_predict", "ml_visualize", "ml_cluster", "ml_reduce", "ml_assoc", "ml_anomaly", "ml_semi", "ml_selfsup", "ml_rl", "cap5_capacity", "cap5_evaluation", "cap5_biasvar", "cap5_crossval", "ols", "ols_multiple", "poly_evaluator",
-  "gen_windows", "gen_condition", "gen_split", "gen_scale", "gen_cvae", "gen_reparam", "gen_vae_train", "gen_gan_train", "gen_select", "gen_evaluate",
-  "ae_split", "ae_standardize", "ae_pca", "ae_encoder", "ae_decoder", "ae_noise", "ae_train", "ae_select", "ae_ridge", "ae_test",
-  "sup_target", "sup_split", "sup_scale", "sup_windows", "sup_init", "sup_mlp", "sup_cnn", "sup_rnn", "sup_optimizer", "sup_regularizer", "sup_loss", "sup_hpo", "sup_train", "sup_select", "sup_evaluate", "rl_env", "rl_qnet", "rl_replay", "rl_target", "rl_sync", "rl_train", "rl_baselines", "rl_evaluate", "gen_dcgan_train", "gen_regime_compare",
+  "nn_data",
+  "nn_guard",
+  "nn_input",
+  "nn_split",
+  "nn_scaler",
+  "nn_embedding",
+  "nn_hidden",
+  "nn_output",
+  "nn_train",
+  "nn_finetune",
+  "nn_predict",
+  "yfinance_data",
+  "plot",
+  "study",
+  "ml_model",
+  "rl_agent",
+  "curve_fit",
+  "portfolio",
+  "risk",
+  "model",
+  "backtest",
+  "laya_signal",
+  "laya_calibrate",
+  "laya_feedback",
+  "laya_updown",
+  "polymarket_source",
+  "polymarket_dashboard",
+  "dl_recurrent_compare",
+  "dl_tabular_forecast",
+  "dl_sequence_classifier",
+  "dl_anomaly_autoencoder",
+  "ml_select",
+  "ml_returns",
+  "ml_clean",
+  "ml_split",
+  "ml_train",
+  "ml_evaluate",
+  "ml_predict",
+  "ml_visualize",
+  "ml_cluster",
+  "ml_reduce",
+  "ml_assoc",
+  "ml_anomaly",
+  "ml_semi",
+  "ml_selfsup",
+  "ml_rl",
+  "cap5_capacity",
+  "cap5_evaluation",
+  "cap5_biasvar",
+  "cap5_crossval",
+  "ols",
+  "ols_multiple",
+  "poly_evaluator",
+  "dnn_capacity",
+  "gen_windows",
+  "gen_condition",
+  "gen_split",
+  "gen_scale",
+  "gen_cvae",
+  "gen_reparam",
+  "gen_vae_train",
+  "gen_gan_train",
+  "gen_select",
+  "gen_evaluate",
+  "ae_split",
+  "ae_standardize",
+  "ae_pca",
+  "ae_encoder",
+  "ae_decoder",
+  "ae_noise",
+  "ae_train",
+  "ae_select",
+  "ae_ridge",
+  "ae_test",
+  "sup_target",
+  "sup_split",
+  "sup_scale",
+  "sup_windows",
+  "sup_init",
+  "sup_mlp",
+  "sup_cnn",
+  "sup_rnn",
+  "sup_optimizer",
+  "sup_regularizer",
+  "sup_loss",
+  "sup_hpo",
+  "sup_train",
+  "sup_select",
+  "sup_evaluate",
+  "rl_env",
+  "rl_qnet",
+  "rl_replay",
+  "rl_target",
+  "rl_sync",
+  "rl_train",
+  "rl_baselines",
+  "rl_evaluate",
+  "gen_dcgan_train",
+  "gen_regime_compare",
 ];
 /** Hidden views by node id and the toggle, provided by App (kept outside the graph so results survive). */
-export const ViewContext = createContext<{ hidden: Set<string>; toggle: (id: string) => void }>({ hidden: new Set(), toggle: () => {} });
+export const ViewContext = createContext<{
+  hidden: Set<string>;
+  toggle: (id: string) => void;
+}>({ hidden: new Set(), toggle: () => {} });
 /** Worst validation severity and count per node id, provided by App. */
 export const IssueContext = createContext<
-  Record<string, { severity: "error" | "warning"; count: number; first: string }>
+  Record<
+    string,
+    { severity: "error" | "warning"; count: number; first: string }
+  >
 >({});
 function visibleInputs(node: BlueprintNode): Record<string, string> {
   return Object.fromEntries(
@@ -471,8 +595,16 @@ function VisualNode({ id: nodeId, data, selected }: NodeProps<BlueprintNode>) {
               type="button"
               className="node-eye nodrag nopan"
               aria-pressed={!hidden}
-              aria-label={hidden ? "Mostrar la vista de esta herramienta" : "Ocultar la vista de esta herramienta"}
-              title={hidden ? "Vista oculta · clic para mostrarla" : "Vista visible · clic para ocultarla"}
+              aria-label={
+                hidden
+                  ? "Mostrar la vista de esta herramienta"
+                  : "Ocultar la vista de esta herramienta"
+              }
+              title={
+                hidden
+                  ? "Vista oculta · clic para mostrarla"
+                  : "Vista visible · clic para ocultarla"
+              }
               onMouseDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
@@ -617,7 +749,9 @@ export function Palette({
 }) {
   const [query, setQuery] = useState("");
   const [area, setArea] = useState<string | null>(null);
-  const areas = [...new Set(Object.values(catalog).map((d) => d.category))].sort();
+  const areas = [
+    ...new Set(Object.values(catalog).map((d) => d.category)),
+  ].sort();
   const areaName = (category: string) => category.replace(/^\d+\s*\/\s*/, "");
   const browsing = !query && area === null;
   return (
@@ -636,10 +770,16 @@ export function Palette({
           <p className="muted">Elige un área para ver sus herramientas.</p>
           <nav className="palette-areas" aria-label="Áreas">
             {areas.map((category) => {
-              const kinds = (Object.keys(catalog) as Kind[]).filter((k) => catalog[k].category === category);
+              const kinds = (Object.keys(catalog) as Kind[]).filter(
+                (k) => catalog[k].category === category,
+              );
               const Icon = icons[kinds[0]];
               return (
-                <button key={category} onClick={() => setArea(category)} style={{ color: catalog[kinds[0]].color }}>
+                <button
+                  key={category}
+                  onClick={() => setArea(category)}
+                  style={{ color: catalog[kinds[0]].color }}
+                >
                   <Icon size={16} />
                   <span>{areaName(category)}</span>
                   <small>{kinds.length}</small>
@@ -656,52 +796,55 @@ export function Palette({
           </button>
         )
       )}
-      {!browsing && (Object.keys(catalog) as Kind[])
-        .filter((kind) => query || catalog[kind].category === area)
-        .filter((kind) =>
-          `${catalog[kind].label} ${catalog[kind].category} ${catalog[kind].subtitle}`
-            .toLowerCase()
-            .includes(query.toLowerCase()),
-        )
-        .sort((a, b) => catalog[a].category.localeCompare(catalog[b].category))
-        .map((kind) => {
-          const def = catalog[kind];
-          const Icon = icons[kind];
-          return (
-            <div
-              key={kind}
-              draggable={!disabled}
-              role="button"
-              tabIndex={disabled ? -1 : 0}
-              aria-label={`Add ${def.label}`}
-              onClick={() => {
-                if (!disabled) onAdd(kind);
-              }}
-              onKeyDown={(e) => {
-                if (!disabled && (e.key === "Enter" || e.key === " ")) {
-                  e.preventDefault();
-                  onAdd(kind);
-                }
-              }}
-              onDragStart={(e) => {
-                e.dataTransfer.setData("application/blueprint", kind);
-                e.dataTransfer.effectAllowed = "move";
-              }}
-              className="palette-item"
-            >
-              <span style={{ color: def.color }}>
-                <Icon size={18} />
-              </span>
-              <div>
-                <strong>{def.label}</strong>
-                <small>
-                  {def.category} · {def.subtitle}
-                </small>
+      {!browsing &&
+        (Object.keys(catalog) as Kind[])
+          .filter((kind) => query || catalog[kind].category === area)
+          .filter((kind) =>
+            `${catalog[kind].label} ${catalog[kind].category} ${catalog[kind].subtitle}`
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+          )
+          .sort((a, b) =>
+            catalog[a].category.localeCompare(catalog[b].category),
+          )
+          .map((kind) => {
+            const def = catalog[kind];
+            const Icon = icons[kind];
+            return (
+              <div
+                key={kind}
+                draggable={!disabled}
+                role="button"
+                tabIndex={disabled ? -1 : 0}
+                aria-label={`Add ${def.label}`}
+                onClick={() => {
+                  if (!disabled) onAdd(kind);
+                }}
+                onKeyDown={(e) => {
+                  if (!disabled && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onAdd(kind);
+                  }
+                }}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData("application/blueprint", kind);
+                  e.dataTransfer.effectAllowed = "move";
+                }}
+                className="palette-item"
+              >
+                <span style={{ color: def.color }}>
+                  <Icon size={18} />
+                </span>
+                <div>
+                  <strong>{def.label}</strong>
+                  <small>
+                    {def.category} · {def.subtitle}
+                  </small>
+                </div>
+                <b>⋮</b>
               </div>
-              <b>⋮</b>
-            </div>
-          );
-        })}
+            );
+          })}
       <div className="pin-legend">
         <span>
           <i className="portfolio" />
@@ -725,7 +868,12 @@ export function Palette({
         </span>
       </div>
       <div className="palette-footer">
-        <button className="builder-card" disabled={disabled} onClick={onBuilder} title="Describe el análisis y el Cerebro Constructor arma un flujo validado">
+        <button
+          className="builder-card"
+          disabled={disabled}
+          onClick={onBuilder}
+          title="Describe el análisis y el Cerebro Constructor arma un flujo validado"
+        >
           <span className="builder-emblem">
             <Workflow size={17} />
           </span>

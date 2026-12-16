@@ -433,36 +433,41 @@ def _curves_figure(x: np.ndarray, raw: np.ndarray, regs: dict[int, np.ndarray], 
             'curves': [{'degree': int(d), 'y': (np.polyval(r, grid) + mean).tolist()} for d, r in regs.items()]}
 
 
-def _poly_stats(x: np.ndarray, y: np.ndarray, lo: int, hi: int) -> dict[int, dict[str, float]]:
-    """AIC/BIC gaussianos y contraste F secuencial (grado d frente a d−1) sobre las filas de ajuste."""
+def _poly_stats(x: np.ndarray, y: np.ndarray, degs: list[int]) -> dict[int, dict[str, float]]:
+    """AIC/BIC gaussianos y contraste F secuencial (cada grado frente al anterior de la lista) sobre las filas de ajuste."""
     from scipy import stats
     n, sse, out = len(y), {}, {}
-    for d in range(max(lo - 1, 0), hi + 1):
+    for d in sorted({max(degs[0] - 1, 0), *degs}):
         r = y - (np.polyval(polyfit(x, y, d), x) if d else y.mean())
         sse[d] = max(float(r @ r), 1e-300)
-    for d in range(lo, hi + 1):
+    prev = max(degs[0] - 1, 0)
+    for d in degs:
         k = d + 1
         row = {'AIC': n * np.log(sse[d] / n) + 2 * k, 'BIC': n * np.log(sse[d] / n) + k * np.log(n)}
-        if d - 1 in sse and n - k > 0:
-            f = (sse[d - 1] - sse[d]) / (sse[d] / (n - k))
-            row['p F secuencial'] = float(stats.f.sf(f, 1, n - k))
+        extra = d - prev  # parámetros añadidos frente al modelo anterior
+        if d > prev and n - k > 0:
+            f = ((sse[prev] - sse[d]) / extra) / (sse[d] / (n - k))
+            row['p F secuencial'] = float(stats.f.sf(f, extra, n - k))
         out[d] = row
+        prev = d
     return out
 
 
-def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, int], d_best: int, lo: int, hi: int, mean: float, x: np.ndarray, y: np.ndarray, book: dict[str, Any], figure: dict[str, Any]) -> dict[str, Any]:
+def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, int], d_best: int, degs: list[int], mean: float, x: np.ndarray, y: np.ndarray, book: dict[str, Any], figure: dict[str, Any]) -> dict[str, Any]:
     a, b, n = size
+    lo, hi = degs[0], degs[-1]
+    label = f'{lo}–{hi}' if degs == list(range(lo, hi + 1)) else ', '.join(map(str, degs))
     sets = ['muestra'] if mode == 'in_sample' else ['TR', 'VA', 'TE']
     pick, ref = ('muestra', 'muestra') if mode == 'in_sample' else ('VA', 'TE')
     best = next(r for r in table if r['grado'] == d_best)
-    stats_ = _poly_stats(x[:a], y[:a], lo, hi)
+    stats_ = _poly_stats(x[:a], y[:a], degs)
     floor = best[f'{pick} RMSE']
     parsimonious = next(r['grado'] for r in table if r[f'{pick} RMSE'] <= floor * 1.05)  # menor grado a ≤ 5 % del mejor
     by_aic = min(stats_, key=lambda d: stats_[d]['AIC'])
     by_bic = min(stats_, key=lambda d: stats_[d]['BIC'])
     significant = [d for d in stats_ if stats_[d].get('p F secuencial', 1) < .05]
     steps = 0
-    for d in range(lo + 1, hi + 1):  # mayor grado alcanzado con mejoras significativas consecutivas
+    for d in degs[1:]:  # mayor grado alcanzado con mejoras significativas consecutivas
         if stats_.get(d, {}).get('p F secuencial', 1) < .05:
             steps = d
         else:
@@ -478,13 +483,13 @@ def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, i
             return 'Sobreajuste' if d > d_best else 'Subajuste'
         return 'Comparable' if r['VA RMSE'] <= floor * 1.1 else ('Subajuste' if d < d_best else 'Sobreajuste')
 
-    rep = R.Report(f'Evaluador de polinomios · grados {lo}–{hi}')
+    rep = R.Report(f'Evaluador de polinomios · grados {label}')
     rep.formulas = ['ŷ = β₀ + β₁ x + β₂ x² + … + β_g x^g  (un modelo OLS por grado g)', 'β̂ = (X′X)⁻¹ X′y, con X = [1, x, …, x^g]', 'MAE = media |yᵢ − ŷᵢ|; MSE = media (yᵢ − ŷᵢ)²; RMSE = √MSE',
                     'AIC = n·ln(SRC/n) + 2k; BIC = n·ln(SRC/n) + k·ln(n)', 'F secuencial = [(SRC_{g−1} − SRC_g) / 1] / [SRC_g / (n − k)]: ¿añadir el grado g reduce el error más que el azar?']
     rep.equation = f'ŷ = ' + ' '.join([f'{c:+.4g}·x^{d_best - i}' if d_best - i else f'{c:+.4g}' for i, c in enumerate(np.polyfit(x[:a], y[:a], d_best))]) + f'   (grado {d_best}, objetivo Close − media)'
     rep.metrics('data', [('Observaciones', n), ('Grados comparados', hi - lo + 1), ('Objetivo', f'Close − media ({mean:.6g})'), ('Regresor', 'coordenada −2…2')] +
                 ([] if mode == 'in_sample' else [('TR / VA / TE', f'{a} / {b - a} / {n - b}')]))
-    rep.card('method', 'Modelo polinómico', f'OLS sobre monomios de la coordenada, un modelo por grado ({lo}–{hi}), sin regularizar.',
+    rep.card('method', 'Modelo polinómico', f'OLS sobre monomios de la coordenada, un modelo por grado ({label}), sin regularizar.',
              'Cada grado añade un parámetro: el error de ajuste sólo baja, así que el grado se elige con datos que no se usaron para ajustar.')
     R.evaluation_card(rep, mode, a, b, n)
     rep.card('method', 'Cómo se elige el grado', f'Menor RMSE en {pick}; además se muestran AIC/BIC y el contraste F secuencial sobre las filas de ajuste.',
@@ -568,9 +573,14 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
     x = frame['Coordinate'].to_numpy(float) if 'Coordinate' in frame.columns else np.linspace(-2, 2, n)
     if n < 24 or not (np.isfinite(x).all() and np.isfinite(raw).all()):
         raise ValueError('Se necesitan al menos 24 observaciones finitas.')
-    lo, hi = int(p.get('degree_min', 1)), int(p.get('degree_max', 10))
-    if not (1 <= lo <= hi <= 15):
-        raise ValueError('Grados: 1 ≤ mínimo ≤ máximo ≤ 15.')
+    if str(p.get('degrees', '')).strip():
+        degs = sorted(set(_ints(p['degrees'], 'Grados', 1, 15, 15)))  # lista explícita, p. ej. 1,3,5,7,9,11
+        lo, hi = degs[0], degs[-1]
+    else:
+        lo, hi = int(p.get('degree_min', 1)), int(p.get('degree_max', 10))
+        if not (1 <= lo <= hi <= 15):
+            raise ValueError('Grados: 1 ≤ mínimo ≤ máximo ≤ 15.')
+        degs = list(range(lo, hi + 1))
     mode = str(p.get('evaluation', 'temporal'))
     if mode not in ('in_sample', 'temporal'):
         raise ValueError('Evaluación: in_sample o temporal.')
@@ -587,7 +597,7 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
     y = raw - mean
     sets = {'muestra': slice(0, n)} if mode == 'in_sample' else {'TR': slice(0, a), 'VA': slice(a, b), 'TE': slice(b, n)}
     table, regs = [], {}
-    for d in range(lo, hi + 1):
+    for d in degs:
         regs[d] = polyfit(x[:a], y[:a], d)
         fit = np.polyval(regs[d], x)
         row: dict[str, Any] = {'grado': d, 'parámetros': d + 1}
@@ -612,7 +622,7 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
     fit_rows = [{'coordinate': float(g), **{k: float(np.clip(np.polyval(regs[d], g), -lim, lim)) for k, d in curves.items()}} for g in grid]
     data_rows = [{'coordinate': float(xi), 'actual': float(yi)} for xi, yi in zip(x, y)]
     charts.append(chart('Cierres mensuales centrados y curvas OLS (eje recortado)', sorted(data_rows + fit_rows, key=lambda r: r['coordinate']), ['actual', *curves], 'coordinate'))
-    notes = [f'OLS = mínimos cuadrados ordinarios sobre monomios x¹…x^g de la coordenada artificial (−2…2), sin regularizar. Grados {lo}–{hi}.',
+    notes = [f'OLS = mínimos cuadrados ordinarios sobre monomios x¹…x^g de la coordenada artificial (−2…2), sin regularizar. Grados {lo}–{hi}{'' if degs == list(range(lo, hi + 1)) else ' (' + ', '.join(map(str, degs)) + ')'}.',
              'MAE = media de |error|; MSE = media del error²; RMSE = √MSE (misma unidad que el precio, penaliza más los errores grandes).',
              (f'in_sample: ajuste y medida sobre toda la muestra; el error sólo baja con el grado y no mide capacidad de pronóstico. Objetivo = Close − media ({mean:.6f}).'
               if mode == 'in_sample' else
@@ -625,11 +635,13 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
     for c in charts[:4]:
         c['in_report'] = True  # MAE/MSE/RMSE por grado y datos+regresión ya están en el reporte; el de aprendizaje se mantiene
     split = np.array(['muestra'] * n if mode == 'in_sample' else ['TR'] * a + ['VA'] * (b - a) + ['TE'] * (n - b))
-    report = _poly_report(table, mode, (a, b, n), d_best, lo, hi, mean, x, y, book, _curves_figure(x, raw, regs, mean, d_best, split))
+    report = _poly_report(table, mode, (a, b, n), d_best, degs, mean, x, y, book, _curves_figure(x, raw, regs, mean, d_best, split))
     return out, _report('poly_evaluator', report=report, selected=f'OLS grado {d_best}', scope=('in-sample · toda la muestra' if mode == 'in_sample' else 'temporal · TR ajusta · VA elige · TE una vez'),
                         features=['Coordinate'] if 'Coordinate' in frame.columns else ['índice −2…2'],
                         splits={'train': a, 'validation': b - a, 'test': n - b} if mode == 'temporal' else _splits(n),
                         metrics=metrics, table=table, charts=charts, notes=notes)
 
 
-STEPS = {'ols': ols, 'ols_multiple': ols_multiple, 'poly_evaluator': poly_evaluator}
+from .dnn_capacity_nodes import dnn_capacity  # noqa: E402  (importa de fundamentals/cap5_reports; sin ciclo con este módulo)
+
+STEPS = {'ols': ols, 'ols_multiple': ols_multiple, 'poly_evaluator': poly_evaluator, 'dnn_capacity': dnn_capacity}

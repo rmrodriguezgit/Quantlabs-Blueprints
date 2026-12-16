@@ -615,6 +615,11 @@
       "input": "frame",
       "output": "frame",
       "extraInputs": {}
+    },
+    "dnn_capacity": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
     }
   },
   "tensorSources": {

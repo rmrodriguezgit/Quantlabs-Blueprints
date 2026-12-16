@@ -37,6 +37,7 @@ export type Kind =
   | "ols"
   | "ols_multiple"
   | "poly_evaluator"
+  | "dnn_capacity"
   | "ae_split"
   | "sup_target"
   | "sup_split"
@@ -2748,6 +2749,61 @@ export const catalog: Record<Kind, Definition> = {
       },
     ],
   },
+  dnn_capacity: {
+    label: "Redes DNN · capacidad",
+    subtitle:
+      "Redes densas ReLU capasxunidades · MAE · MSE · RMSE · R² · curva y pérdida por época",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
+    fields: [
+      {
+        key: "configs",
+        label: "Redes capasxunidades (coma)",
+        value: "1x256,3x256",
+      },
+      {
+        key: "evaluation",
+        label: "Evaluación",
+        value: "in_sample",
+        options: ["in_sample", "temporal"],
+      },
+      { key: "epochs", label: "Épocas", value: 1500, min: 1, max: 5000 },
+      {
+        key: "lr",
+        label: "Tasa de aprendizaje",
+        value: 0.001,
+        min: 0.000001,
+        max: 0.1,
+        step: 0.0005,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (temporal)",
+        value: 100,
+        min: 1,
+        max: 1000,
+      },
+      { key: "seed", label: "Semilla", value: 100, min: 0, max: 100000 },
+      {
+        key: "train_ratio",
+        label: "Fracción TR (temporal)",
+        value: 0.6,
+        min: 0.3,
+        max: 0.8,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA (temporal)",
+        value: 0.2,
+        min: 0.05,
+        max: 0.3,
+        step: 0.05,
+      },
+    ],
+  },
   poly_evaluator: {
     label: "Evaluador de polinomios",
     subtitle:
@@ -2759,6 +2815,11 @@ export const catalog: Record<Kind, Definition> = {
     fields: [
       { key: "degree_min", label: "Grado mínimo", value: 1, min: 1, max: 15 },
       { key: "degree_max", label: "Grado máximo", value: 10, min: 1, max: 15 },
+      {
+        key: "degrees",
+        label: "Grados explícitos (coma; vacío = rango)",
+        value: "",
+      },
       {
         key: "evaluation",
         label: "Evaluación",

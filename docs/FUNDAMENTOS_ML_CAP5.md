@@ -8,7 +8,7 @@ Los datos son EUR/USD mensual (`EURUSD=X`, vía yfinance) con una feature artifi
 | --- | --- | --- | --- |
 | 1 | `cap5-1-datos` | Aprender (T, P, E), serie mensual y conjunto de muestra (Fig. 5-1, 5-2) | source → curve_data → center → plot ×2 |
 | 2 | `cap5-2-exito` | Éxito = MSE: OLS (recta), Evaluador de polinomios en grado 5 y red 1→256→1 con su MSE por época | source → curve_data → ols + poly_evaluator + curve_fit (red) → plot ×2 |
-| 3 | `cap5-3-capacidad` | Capacidad: grado OLS 1…11; redes 1×256 (769 parám.) y 3×256 (132 353) | source → curve_data → **cap5_capacity** |
+| 3 | `cap5-3-capacidad` | Capacidad: recta OLS, polinomios de grado 1,3,5,7,9,11 y redes 1×256 (769 parám.) y 3×256 (132 353) | source → curve_data → **ols** · **poly_evaluator** (grados explícitos) · **dnn_capacity** |
 | 4 | `cap5-4-evaluacion` | TR/VA/TE, partición aleatoria vs cronológica, sobreajuste OLS, early stopping, test una vez | source → curve_data → **cap5_evaluation** |
 | 5 | `cap5-5-sesgo-varianza` | Alto sesgo (grado 1) frente a alta varianza (grado 9): MSE, R², sesgo, varianza | source → curve_data → **cap5_biasvar** |
 | 6 | `cap5-6-validacion-cruzada` | K-Fold (5), K-Fold barajado y TimeSeriesSplit; OLS por grado y redes de baja/alta capacidad | source → curve_data → **cap5_crossval** |

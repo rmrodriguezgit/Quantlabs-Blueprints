@@ -242,6 +242,24 @@ class OLSTest(unittest.TestCase):
             self.assertTrue(rep['reading'] and rep['cautions'], kind)
             self.assertTrue(any(i['type'] == 'figure' for b in rep['blocks'] for i in b['items']), kind)
 
+    def test_poly_evaluator_accepts_an_explicit_degree_list(self) -> None:
+        s = run_curve('poly_evaluator', {'degrees': '1,3,5,7,9,11', 'evaluation': 'in_sample'})
+        self.assertEqual([r['grado'] for r in s['table']], [1, 3, 5, 7, 9, 11])
+        self.assertIn('1, 3, 5, 7, 9, 11', s['report']['title'])
+        with self.assertRaises(ValueError):
+            O.poly_evaluator(pd.DataFrame({'Close': np.linspace(1, 2, 40), 'Coordinate': np.linspace(-2, 2, 40)}), {'degrees': '0,3'})
+
+    def test_dnn_capacity_is_an_independent_tool_with_its_own_report(self) -> None:
+        for mode in ('in_sample', 'temporal'):
+            s = run_curve('dnn_capacity', {'configs': '1x16,2x16', 'epochs': 30, 'evaluation': mode})
+            self.assertEqual([r['modelo'] for r in s['table']], ['DNN 1×16', 'DNN 2×16'])
+            rep = s['report']
+            figs = [i for b in rep['blocks'] for i in b['items'] if i['type'] == 'figure']
+            self.assertGreaterEqual(len(figs), 3, mode)
+            self.assertTrue(rep['reading'] and rep['cautions'], mode)
+        with self.assertRaises(ValueError):
+            run_curve('dnn_capacity', {'configs': '9x256'})
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0 — 2026-12-16
+
+- Nueva herramienta independiente **Redes DNN · capacidad** (`dnn_capacity`): redes densas ReLU `capasxunidades` (por defecto `1x256,3x256`) con MAE, MSE, RMSE y R² por partición, curva aprendida por red, capacidad frente a error, MSE por época y reporte estructurado; evaluación in_sample o temporal.
+- El **Evaluador de polinomios** admite una lista explícita de grados (`1,3,5,7,9,11`) además del rango mínimo–máximo.
+- Cap. 5 · 3 Capacidad se separa en tres herramientas: **OLS** (sólo la recta, grado 1), **Evaluador de polinomios** (1,3,5,7,9,11) y **Redes DNN · capacidad** (1x256, 3x256). `cap5_capacity` sigue disponible como herramienta.
+
 ## v0.9.4 — 2026-12-16
 
 - Corrección: el tipo `LinesData` vive en `types/blueprint.ts`; la v0.9.3 lo importaba desde un componente y rompía las suites `test:library` y `test:graph`.
