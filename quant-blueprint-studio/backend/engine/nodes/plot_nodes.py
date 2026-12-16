@@ -145,4 +145,5 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
     if isinstance(value,dict) and value.get('charts'):
         idx=int(params.get('study_chart',0))
         if 0<=idx<len(value['charts']) and value['charts'][idx].get('in_report'):result['in_report']=True  # el reporte ya incluye este gráfico
+        if 0<=idx<len(value['charts']) and value['charts'][idx].get('figure'):result['figure']=value['charts'][idx]['figure']
     return result

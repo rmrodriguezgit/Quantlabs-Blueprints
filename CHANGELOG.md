@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.3 — 2026-12-16
+
+- «Red · datos y curva» y «Red · MSE por época» muestran la misma figura que el reporte del modelo (precio real, curva de la red, media móvil de la pérdida), tanto en el panel del Blueprint como en el reporte.
+
 ## v0.9.2 — 2026-12-16
 
 - Reporte sin redundancias: se elimina el bloque «Síntesis» (cada chequeo conserva su «qué significa»), la lectura ya no repite el veredicto ni el resumen de chequeos, la ecuación aparece una sola vez, la tarjeta «Pendiente» y el cálculo del contraste no se repiten, la curva de aprendizaje pasa de tabla a figura y se retira el gráfico duplicado. Cierre con «Cautelas» sin duplicados y sin repetir los siguientes pasos; «Conceptos usados» omite lo que ya define «Cómo leer las tablas».

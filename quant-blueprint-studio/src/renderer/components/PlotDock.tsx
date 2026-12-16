@@ -1,5 +1,6 @@
 import type { CustomPlot } from "../types/blueprint";
 import { ChartPanel } from "./StudyCharts";
+import { LinesFigure } from "./LinesFigure";
 
 const PERCENT_SOURCES = ["equity", "drawdown", "weights"];
 
@@ -38,12 +39,16 @@ export function PlotDock({
                 {plot.series.map((s) => plot.labels?.[s] ?? s).join(" / ")}
               </small>
             </header>
-            <ChartPanel
-              chart={{
-                ...plot,
-                percent: PERCENT_SOURCES.includes(plot.source),
-              }}
-            />
+            {plot.figure ? (
+              <LinesFigure data={plot.figure} />
+            ) : (
+              <ChartPanel
+                chart={{
+                  ...plot,
+                  percent: PERCENT_SOURCES.includes(plot.source),
+                }}
+              />
+            )}
           </article>
         ))}
       </div>
