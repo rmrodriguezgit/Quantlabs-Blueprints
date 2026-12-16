@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.1 — 2026-12-16
+
+- Los nodos Plot (por ejemplo «Red · datos y curva» y «Red · MSE por época») usan el mismo motor Plotly que las figuras del reporte: ejes rotulados, leyenda, zoom, hover unificado y título legible en el Reporte imprimible. Las series largas y ruidosas añaden media móvil y escala log automática.
+
 ## v0.9.0 — 2026-12-15
 
 - Regresión OLS: tres herramientas independientes con MAE, MSE, RMSE y R²: **OLS** (recta simple), **OLS múltiple** (coeficientes, beta, VIF, contraste de un coeficiente) y **Evaluador de polinomios** (grados 1–10, AIC/BIC, F secuencial, parsimonia). Covarianza HC3, IC 95 %, bondad de ajuste STC/SEC/SRC y diagnósticos (Durbin-Watson, Breusch-Pagan, RESET), siguiendo QL-EconometricsIA. Tres recetas nuevas; 60 entradas en la biblioteca.

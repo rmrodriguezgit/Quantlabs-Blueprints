@@ -1,7 +1,16 @@
 import { useEffect, useRef } from "react";
 import type { StudyReport } from "../types/blueprint";
 
-type Chart = StudyReport["charts"][number] & { in_report?: boolean };
+export type PlotlyChart = StudyReport["charts"][number] & {
+  in_report?: boolean;
+  colors?: Record<string, string>;
+  labels?: Record<string, string>;
+  y_scale?: "linear" | "log";
+  scatter_columns?: string[];
+  line_rows?: Record<string, string | number>[];
+  percent?: boolean;
+};
+type Chart = PlotlyChart;
 
 const PALETTE = [
   "#4cc9f0",
@@ -40,7 +49,7 @@ function robustRange(values: number[]): [number, number] | undefined {
   return [lo - span * 0.5, hi + span * 0.5];
 }
 
-function ChartPanel({ chart }: { chart: Chart }) {
+export function ChartPanel({ chart }: { chart: Chart }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let alive = true;
@@ -54,19 +63,28 @@ function ChartPanel({ chart }: { chart: Chart }) {
       const bar = type === "bar" || type === "histogram";
       const many = chart.rows.length > 60;
       const all: number[] = [];
+      const asScatter = (name: string) =>
+        type === "scatter" ||
+        (type === "scatter_line" &&
+          (chart.scatter_columns ?? ["actual"]).includes(name));
       const traces = chart.series.map((name, k) => {
-        const rows = chart.rows.filter(
+        const source =
+          type === "scatter_line" && !asScatter(name) && chart.line_rows
+            ? chart.line_rows
+            : chart.rows;
+        const rows = source.filter(
           (r) => num(r[name]) !== null && r[chart.x_key] !== undefined,
         );
         const xs = rows.map((r) => r[chart.x_key]);
         const ys = rows.map((r) => r[name] as number);
         ys.forEach((v) => all.push(v));
-        const color = PALETTE[k % PALETTE.length];
+        const color = chart.colors?.[name] ?? PALETTE[k % PALETTE.length];
+        const label = chart.labels?.[name] ?? pretty(name);
         const base = {
-          name: pretty(name),
+          name: label,
           x: xs,
           y: ys,
-          hovertemplate: `${pretty(name)}<br>${pretty(chart.x_key)}: %{x}<br>%{y:.5g}<extra></extra>`,
+          hovertemplate: `${label}<br>${pretty(chart.x_key)}: %{x}<br>%{y:.5g}<extra></extra>`,
         };
         if (bar)
           return {
@@ -81,18 +99,20 @@ function ChartPanel({ chart }: { chart: Chart }) {
             textposition: "outside",
             cliponaxis: false,
           };
-        if (type === "scatter")
+        if (asScatter(name))
           return {
             ...base,
             type: "scatter",
             mode: "markers",
             marker: { color, size: 7, line: { color: "#0d1622", width: 0.5 } },
           };
+        const noisy = rows.length > 200;
         return {
           ...base,
           type: "scatter",
           mode: many ? "lines" : "lines+markers",
-          line: { color, width: 2.4 },
+          line: { color, width: noisy ? 1 : 2.4 },
+          opacity: noisy ? 0.55 : 1,
           marker: { color, size: 6 },
           connectgaps: true,
           ...(type === "area"
@@ -100,12 +120,49 @@ function ChartPanel({ chart }: { chart: Chart }) {
             : {}),
         };
       });
+      // Series largas y ruidosas (pérdida por época): se añade la media móvil para ver la tendencia.
+      if (!bar && type !== "scatter" && chart.rows.length > 200) {
+        const extra: unknown[] = [];
+        traces.forEach((t, k) => {
+          if (asScatter(chart.series[k])) return;
+          const y = (t as { y: number[] }).y;
+          const x = (t as { x: unknown[] }).x;
+          const w = Math.max(5, Math.round(y.length / 40));
+          const m: number[] = [];
+          let acc = 0;
+          for (let i = 0; i < y.length; i++) {
+            acc += y[i];
+            if (i >= w) acc -= y[i - w];
+            if (i >= w - 1) m.push(acc / w);
+          }
+          extra.push({
+            type: "scatter",
+            mode: "lines",
+            name: `${(t as { name: string }).name} (media móvil ${w})`,
+            x: x.slice(w - 1),
+            y: m,
+            line: {
+              color:
+                chart.colors?.[chart.series[k]] ?? PALETTE[k % PALETTE.length],
+              width: 3.2,
+            },
+            hovertemplate: `media móvil ${w}<br>%{y:.5g}<extra></extra>`,
+          });
+        });
+        traces.push(...(extra as typeof traces));
+      }
       const positive = all.filter((v) => v > 0);
+      const sorted = [...positive].sort((a, b) => a - b);
+      const spiky =
+        sorted.length > 200 &&
+        sorted.length === all.length &&
+        sorted[sorted.length - 1] / sorted[Math.floor(sorted.length / 2)] > 15;
       const useLog =
-        !bar &&
-        positive.length === all.length &&
-        all.length > 3 &&
-        Math.max(...all) / Math.min(...all) > 1000;
+        chart.y_scale === "log" ||
+        (!bar &&
+          positive.length === all.length &&
+          all.length > 3 &&
+          (spiky || Math.max(...all) / Math.min(...all) > 1000));
       const range = useLog ? undefined : robustRange(all);
       const names = chart.rows.map((r) => String(r[chart.x_key]));
       const long = bar && names.some((n) => n.length > 12);
@@ -129,8 +186,11 @@ function ChartPanel({ chart }: { chart: Chart }) {
             ...AXIS,
             title: {
               text:
-                chart.series.length === 1 ? pretty(chart.series[0]) : "valor",
+                chart.series.length === 1
+                  ? (chart.labels?.[chart.series[0]] ?? pretty(chart.series[0]))
+                  : "valor",
             },
+            tickformat: chart.percent ? ".0%" : undefined,
             type: useLog ? "log" : "linear",
             range,
           },
@@ -156,7 +216,9 @@ function ChartPanel({ chart }: { chart: Chart }) {
 
 /** Gráficos de un estudio con reporte estructurado: Plotly con ejes rotulados, leyenda, zoom y escala log/recorte automáticos. */
 export function StudyCharts({ charts }: { charts: Chart[] }) {
-  const shown = charts.filter((c) => !c.in_report && c.rows.length > (c.chart_type === "bar" ? 0 : 1));
+  const shown = charts.filter(
+    (c) => !c.in_report && c.rows.length > (c.chart_type === "bar" ? 0 : 1),
+  );
   if (!shown.length) return null;
   return (
     <section className="study-charts" aria-label="Gráficos del estudio">

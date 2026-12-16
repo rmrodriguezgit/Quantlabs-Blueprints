@@ -2929,3 +2929,5 @@ button.live-on { background: #f7768e33; border-color: #f7768e; }
 .study-charts figure{margin:0;padding:12px 14px;background:#101a28;border:1px solid #223246;border-radius:8px}
 .study-charts figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .study-charts figcaption small{color:#8ea6bd;font-size:11px}
+.plot-dock .plot-title strong{color:#e8eef5}
+.plot-dock header small{color:#8ea6bd}
