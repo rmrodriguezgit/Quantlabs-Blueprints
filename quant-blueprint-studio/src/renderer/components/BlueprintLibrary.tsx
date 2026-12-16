@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import builtinLibrary from "../data/library.json";
 import {
   X,
@@ -13,6 +13,7 @@ import {
   Undo2,
 } from "lucide-react";
 import {
+  categoryOf,
   downloadLibrary,
   parseLibrary,
   readSaved,
@@ -63,7 +64,9 @@ export function BlueprintLibrary({
   );
   const [imageExpanded, setImageExpanded] = useState(false);
   const [selected, setSelected] = useState("unit-2");
+  const [category, setCategory] = useState("All");
   const [area, setArea] = useState("All");
+  const [query, setQuery] = useState("");
   const [name, setName] = useState(title);
   const [message, setMessage] = useState(initial.error);
   const [error, setError] = useState(Boolean(initial.error));
@@ -74,6 +77,14 @@ export function BlueprintLibrary({
   const builtinIds = new Set(builtins.map((e) => e.id));
   const all = resolveExamples(builtins, workspace);
   const entry = all.find((e) => e.id === selected);
+  const needle = query.trim().toLowerCase();
+  const visible = all.filter(
+    (e) =>
+      (category === "All" || categoryOf(e) === category) &&
+      (area === "All" || e.area === area) &&
+      (!needle ||
+        `${e.title} ${e.description} ${e.area}`.toLowerCase().includes(needle)),
+  );
   const dirty = editor === "edit" && draft !== (entry ? entryJSON(entry) : "");
   function fail(err: unknown) {
     setError(true);
@@ -149,6 +160,7 @@ export function BlueprintLibrary({
       );
       setDraft(entryJSON(edited));
       setEditor("view");
+      setCategory("All");
       setArea("All");
       setError(false);
       setMessage(
@@ -164,6 +176,7 @@ export function BlueprintLibrary({
       const next = deleteExample(workspace, entry, builtinIds);
       commit(next);
       setSelected(resolveExamples(builtins, next)[0]?.id ?? "");
+      setCategory("All");
       setArea("All");
       setEditor(null);
       setImageExpanded(false);
@@ -199,6 +212,23 @@ export function BlueprintLibrary({
         </header>
         <div className="library-tools">
           <label>
+            Categoría{" "}
+            <select
+              disabled={showTrash}
+              value={category}
+              onChange={(e) => {
+                if (canLeave()) {
+                  setCategory(e.target.value);
+                  setArea("All");
+                }
+              }}
+            >
+              {["All", ...new Set(all.map(categoryOf))].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label>
             Área{" "}
             <select
               disabled={showTrash}
@@ -207,11 +237,29 @@ export function BlueprintLibrary({
                 if (canLeave()) setArea(e.target.value);
               }}
             >
-              {["All", ...new Set(all.map((e) => e.area))].map((a) => (
+              {[
+                "All",
+                ...new Set(
+                  all
+                    .filter(
+                      (e) => category === "All" || categoryOf(e) === category,
+                    )
+                    .map((e) => e.area),
+                ),
+              ].map((a) => (
                 <option key={a}>{a}</option>
               ))}
             </select>
           </label>
+          <input
+            type="search"
+            className="library-search"
+            placeholder="Buscar por título o descripción"
+            aria-label="Buscar blueprints"
+            disabled={showTrash}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <button
             onClick={() => {
               if (canLeave()) file.current?.click();
@@ -266,6 +314,7 @@ export function BlueprintLibrary({
                         const restored = restoreExample(workspace, item.token);
                         commit(restored.workspace);
                         setSelected(restored.id);
+                        setCategory("All");
                         setArea("All");
                         setShowTrash(false);
                         setEditor(null);
@@ -288,11 +337,24 @@ export function BlueprintLibrary({
         ) : (
           <div className="library-body">
             <nav aria-label="Library templates">
-              {all
-                .filter((e) => area === "All" || e.area === area)
-                .map((e) => (
+              {visible.length === 0 && (
+                <p className="library-empty">Ningún blueprint coincide.</p>
+              )}
+              {visible.map((e, i) => (
+                <Fragment key={e.id}>
+                  {(i === 0 ||
+                    categoryOf(visible[i - 1]) !== categoryOf(e)) && (
+                    <h4 className="library-group">
+                      {categoryOf(e)}
+                      <span>
+                        {
+                          visible.filter((v) => categoryOf(v) === categoryOf(e))
+                            .length
+                        }
+                      </span>
+                    </h4>
+                  )}
                   <button
-                    key={e.id}
                     className={selected === e.id ? "active" : ""}
                     onClick={() => choose(e.id)}
                   >
@@ -306,7 +368,8 @@ export function BlueprintLibrary({
                         : ""}
                     </span>
                   </button>
-                ))}
+                </Fragment>
+              ))}
             </nav>
             {entry ? (
               <article
@@ -520,6 +583,7 @@ export function BlueprintLibrary({
                   };
                   commit({ ...workspace, saved: [...workspace.saved, item] });
                   setSelected(item.id);
+                  setCategory("All");
                   setArea("All");
                   setShowTrash(false);
                   setEditor(null);
@@ -565,6 +629,7 @@ export function BlueprintLibrary({
                 saved: [...workspace.saved, ...imported],
               });
               setSelected(imported[0].id);
+              setCategory("All");
               setArea("All");
               setShowTrash(false);
               setEditor(null);

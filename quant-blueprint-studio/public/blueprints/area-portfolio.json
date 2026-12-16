@@ -6,6 +6,7 @@
       "id": "area-portfolio",
       "title": "Portafolio · Markowitz y riesgo completo",
       "area": "Portafolios y riesgo",
+      "category": "Portafolios y riesgo",
       "description": "ROI, CAGR, VaR, CVaR, Sharpe, Sortino, OLS α/β, volatilidad y drawdown para activos y estrategias.",
       "instructions": [
         "Carga y ejecuta. Selecciona cada nodo para modificar sus parámetros.",

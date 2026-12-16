@@ -7,14 +7,20 @@ from .dl_nodes import ModelResult
 from .metrics_nodes import RiskAnalysis
 from .portfolio_nodes import PortfolioData, PortfolioResult
 
-PALETTE = {'Mint':'#6cc9ac', 'Violet':'#9c9af8', 'Orange':'#f2ad65', 'Blue':'#79b4ef', 'Pink':'#ec9dd6', 'Yellow':'#d5d77e', 'Coral':'#f07777', 'Cyan':'#56d9dd'}
+PALETTE = {'Blue':'#4da3ff', 'Orange':'#ff9f1c', 'Mint':'#2ee6a6', 'Pink':'#ff5fcf', 'Yellow':'#ffe14d', 'Violet':'#a78bfa', 'Coral':'#ff5c5c', 'Cyan':'#22d3ee'}  # orden = tonos alternados: series consecutivas se distinguen
+
+
+def _stamp(date: Any) -> str:
+    """AAAA-MM-DD, o con hora (AAAA-MM-DD HH:MM) en datos intradía: dos barras de la misma jornada no pueden compartir etiqueta."""
+    ts = pd.Timestamp(date)
+    return ts.strftime('%Y-%m-%d %H:%M') if (ts.hour or ts.minute) else ts.strftime('%Y-%m-%d')
 
 
 def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
     mode = str(params.get('plot_source', 'auto'))
     kind = str(params.get('chart_type', 'line'))
-    if kind not in ('line', 'area', 'bar', 'scatter', 'scatter_line', 'histogram'):
-        raise ValueError('Plot chart type must be line, area, bar, scatter, scatter_line or histogram.')
+    if kind not in ('line', 'area', 'bar', 'scatter', 'scatter_line', 'histogram', 'candlestick'):
+        raise ValueError('Plot chart type must be line, area, bar, scatter, scatter_line, histogram or candlestick.')
     if isinstance(value, dict) and value.get('study'):
         index = int(params.get('study_chart', 0))
         charts = value['charts']
@@ -39,7 +45,7 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
         rows, defaults, x_key = chosen['rows'], chosen['series'], chosen['x_key']
     elif mode == 'asset_prices' and isinstance(value, (PortfolioData, PortfolioResult)):
         data = value.data if isinstance(value, PortfolioResult) else value
-        rows = [{'date':str(date.date()), **{str(k):float(v) for k,v in row.items()}} for date,row in data.prices.iterrows()]
+        rows = [{'date':_stamp(date), **{str(k):float(v) for k,v in row.items()}} for date,row in data.prices.iterrows()]
         defaults = list(data.prices.columns)[:12]
     elif mode == 'weights' and isinstance(value, PortfolioResult):
         x_key = 'asset'
@@ -54,20 +60,25 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
             series_frame = np.log1p(daily).cumsum()
         else:
             series_frame = equity / equity.cummax().clip(lower=1) - 1
-        rows = [{'date':str(date.date()), **{str(k):float(v) for k,v in row.items()}} for date,row in series_frame.iterrows()]
+        rows = [{'date':_stamp(date), **{str(k):float(v) for k,v in row.items()}} for date,row in series_frame.iterrows()]
         defaults = list(daily.columns)[:12]
     elif mode == 'columns'  and isinstance(value, pd.DataFrame):
         numeric = list(value.select_dtypes(include=[np.number]).columns)
         requested = str(params.get('plot_columns', '')).strip()
         defaults = [name.strip() for name in requested.split(',') if name.strip()] if requested else ['Close']
+        ohlc = ['Open', 'High', 'Low', 'Close']
+        if kind == 'candlestick':
+            if set(ohlc) - set(numeric):
+                raise ValueError('Candlestick needs Open, High, Low and Close columns: connect Market Data (OHLCV) upstream.')
+            pass
         missing = set(defaults) - set(numeric)
         if missing:
             raise ValueError(f'Plot columns unavailable: {", ".join(sorted(missing))}. Enable those indicators or change the selected columns.')
         if requested_x and requested_x!='date':
             if requested_x not in numeric: raise ValueError('Frame X column must be date or an available numeric column.')
-            rows=[{'date':str(date.date()),requested_x:float(row[requested_x]),**{column:float(row[column]) for column in defaults}} for date,row in value.iterrows()]
+            rows=[{'date':_stamp(date),requested_x:float(row[requested_x]),**{column:float(row[column]) for column in defaults}} for date,row in value.iterrows()]
         else:
-            rows = [{'date': str(date.date()), **{column: float(row[column]) for column in defaults}} for date, row in value.iterrows()]
+            rows = [{'date': _stamp(date), **{column: float(row[column]) for column in defaults}} for date, row in value.iterrows()]
     elif mode == 'decomposition' and isinstance(value, (PreparedData, ModelResult)):
         data = value.prepared if isinstance(value, ModelResult) else value
         rows, defaults = data.decomposition, ['TR', 'VA', 'TE']
@@ -89,6 +100,11 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
         x_key=requested_x
     skip=int(params.get('skip_rows',0))
     if skip<0 or skip>=len(rows):raise ValueError(f'Skip rows must be 0–{len(rows)-1}. Reduce skip_rows or increase epochs.')
+    if kind=='candlestick':
+        if mode!='columns' or not isinstance(value,pd.DataFrame):
+            raise ValueError('Candlestick works on Frame columns: set plot source to columns.')
+        ohlc_rows=[{k:float(row[k]) for k in ('Open','High','Low','Close')} for _,row in value.iterrows()]
+        rows=[{**r,**o} for r,o in zip(rows,ohlc_rows)]
     rows=rows[skip:]
     available = {key for key, number in rows[0].items() if key != x_key and isinstance(number, (int, float))}
     if not series or len(series) > 12 or len(series) != len(set(series)) or set(series) - available:
@@ -139,7 +155,11 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
     result={'id': node_id, 'title': title, 'origin': origin, 'colors': colors,
             'labels': {key: custom_labels[i] if custom_labels else key for i,key in enumerate(series)},
             'chart_type': kind, 'y_scale':y_scale,'scatter_columns':scatter_columns if kind=='scatter_line' else [],'source': mode, 'x_key': x_key, 'series': series,
-            'rows': [{x_key: row[x_key], **{column: row[column] for column in series}} for row in rows]}
+            'rows': [{x_key: row[x_key], **{column: row[column] for column in series}, **({k: row[k] for k in ('Open','High','Low','Close')} if kind=='candlestick' else {})} for row in rows]}
 
     if line_rows is not None: result['line_rows']=line_rows
+    if isinstance(value,dict) and value.get('charts'):
+        idx=int(params.get('study_chart',0))
+        if 0<=idx<len(value['charts']) and value['charts'][idx].get('in_report'):result['in_report']=True  # el reporte ya incluye este gráfico
+        if 0<=idx<len(value['charts']) and value['charts'][idx].get('figure'):result['figure']=value['charts'][idx]['figure']
     return result

@@ -6,6 +6,7 @@
       "id": "area-returns",
       "title": "Retornos diarios y acumulados",
       "area": "Datos e indicadores",
+      "category": "Datos y estadística",
       "description": "Indicadores seleccionables y gráficos con leyendas y colores.",
       "instructions": [
         "Carga y ejecuta. Selecciona cada nodo para modificar sus parámetros.",
@@ -62,11 +63,30 @@
               "kind": "plot",
               "label": "Retornos diarios y acumulados",
               "params": {
-                "title": "Retornos diarios y acumulados",
+                "title": "Retorno logarítmico diario",
                 "plot_source": "columns",
-                "plot_columns": "LogReturn,CumulativeLogReturn",
+                "plot_columns": "LogReturn",
                 "chart_type": "line",
                 "color": "Blue"
+              }
+            }
+          },
+          {
+            "id": "plot-cum",
+            "type": "blueprint",
+            "position": {
+              "x": 600,
+              "y": 420
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Retorno acumulado",
+              "params": {
+                "title": "Retorno logarítmico acumulado",
+                "plot_source": "columns",
+                "plot_columns": "CumulativeLogReturn",
+                "chart_type": "line",
+                "color": "Violet"
               }
             }
           }
@@ -84,6 +104,14 @@
             "id": "features-plot",
             "source": "features",
             "target": "plot",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "features-plot-cum",
+            "source": "features",
+            "target": "plot-cum",
             "sourceHandle": "frame",
             "targetHandle": "frame",
             "animated": true

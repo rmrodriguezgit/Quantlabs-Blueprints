@@ -6,6 +6,7 @@
       "id": "research-quant-features",
       "title": "QL · retornos y riesgo móvil",
       "area": "QL · análisis cuantitativo",
+      "category": "Datos y estadística",
       "description": "Retornos simples/logarítmicos, volatilidad y Sharpe móviles, acumulación logarítmica y drawdown.",
       "instructions": [
         "Fuente synthetic por defecto para ejecución reproducible sin internet; selecciona yfinance para activos reales.",

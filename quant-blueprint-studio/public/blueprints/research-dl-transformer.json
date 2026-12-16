@@ -6,6 +6,7 @@
       "id": "research-dl-transformer",
       "title": "DL · Transformer de ventana histórica",
       "area": "DL · atención",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Proyección, posición sinusoidal y atención sobre ventanas de pasado; una predicción del siguiente cierre.",
       "instructions": [
         "Fuente synthetic por defecto para ejecución reproducible sin internet; selecciona yfinance para activos reales.",

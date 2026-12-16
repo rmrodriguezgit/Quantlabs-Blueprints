@@ -6,6 +6,7 @@
       "id": "research-visual-histogram",
       "title": "Visualización · distribución de retornos",
       "area": "Visualización · distribuciones",
+      "category": "Datos y estadística",
       "description": "Histograma con intervalos configurables; conteo o densidad.",
       "instructions": [
         "Fuente synthetic por defecto para ejecución reproducible sin internet; selecciona yfinance para activos reales.",

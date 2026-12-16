@@ -1,0 +1,147 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-1-datos",
+      "title": "Cap. 5 · 1 Datos: serie mensual y conjunto de muestra",
+      "area": "1 · Datos y aprendizaje",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "Importa EUR/USD, lo remuestrea a cierres mensuales, crea la feature sintética y centra las etiquetas: el conjunto de muestra de todo el capítulo (Fig. 5-1 y 5-2).",
+      "instructions": [
+        "Aprender = mejorar en una tarea T según una medida P con experiencia E; aquí T es estimación, P el MSE y E las observaciones.",
+        "Pulsa Execute Blueprint: el primer gráfico es la serie mensual y el segundo, etiquetas centradas frente a la feature.",
+        "El centrado usa toda la muestra: es descriptivo. Los módulos 4 y 6 recalculan sólo con TR o respetan el tiempo.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "center",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "center",
+              "label": "Centrar etiquetas (media de la muestra)",
+              "params": {
+                "columns": "Close",
+                "prefix": "Centered_",
+                "fit_fraction": 1
+              }
+            }
+          },
+          {
+            "id": "serie",
+            "type": "blueprint",
+            "position": {
+              "x": 1000,
+              "y": 60
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Fig. 5-1 · EUR/USD mensual",
+              "params": {
+                "plot_source": "columns",
+                "chart_type": "line",
+                "plot_columns": "Close",
+                "title": "EUR/USD monthly",
+                "color": "Mint"
+              }
+            }
+          },
+          {
+            "id": "muestra",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Fig. 5-2 · Sample Data Set",
+              "params": {
+                "plot_source": "columns",
+                "chart_type": "scatter",
+                "x_column": "Coordinate",
+                "plot_columns": "Centered_Close",
+                "title": "Sample Data Set · features vs labels",
+                "color": "Coral"
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-center",
+            "source": "monthly",
+            "target": "center",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-serie",
+            "source": "monthly",
+            "target": "serie",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "center-muestra",
+            "source": "center",
+            "target": "muestra",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

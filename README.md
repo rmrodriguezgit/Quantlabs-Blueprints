@@ -2,7 +2,7 @@
 
 ![Quantlabs Blueprints](docs/banner.svg)
 
-[![Version](https://img.shields.io/github/v/tag/rmrodriguezgit/Quantlabs-Blueprints?label=version&color=6cc9ac)](https://github.com/rmrodriguezgit/Quantlabs-Blueprints/releases/tag/v0.7.1)
+[![Version](https://img.shields.io/github/v/tag/rmrodriguezgit/Quantlabs-Blueprints?label=version&color=6cc9ac)](https://github.com/rmrodriguezgit/Quantlabs-Blueprints/releases/tag/v0.11.1)
 ![Desktop](https://img.shields.io/badge/desktop-macOS%20%7C%20Windows-79b4ef)
 ![Electron](https://img.shields.io/badge/Electron-42-79b4ef)
 ![React](https://img.shields.io/badge/React-19-61dafb)
@@ -11,7 +11,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)
 ![Features](https://img.shields.io/badge/Blueprints-27%20recipes%20%7C%2011%20infographics%20%7C%20ML%20%7C%20DL%20%7C%20RL-c49af8)
 
-**Versión actual: [v0.7.1](https://github.com/rmrodriguezgit/Quantlabs-Blueprints/releases/tag/v0.7.1)** · [Historial de cambios](CHANGELOG.md) · [Verificaciones](VERIFICATION.md)
+**Versión actual: [v0.11.1](https://github.com/rmrodriguezgit/Quantlabs-Blueprints/releases/tag/v0.11.1)** · [Historial de cambios](CHANGELOG.md) · [Verificaciones](VERIFICATION.md)
 
 Estudio de escritorio para investigación cuantitativa mediante un grafo visual de nodos: datos → indicadores → preparación temporal → aprendizaje profundo → backtest. Base funcional para macOS y Windows, con Electron, React y un motor Python local.
 
@@ -29,9 +29,30 @@ La **biblioteca única** reúne 26 herramientas reutilizables, con búsqueda y o
 
 Incluye comparación de optimizadores y regularización, búsqueda temporal de hiperparámetros, CNN/LSTM/GRU, PCA/AE/DAE, CVAE/cGAN/cDCGAN multiactivo y Double DQN. Los experimentos temporales muestran selección por validación, métricas, tablas y gráficos fuera de muestra, con escaladores sólo TR y test separado. Los diseños del notebook distinguen explícitamente ajuste completo y extrapolación temporal.
 
+La biblioteca está agrupada por categoría (Fundamentos ML · Capítulo 5, Datos, Notebook EUR/USD, Deep Learning, ML clásico y taxonomía, Portafolios, Laya y Polymarket) y se puede buscar por texto. [Fundamentos de ML · Capítulo 5](docs/FUNDAMENTOS_ML_CAP5.md).
+
 [Auditoría de escalado](docs/SCALING.md) · [Guía del notebook EUR/USD](docs/NOTEBOOK_EURUSD.md) · [Guía de biblioteca, protocolos y alcance](docs/BLUEPRINT_LIBRARY.md) · [Colección JSON](quant-blueprint-studio/public/blueprints/library.json)
 
 ![Biblioteca de Blueprints](docs/v0.5-library.png)
+
+## Corregir con Cerebro
+
+El panel de **Validación** tiene el botón **Corregir con Cerebro**, activo cuando hay errores de validación o la última ejecución falló (el error de ejecución se muestra en el panel). Cerebro:
+
+1. aplica las reparaciones deterministas existentes;
+2. para lo que queda (incluidos los errores del motor) usa reglas específicas —límites intradía de Yahoo, ticker inexistente (busca el símbolo con `yf.Search`), mercado de Polymarket inexistente (busca uno abierto), muestras demasiado pequeñas para TR/VA/TE, pesos «calibrated» sin Laya Calibrate, laya-mlx ausente, motor ocupado, red lenta— y ajusta cualquier parámetro fuera de su rango u opciones;
+3. si ninguna regla aplica y hay LLM local, le pide cambios; cada cambio se valida contra el catálogo y el grafo (nodos, parámetros, opciones, rangos y pines) antes de aplicarse;
+4. vuelve a ejecutar para confirmar y repite hasta 3 rondas si aparece otro error.
+
+Cada cambio queda listado con su motivo y se puede **Deshacer**. Lo que no se puede arreglar editando el grafo (sin internet, paquete no instalado) se explica en vez de forzarse. Código: `backend/brain/fixer.py`, endpoint `POST /api/brain/fix`.
+
+## yfinance Data
+
+Nodo de datos con todas las opciones de `yfinance.download`: ticker, intervalo (1m–3mo), periodo o fechas, auto_adjust, back_adjust, acciones corporativas, pre/post mercado, repair y zona horaria, con los límites intradía de Yahoo validados antes de descargar. [Guía](docs/YFINANCE_DATA.md).
+
+## Polymarket × LAYA (UP/DOWN)
+
+**Polymarket Market** lee cualquier mercado de Polymarket (Gamma + CLOB) con buscador y validación en el Inspector y ventana `5m`/`15m`/`30m`/`1h`; **LAYA UP/DOWN** combina P(UP) implícita, momentum, libro y Laya-MLX con pesos editables o calibrados y emite `UP`/`DOWN` con confianza y traza. [Guía](docs/POLYMARKET_LAYA_UPDOWN.md).
 
 ## Reingeniería por áreas
 

@@ -1,0 +1,224 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-2-exito",
+      "title": "Cap. 5 · 2 Éxito: OLS, polinomio grado 5 y red 1→256→1 medidos con MSE",
+      "area": "2 · Éxito: OLS y redes",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "Éxito = MSE entre etiquetas y predicción. Compara tres modelos sobre los mismos cierres mensuales: la recta de «OLS», un polinomio de grado 5 con «Evaluador de polinomios» y una red densa 1→256→1 de 769 parámetros.",
+      "instructions": [
+        "Rama «OLS»: regresión lineal simple (grado 1) del cierre sobre la coordenada −2…2. Es la línea base: coeficientes, p-valores y MAE, MSE, RMSE y R².",
+        "Rama «Evaluador de polinomios»: OLS con monomios hasta grado 5 (rango 5–5; amplía a 1–10 en el Inspector). Su informe reproduce la salida del libro: coeficientes de np.polyfit, MSE (Fig. 5-3) y la tabla «muestras | MSE» al ampliar los datos (grado 3 sobre las primeras 10, 30, 50… filas).",
+        "Rama inferior: red 1→256 ReLU→1 con RMSprop y 1500 épocas; el último gráfico es el MSE por época.",
+        "Evaluation=in_sample: miden aproximación, no capacidad de pronóstico. Para extrapolar en el tiempo cambia a temporal en el Inspector (las dos herramientas OLS lo admiten).",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "ols",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "ols",
+              "label": "OLS · recta (grado 1)",
+              "params": {
+                "y_column": "Close",
+                "x_column": "Coordinate",
+                "evaluation": "in_sample"
+              }
+            }
+          },
+          {
+            "id": "poly",
+            "type": "blueprint",
+            "position": {
+              "x": 1000,
+              "y": 60
+            },
+            "data": {
+              "kind": "poly_evaluator",
+              "label": "Polinomio · grado 5",
+              "params": {
+                "degree_min": 5,
+                "degree_max": 5,
+                "evaluation": "in_sample",
+                "plot_degrees": "5",
+                "learning": "si",
+                "learning_degree": 3,
+                "learning_start": 10,
+                "learning_step": 20
+              }
+            }
+          },
+          {
+            "id": "dnn",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 300
+            },
+            "data": {
+              "kind": "curve_fit",
+              "label": "Red · 1→256 ReLU→1",
+              "params": {
+                "name": "Red · 1→256 ReLU→1",
+                "variant": "dense",
+                "evaluation": "in_sample",
+                "widths": "256",
+                "degree": 5,
+                "activation": "ReLU",
+                "optimizer": "RMSprop",
+                "normalize": false,
+                "epochs": 1500,
+                "batch_size": 32,
+                "lr": 0.001,
+                "l2": 0,
+                "reduce_lr": false,
+                "train_ratio": 0.65,
+                "val_ratio": 0.15,
+                "patience": 100,
+                "seed": 100
+              }
+            }
+          },
+          {
+            "id": "dnn-fit",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Red · datos y curva",
+              "params": {
+                "title": "Red · datos y curva",
+                "plot_source": "auto",
+                "plot_columns": "",
+                "study_chart": 0,
+                "chart_type": "scatter_line",
+                "color": "Orange",
+                "x_column": "coordinate",
+                "scatter_columns": "actual",
+                "y_scale": "linear"
+              }
+            }
+          },
+          {
+            "id": "dnn-loss",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Red · MSE por época",
+              "params": {
+                "title": "Red · MSE por época",
+                "plot_source": "auto",
+                "plot_columns": "",
+                "study_chart": 2,
+                "chart_type": "line",
+                "color": "Violet",
+                "x_column": "epoch",
+                "scatter_columns": "actual",
+                "y_scale": "linear"
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-ols",
+            "source": "monthly",
+            "target": "ols",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-poly",
+            "source": "monthly",
+            "target": "poly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-dnn",
+            "source": "monthly",
+            "target": "dnn",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "dnn-dnn-fit",
+            "source": "dnn",
+            "target": "dnn-fit",
+            "sourceHandle": "tensor",
+            "targetHandle": "tensor",
+            "animated": true
+          },
+          {
+            "id": "dnn-dnn-loss",
+            "source": "dnn",
+            "target": "dnn-loss",
+            "sourceHandle": "tensor",
+            "targetHandle": "tensor",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

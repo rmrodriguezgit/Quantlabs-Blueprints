@@ -1,0 +1,99 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-6-validacion-cruzada",
+      "title": "Cap. 5 · 6 Validación cruzada: K-Fold, barajado y TimeSeriesSplit",
+      "area": "6 · Validación cruzada",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "Prueba varias particiones TR/VA para no depender de un único corte: OLS polinómico por grado con 5 pliegues y, opcionalmente, redes. Compara esquemas para ver la fuga de futuro.",
+      "instructions": [
+        "Esquema kfold (el del capítulo): los pliegues de los extremos obligan a extrapolar y puntúan peor; el central, mejor.",
+        "kfold_shuffle y timeseries se comparan en la segunda tabla/gráfico con OLS de grado 5: el barajado parece mejor porque interpola entre vecinos.",
+        "Activa «Incluir redes neuronales» para comparar baja (1×36) y alta (3×256) capacidad; tarda más.",
+        "El R² se recorta en los gráficos (parámetro clip) para que se lean; la tabla guarda los valores exactos.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "crossval",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "cap5_crossval",
+              "label": "Validación cruzada",
+              "params": {
+                "scheme": "kfold",
+                "folds": 5,
+                "degrees": "0,1,2,3,4,5,6,7,8,9",
+                "focus_degree": 5,
+                "dnn": false,
+                "dnn_configs": "1x36,3x256",
+                "epochs": 300,
+                "clip_r2": -10,
+                "seed": 100
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-crossval",
+            "source": "monthly",
+            "target": "crossval",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

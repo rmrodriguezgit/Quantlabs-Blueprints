@@ -6,6 +6,7 @@
       "id": "research-rl-agent",
       "title": "RL · Double DQN y Q-learning",
       "area": "RL · políticas",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Agente dedicado con replay TR, checkpoint VA y comparadores Q-learning, largo y efectivo.",
       "instructions": [
         "Fuente synthetic por defecto para ejecución reproducible sin internet; selecciona yfinance para activos reales.",

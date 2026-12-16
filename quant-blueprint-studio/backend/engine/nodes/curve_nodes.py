@@ -11,6 +11,7 @@ from sklearn.preprocessing import PolynomialFeatures
 from .transform_nodes import resample_frame, coordinate, check_fit_boundary
 from .scaling_nodes import fit_scaler, disabled_audit, affine_audit
 from .study_nodes import chart, metrics
+from .curve_report import network_report
 from .dl_nodes import NetworkSpec, custom_network, describe_network
 
 
@@ -172,4 +173,12 @@ def curve_fit(frame: pd.DataFrame,p: dict[str,Any],progress: Callable[[dict[str,
     for audit in audits:
         if audit['fit_rows']:
             audit.update({'fit_start':str(frame.index[0].date()),'fit_end':str(frame.index[a-1].date())})
-    return {'study':True,'topic':'curve_fit','selected':label,'scope':table[0]['scope'],'features':['Coordinate'],'splits':{'train':a,'validation':b-a,'test':n-b},'metrics':score,'architecture':architecture,'scaling_audits':audits,'table':table,'charts':charts,'notes':[f'Target = monthly Close − fitted training mean ({mean:.8f} USD/EUR). Artificial coordinate spans −2…2; it is not an economic predictor.','In-sample errors measure approximation, not forecasting ability.' if mode=='in_sample' else 'Training mean and feature scaler use TR only. VA chooses the neural checkpoint; TE is temporal extrapolation, evaluated afterwards.','PyTorch implementation of the Keras architectures; initialization, optimizer defaults and timings differ. RMSE pips uses 0.0001 USD/EUR per pip.']}
+    report=None
+    if variant!='ols':
+        for c in charts:c['in_report']=True  # la figura del reporte ya las muestra; los nodos Plot siguen pudiendo usarlas
+        report=network_report(label=label,architecture=architecture,activation=activation_label,optimizer=str(p.get('optimizer','RMSprop')),lr=lr,l2=l2,batch=batch,epochs=epochs,seed=int(p.get('seed',100)),mode=mode,bounds=(a,b,n),x=x[:,0],raw=raw,pred=predicted,mean=mean,grid=grid[:,0],smooth=smooth,history=history,seconds=seconds,params=parameter_count,normalize=bool(p.get('normalize',True)))
+    if report:
+        figs=[i['data'] for b in report['blocks'] for i in b['items'] if i.get('type')=='figure' and i.get('kind')=='lines']
+        if figs:charts[0]['figure']=figs[0]  # «Red · datos y curva» muestra exactamente la figura del reporte
+        if len(figs)>1 and len(charts)>2:charts[2]['figure']=figs[1]  # y «MSE por época», la suya
+    return {'study':True,'topic':'curve_fit','selected':label,'scope':table[0]['scope'],'features':['Coordinate'],'splits':{'train':a,'validation':b-a,'test':n-b},'metrics':score,'architecture':architecture,'scaling_audits':audits,'table':table,'charts':charts,'notes':[f'Target = monthly Close − fitted training mean ({mean:.8f} USD/EUR). Artificial coordinate spans −2…2; it is not an economic predictor.','In-sample errors measure approximation, not forecasting ability.' if mode=='in_sample' else 'Training mean and feature scaler use TR only. VA chooses the neural checkpoint; TE is temporal extrapolation, evaluated afterwards.','PyTorch implementation of the Keras architectures; initialization, optimizer defaults and timings differ. RMSE pips uses 0.0001 USD/EUR per pip.'],**({'report':report} if report else {})}

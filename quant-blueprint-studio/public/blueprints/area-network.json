@@ -6,6 +6,7 @@
       "id": "area-network",
       "title": "Red modular · 11 → 64 → 32 → 1",
       "area": "Arquitectura y backtest",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Capas y conexiones visibles y editables. Este ejemplo predice retorno entre cierres, distinto al intradía de las unidades.",
       "instructions": [
         "Carga y ejecuta. Selecciona cada nodo para modificar sus parámetros.",

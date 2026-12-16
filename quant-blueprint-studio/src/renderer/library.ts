@@ -4,6 +4,8 @@ export interface LibraryEntry {
   id: string;
   title: string;
   area: string;
+  /** Grupo de primer nivel (p. ej. «Fundamentos ML · Capítulo 5»); `area` es el subgrupo. */
+  category?: string;
   description: string;
   instructions: string[];
   infographic?: string;
@@ -14,6 +16,10 @@ export interface LibraryBundle {
   schemaVersion: 1;
   entries: LibraryEntry[];
 }
+/** Categoría de una entrada; las copias personales y entradas antiguas sin categoría caen en «Personal» / «Otros». */
+export const categoryOf = (
+  e: Pick<LibraryEntry, "area" | "category">,
+): string => e.category ?? (e.area === "Personal" ? "Personal" : "Otros");
 export const LIBRARY_KEY = "quantlabs-library-v1";
 export function isGraph(value: unknown): value is Graph {
   if (typeof value !== "object" || !value) return false;
@@ -122,6 +128,8 @@ export function parseLibrary(value: unknown): LibraryEntry[] {
         e.title.length > 0 &&
         e.title.length <= 200 &&
         typeof e.area === "string" &&
+        (e.category === undefined ||
+          (typeof e.category === "string" && e.category.length <= 80)) &&
         typeof e.description === "string" &&
         Array.isArray(e.instructions) &&
         e.instructions.every((s) => typeof s === "string") &&

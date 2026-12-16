@@ -6,6 +6,7 @@
       "id": "notebook-curve-reference",
       "title": "Notebook EUR/USD · arquitectura y épocas originales",
       "area": "Notebook · aproximación EUR/USD",
+      "category": "Notebook EUR/USD",
       "description": "Flujo del notebook documentado: cierres mensuales, coordenada artificial, OLS de grado 5 y seis variantes neuronales; benchmark con tiempos y errores sin broadcasting.",
       "instructions": [
         "La fuente descarga EURUSD=X con yfinance, 15 años. Para ejecutar sin internet selecciona synthetic en Market Data (los resultados serán ilustrativos).",
@@ -59,9 +60,9 @@
             },
             "data": {
               "kind": "curve_fit",
-              "label": "OLS · grado 5",
+              "label": "Polinomio · grado 5",
               "params": {
-                "name": "OLS · grado 5",
+                "name": "Polinomio · grado 5",
                 "evaluation": "in_sample",
                 "variant": "ols",
                 "widths": "256",
@@ -276,9 +277,9 @@
             },
             "data": {
               "kind": "plot",
-              "label": "OLS · datos y curva",
+              "label": "Polinomio · datos y curva",
               "params": {
-                "title": "OLS · datos y curva",
+                "title": "Polinomio · datos y curva",
                 "plot_source": "auto",
                 "plot_columns": "",
                 "study_chart": 0,
