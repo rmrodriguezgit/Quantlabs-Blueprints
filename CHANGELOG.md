@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.4 — 2026-12-16
+
+- Corrección: el tipo `LinesData` vive en `types/blueprint.ts`; la v0.9.3 lo importaba desde un componente y rompía las suites `test:library` y `test:graph`.
+
 ## v0.9.3 — 2026-12-16
 
 - «Red · datos y curva» y «Red · MSE por época» muestran la misma figura que el reporte del modelo (precio real, curva de la red, media móvil de la pérdida), tanto en el panel del Blueprint como en el reporte.

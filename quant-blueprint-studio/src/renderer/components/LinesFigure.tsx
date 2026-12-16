@@ -1,20 +1,7 @@
 import { useEffect, useRef } from "react";
+import type { LinesData } from "../types/blueprint";
 
-export type LinesData = {
-  xtitle: string;
-  ytitle: string;
-  ylog?: boolean;
-  traces: {
-    name: string;
-    mode: "lines" | "markers";
-    x: number[];
-    y: number[];
-    color: string;
-    width?: number;
-    size?: number;
-    text?: string[];
-  }[];
-};
+export type { LinesData };
 
 /** Figura Plotly genérica: puntos y líneas con color propio, leyenda visible y zoom. */
 export function LinesFigure({ data }: { data: LinesData }) {

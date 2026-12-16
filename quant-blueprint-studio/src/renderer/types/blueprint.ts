@@ -187,7 +187,13 @@ export interface NetworkSummary {
 export type ChartType =
   "line" | "area" | "bar" | "scatter" | "scatter_line" | "histogram";
 export type ReportItem =
-  | { type: "card"; title: string; found?: string; means?: string; term?: string }
+  | {
+      type: "card";
+      title: string;
+      found?: string;
+      means?: string;
+      term?: string;
+    }
   | {
       type: "check";
       title: string;
@@ -197,12 +203,41 @@ export type ReportItem =
       term?: string;
       ideal?: string;
     }
-  | { type: "check_ref"; title: string; status: "exito" | "alerta" | "info" | "rechaza" | "no_rechaza"; means?: string }
-  | { type: "metrics"; title?: string; term?: string; items: { label: string; value: string | number | null }[] }
+  | {
+      type: "check_ref";
+      title: string;
+      status: "exito" | "alerta" | "info" | "rechaza" | "no_rechaza";
+      means?: string;
+    }
+  | {
+      type: "metrics";
+      title?: string;
+      term?: string;
+      items: { label: string; value: string | number | null }[];
+    }
   | { type: "pre"; title: string; text: string }
-  | { type: "table"; title: string; term?: string; columns: string[]; rows: (string | number | null)[][] }
-  | { type: "figure"; kind: string; title: string; term?: string; found?: string; data: Record<string, unknown> }
-  | { type: "steps"; term?: string; steps: { title: string; text: string }[]; decision: string; reject: boolean };
+  | {
+      type: "table";
+      title: string;
+      term?: string;
+      columns: string[];
+      rows: (string | number | null)[][];
+    }
+  | {
+      type: "figure";
+      kind: string;
+      title: string;
+      term?: string;
+      found?: string;
+      data: Record<string, unknown>;
+    }
+  | {
+      type: "steps";
+      term?: string;
+      steps: { title: string; text: string }[];
+      decision: string;
+      reject: boolean;
+    };
 export interface StructuredReport {
   title: string;
   blocks: { key: string; title: string; items: ReportItem[] }[];
@@ -267,19 +302,87 @@ export const catalog: Record<Kind, Definition> = {
     color: "#f2ad65",
     output: "frame",
     fields: [
-      { key: "source", label: "Fuente", value: "yfinance", options: ["yfinance", "synthetic"] },
-      { key: "ticker", label: "Ticker(s) de Yahoo (coma: SPY,QQQ)", value: "SPY" },
-      { key: "interval", label: "Intervalo", value: "1d", options: ["1m", "5m", "15m", "30m", "1h", "1d", "1wk", "1mo"] },
-      { key: "range_mode", label: "Rango", value: "period", options: ["period", "start_end"] },
-      { key: "period", label: "Periodo", value: "10y", options: ["1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max"], showIf: { key: "range_mode", value: "period" } },
-      { key: "start", label: "Inicio (AAAA-MM-DD)", value: "2015-01-01", showIf: { key: "range_mode", value: "start_end" } },
-      { key: "end", label: "Fin exclusivo (vacío = hoy)", value: "", showIf: { key: "range_mode", value: "start_end" } },
-      { key: "price_column", label: "Precio (close ya ajustado con auto_adjust)", value: "close", options: ["close", "adjclose"] },
-      { key: "auto_adjust", label: "auto_adjust (dividendos y splits)", value: true },
-      { key: "retries", label: "Reintentos ante fallos de red", value: 3, min: 0, max: 10 },
-      { key: "fallback", label: "Fallback si Yahoo falla", value: "cache", options: ["none", "cache", "synthetic"] },
-      { key: "cache_seconds", label: "Caché en memoria (s)", value: 300, min: 0, max: 86400 },
-      { key: "synthetic_rows", label: "Filas sintéticas", value: 1500, min: 200, max: 20000, showIf: { key: "source", value: "synthetic" } },
+      {
+        key: "source",
+        label: "Fuente",
+        value: "yfinance",
+        options: ["yfinance", "synthetic"],
+      },
+      {
+        key: "ticker",
+        label: "Ticker(s) de Yahoo (coma: SPY,QQQ)",
+        value: "SPY",
+      },
+      {
+        key: "interval",
+        label: "Intervalo",
+        value: "1d",
+        options: ["1m", "5m", "15m", "30m", "1h", "1d", "1wk", "1mo"],
+      },
+      {
+        key: "range_mode",
+        label: "Rango",
+        value: "period",
+        options: ["period", "start_end"],
+      },
+      {
+        key: "period",
+        label: "Periodo",
+        value: "10y",
+        options: ["1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max"],
+        showIf: { key: "range_mode", value: "period" },
+      },
+      {
+        key: "start",
+        label: "Inicio (AAAA-MM-DD)",
+        value: "2015-01-01",
+        showIf: { key: "range_mode", value: "start_end" },
+      },
+      {
+        key: "end",
+        label: "Fin exclusivo (vacío = hoy)",
+        value: "",
+        showIf: { key: "range_mode", value: "start_end" },
+      },
+      {
+        key: "price_column",
+        label: "Precio (close ya ajustado con auto_adjust)",
+        value: "close",
+        options: ["close", "adjclose"],
+      },
+      {
+        key: "auto_adjust",
+        label: "auto_adjust (dividendos y splits)",
+        value: true,
+      },
+      {
+        key: "retries",
+        label: "Reintentos ante fallos de red",
+        value: 3,
+        min: 0,
+        max: 10,
+      },
+      {
+        key: "fallback",
+        label: "Fallback si Yahoo falla",
+        value: "cache",
+        options: ["none", "cache", "synthetic"],
+      },
+      {
+        key: "cache_seconds",
+        label: "Caché en memoria (s)",
+        value: 300,
+        min: 0,
+        max: 86400,
+      },
+      {
+        key: "synthetic_rows",
+        label: "Filas sintéticas",
+        value: 1500,
+        min: 200,
+        max: 20000,
+        showIf: { key: "source", value: "synthetic" },
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -291,9 +394,28 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "policy", label: "Política", value: "repair", options: ["fail", "repair", "warn"] },
-      { key: "max_nan_ratio", label: "Máximo de faltantes tolerado", value: 0.05, min: 0, max: 1, step: 0.01 },
-      { key: "jump_threshold", label: "Umbral de salto |log r|", value: 0.25, min: 0.01, max: 5, step: 0.01 },
+      {
+        key: "policy",
+        label: "Política",
+        value: "repair",
+        options: ["fail", "repair", "warn"],
+      },
+      {
+        key: "max_nan_ratio",
+        label: "Máximo de faltantes tolerado",
+        value: 0.05,
+        min: 0,
+        max: 1,
+        step: 0.01,
+      },
+      {
+        key: "jump_threshold",
+        label: "Umbral de salto |log r|",
+        value: 0.25,
+        min: 0.01,
+        max: 5,
+        step: 0.01,
+      },
     ],
   },
   nn_input: {
@@ -304,22 +426,122 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "mode", label: "Modo", value: "lags", options: ["simple", "polynomial", "lags"] },
-      { key: "features", label: "Parámetros (coma: LogReturn, Range, LogVolume, Close…)", value: "LogReturn" },
-      { key: "lags", label: "Ventana de lags k (t … t-k+1)", value: 10, min: 1, max: 250, showIf: { key: "mode", value: "lags" } },
-      { key: "lag_stride", label: "Stride de lags", value: 1, min: 1, max: 20, showIf: { key: "mode", value: "lags" } },
-      { key: "degree", label: "Grado polinómico", value: 2, min: 1, max: 4, showIf: { key: "mode", value: "polynomial" } },
-      { key: "interaction_only", label: "Sólo interacciones (sin potencias)", value: false, showIf: { key: "mode", value: "polynomial" } },
-      { key: "nan_policy", label: "Nulos iniciales", value: "drop", options: ["drop", "zero", "ffill"] },
+      {
+        key: "mode",
+        label: "Modo",
+        value: "lags",
+        options: ["simple", "polynomial", "lags"],
+      },
+      {
+        key: "features",
+        label: "Parámetros (coma: LogReturn, Range, LogVolume, Close…)",
+        value: "LogReturn",
+      },
+      {
+        key: "lags",
+        label: "Ventana de lags k (t … t-k+1)",
+        value: 10,
+        min: 1,
+        max: 250,
+        showIf: { key: "mode", value: "lags" },
+      },
+      {
+        key: "lag_stride",
+        label: "Stride de lags",
+        value: 1,
+        min: 1,
+        max: 20,
+        showIf: { key: "mode", value: "lags" },
+      },
+      {
+        key: "degree",
+        label: "Grado polinómico",
+        value: 2,
+        min: 1,
+        max: 4,
+        showIf: { key: "mode", value: "polynomial" },
+      },
+      {
+        key: "interaction_only",
+        label: "Sólo interacciones (sin potencias)",
+        value: false,
+        showIf: { key: "mode", value: "polynomial" },
+      },
+      {
+        key: "nan_policy",
+        label: "Nulos iniciales",
+        value: "drop",
+        options: ["drop", "zero", "ffill"],
+      },
       { key: "target", label: "Objetivo", value: "LogReturn" },
-      { key: "horizon", label: "Horizonte h (t+1 … t+h)", value: 1, min: 1, max: 30 },
-      { key: "projection_units", label: "Proyección densa (0 = identidad)", value: 0, min: 0, max: 1024 },
-      { key: "activation", label: "Activación de entrada", value: "linear", options: ["linear", "relu", "leaky_relu", "gelu", "tanh", "sigmoid", "swish", "silu", "elu"] },
-      { key: "optimizer", label: "Optimizador base", value: "adam", options: ["adam", "adamw", "sgd", "rmsprop"] },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.000001, max: 1, step: 0.0001 },
-      { key: "weight_decay", label: "Weight decay", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (sgd / rmsprop)", value: 0.9, min: 0, max: 0.999, step: 0.01 },
-      { key: "clip", label: "Clipping de gradiente (0 = sin clip)", value: 1, min: 0, max: 1000, step: 0.1 },
+      {
+        key: "horizon",
+        label: "Horizonte h (t+1 … t+h)",
+        value: 1,
+        min: 1,
+        max: 30,
+      },
+      {
+        key: "projection_units",
+        label: "Proyección densa (0 = identidad)",
+        value: 0,
+        min: 0,
+        max: 1024,
+      },
+      {
+        key: "activation",
+        label: "Activación de entrada",
+        value: "linear",
+        options: [
+          "linear",
+          "relu",
+          "leaky_relu",
+          "gelu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "silu",
+          "elu",
+        ],
+      },
+      {
+        key: "optimizer",
+        label: "Optimizador base",
+        value: "adam",
+        options: ["adam", "adamw", "sgd", "rmsprop"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.000001,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (sgd / rmsprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.999,
+        step: 0.01,
+      },
+      {
+        key: "clip",
+        label: "Clipping de gradiente (0 = sin clip)",
+        value: 1,
+        min: 0,
+        max: 1000,
+        step: 0.1,
+      },
     ],
   },
   nn_split: {
@@ -330,26 +552,86 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "train_ratio", label: "Fracción TR", value: 0.7, min: 0.3, max: 0.9, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05 },
-      { key: "gap", label: "Hueco adicional (filas)", value: 0, min: 0, max: 500 },
-      { key: "mode", label: "Validación", value: "holdout", options: ["holdout", "walk_forward"] },
-      { key: "folds", label: "Folds walk-forward", value: 4, min: 2, max: 10, showIf: { key: "mode", value: "walk_forward" } },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.7,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
+      {
+        key: "gap",
+        label: "Hueco adicional (filas)",
+        value: 0,
+        min: 0,
+        max: 500,
+      },
+      {
+        key: "mode",
+        label: "Validación",
+        value: "holdout",
+        options: ["holdout", "walk_forward"],
+      },
+      {
+        key: "folds",
+        label: "Folds walk-forward",
+        value: 4,
+        min: 2,
+        max: 10,
+        showIf: { key: "mode", value: "walk_forward" },
+      },
     ],
   },
   nn_scaler: {
     label: "Escalador",
-    subtitle: "Standard · MinMax · Robust · MaxAbs · pass-through · fit sólo TR",
+    subtitle:
+      "Standard · MinMax · Robust · MaxAbs · pass-through · fit sólo TR",
     category: "17 / ML · REDES NEURONALES · TS & YFINANCE",
     color: "#9ece6a",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "operation", label: "Operación", value: "fit_transform", options: ["fit_transform", "load_transform"] },
-      { key: "method", label: "Método", value: "standard", options: ["standard", "minmax", "robust", "maxabs", "none"], showIf: { key: "operation", value: "fit_transform" } },
-      { key: "feature_range", label: "Rango MinMax", value: "0,1", options: ["0,1", "-1,1"], showIf: { key: "method", value: "minmax" } },
-      { key: "scale_target", label: "Escalar también el objetivo", value: true, showIf: { key: "operation", value: "fit_transform" } },
-      { key: "persist", label: "Guardar escalador (joblib)", value: false, showIf: { key: "operation", value: "fit_transform" } },
+      {
+        key: "operation",
+        label: "Operación",
+        value: "fit_transform",
+        options: ["fit_transform", "load_transform"],
+      },
+      {
+        key: "method",
+        label: "Método",
+        value: "standard",
+        options: ["standard", "minmax", "robust", "maxabs", "none"],
+        showIf: { key: "operation", value: "fit_transform" },
+      },
+      {
+        key: "feature_range",
+        label: "Rango MinMax",
+        value: "0,1",
+        options: ["0,1", "-1,1"],
+        showIf: { key: "method", value: "minmax" },
+      },
+      {
+        key: "scale_target",
+        label: "Escalar también el objetivo",
+        value: true,
+        showIf: { key: "operation", value: "fit_transform" },
+      },
+      {
+        key: "persist",
+        label: "Guardar escalador (joblib)",
+        value: false,
+        showIf: { key: "operation", value: "fit_transform" },
+      },
       { key: "save_as", label: "Nombre del escalador", value: "scaler" },
     ],
   },
@@ -363,63 +645,249 @@ export const catalog: Record<Kind, Definition> = {
     fields: [
       { key: "weekday", label: "Día de la semana", value: true },
       { key: "month", label: "Mes (estacionalidad)", value: true },
-      { key: "regime", label: "Régimen de volatilidad (terciles TR)", value: true },
+      {
+        key: "regime",
+        label: "Régimen de volatilidad (terciles TR)",
+        value: true,
+      },
       { key: "ticker", label: "Ticker / activo (multi-ticker)", value: false },
-      { key: "dim", label: "Dimensión del embedding", value: 4, min: 1, max: 64 },
-      { key: "fusion", label: "Fusión con rasgos numéricos", value: "concat", options: ["concat", "add"] },
+      {
+        key: "dim",
+        label: "Dimensión del embedding",
+        value: 4,
+        min: 1,
+        max: 64,
+      },
+      {
+        key: "fusion",
+        label: "Fusión con rasgos numéricos",
+        value: "concat",
+        options: ["concat", "add"],
+      },
     ],
   },
   nn_hidden: {
     label: "Capa oculta",
-    subtitle: "32 · 64 · 128 · 256 · duplicable · dropout · norm · L1/L2 · residual",
+    subtitle:
+      "32 · 64 · 128 · 256 · duplicable · dropout · norm · L1/L2 · residual",
     category: "17 / ML · REDES NEURONALES · TS & YFINANCE",
     color: "#7aa2f7",
     input: "frame",
     output: "frame",
     fields: [
       { key: "name", label: "Nombre de la capa", value: "" },
-      { key: "units", label: "Unidades", value: "64", options: ["32", "64", "128", "256", "custom"] },
-      { key: "custom_units", label: "Unidades personalizadas", value: 96, min: 1, max: 4096, showIf: { key: "units", value: "custom" } },
-      { key: "repeat", label: "Repeticiones (duplicar N veces)", value: 1, min: 1, max: 8 },
-      { key: "activation", label: "Activación", value: "relu", options: ["inherit", ...["linear", "relu", "leaky_relu", "gelu", "tanh", "sigmoid", "swish", "silu", "elu"]] },
-      { key: "dropout", label: "Dropout", value: 0, min: 0, max: 0.9, step: 0.05 },
-      { key: "norm", label: "Normalización", value: "none", options: ["none", "batch", "layer"] },
-      { key: "l1", label: "Regularización L1", value: 0, min: 0, max: 1, step: 0.00001 },
-      { key: "l2", label: "Regularización L2", value: 0, min: 0, max: 1, step: 0.00001 },
+      {
+        key: "units",
+        label: "Unidades",
+        value: "64",
+        options: ["32", "64", "128", "256", "custom"],
+      },
+      {
+        key: "custom_units",
+        label: "Unidades personalizadas",
+        value: 96,
+        min: 1,
+        max: 4096,
+        showIf: { key: "units", value: "custom" },
+      },
+      {
+        key: "repeat",
+        label: "Repeticiones (duplicar N veces)",
+        value: 1,
+        min: 1,
+        max: 8,
+      },
+      {
+        key: "activation",
+        label: "Activación",
+        value: "relu",
+        options: [
+          "inherit",
+          ...[
+            "linear",
+            "relu",
+            "leaky_relu",
+            "gelu",
+            "tanh",
+            "sigmoid",
+            "swish",
+            "silu",
+            "elu",
+          ],
+        ],
+      },
+      {
+        key: "dropout",
+        label: "Dropout",
+        value: 0,
+        min: 0,
+        max: 0.9,
+        step: 0.05,
+      },
+      {
+        key: "norm",
+        label: "Normalización",
+        value: "none",
+        options: ["none", "batch", "layer"],
+      },
+      {
+        key: "l1",
+        label: "Regularización L1",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.00001,
+      },
+      {
+        key: "l2",
+        label: "Regularización L2",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.00001,
+      },
       { key: "residual", label: "Conexión residual / skip", value: false },
-      { key: "optimizer", label: "Optimizador (inherit = base de la entrada)", value: "inherit", options: ["inherit", "adam", "adamw", "sgd", "rmsprop"] },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.000001, max: 1, step: 0.0001 },
-      { key: "weight_decay", label: "Weight decay", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (sgd / rmsprop)", value: 0.9, min: 0, max: 0.999, step: 0.01 },
-      { key: "clip", label: "Clipping de gradiente (0 = sin clip)", value: 1, min: 0, max: 1000, step: 0.1 },
+      {
+        key: "optimizer",
+        label: "Optimizador (inherit = base de la entrada)",
+        value: "inherit",
+        options: ["inherit", "adam", "adamw", "sgd", "rmsprop"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.000001,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (sgd / rmsprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.999,
+        step: 0.01,
+      },
+      {
+        key: "clip",
+        label: "Clipping de gradiente (0 = sin clip)",
+        value: 1,
+        min: 0,
+        max: 1000,
+        step: 0.1,
+      },
     ],
   },
   nn_output: {
     label: "Capa de salida",
-    subtitle: "Horizontes / clases · activación · pérdida · métricas · compilación",
+    subtitle:
+      "Horizontes / clases · activación · pérdida · métricas · compilación",
     category: "17 / ML · REDES NEURONALES · TS & YFINANCE",
     color: "#f7768e",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "task", label: "Tarea", value: "regression", options: ["regression", "direction", "multiclass"] },
-      { key: "activation", label: "Activación de salida", value: "linear", options: ["linear", "sigmoid", "softmax", "tanh"] },
-      { key: "loss", label: "Pérdida", value: "mse", options: ["mse", "mae", "huber", "bce", "crossentropy"] },
-      { key: "huber_delta", label: "Delta de Huber", value: 1, min: 0.01, max: 100, step: 0.1, showIf: { key: "loss", value: "huber" } },
-      { key: "flat_band", label: "Banda «lateral» (multiclase)", value: 0.002, min: 0, max: 0.1, step: 0.0005, showIf: { key: "task", value: "multiclass" } },
-      { key: "metrics", label: "Métricas (regresión)", value: "rmse,mae,r2,directional_accuracy" },
-      { key: "postprocess", label: "Post-procesado", value: "none", options: ["none", "clip_quantile", "sign"] },
-      { key: "optimizer", label: "Optimizador (inherit = base de la entrada)", value: "inherit", options: ["inherit", "adam", "adamw", "sgd", "rmsprop"] },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.000001, max: 1, step: 0.0001 },
-      { key: "weight_decay", label: "Weight decay", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (sgd / rmsprop)", value: 0.9, min: 0, max: 0.999, step: 0.01 },
-      { key: "clip", label: "Clipping de gradiente (0 = sin clip)", value: 1, min: 0, max: 1000, step: 0.1 },
+      {
+        key: "task",
+        label: "Tarea",
+        value: "regression",
+        options: ["regression", "direction", "multiclass"],
+      },
+      {
+        key: "activation",
+        label: "Activación de salida",
+        value: "linear",
+        options: ["linear", "sigmoid", "softmax", "tanh"],
+      },
+      {
+        key: "loss",
+        label: "Pérdida",
+        value: "mse",
+        options: ["mse", "mae", "huber", "bce", "crossentropy"],
+      },
+      {
+        key: "huber_delta",
+        label: "Delta de Huber",
+        value: 1,
+        min: 0.01,
+        max: 100,
+        step: 0.1,
+        showIf: { key: "loss", value: "huber" },
+      },
+      {
+        key: "flat_band",
+        label: "Banda «lateral» (multiclase)",
+        value: 0.002,
+        min: 0,
+        max: 0.1,
+        step: 0.0005,
+        showIf: { key: "task", value: "multiclass" },
+      },
+      {
+        key: "metrics",
+        label: "Métricas (regresión)",
+        value: "rmse,mae,r2,directional_accuracy",
+      },
+      {
+        key: "postprocess",
+        label: "Post-procesado",
+        value: "none",
+        options: ["none", "clip_quantile", "sign"],
+      },
+      {
+        key: "optimizer",
+        label: "Optimizador (inherit = base de la entrada)",
+        value: "inherit",
+        options: ["inherit", "adam", "adamw", "sgd", "rmsprop"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.000001,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (sgd / rmsprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.999,
+        step: 0.01,
+      },
+      {
+        key: "clip",
+        label: "Clipping de gradiente (0 = sin clip)",
+        value: 1,
+        min: 0,
+        max: 1000,
+        step: 0.1,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   nn_train: {
     label: "Entrenar",
-    subtitle: "Checkpoint en VA · early stopping · guardia NaN · guardar modelo",
+    subtitle:
+      "Checkpoint en VA · early stopping · guardia NaN · guardar modelo",
     category: "17 / ML · REDES NEURONALES · TS & YFINANCE",
     color: "#c0caf5",
     input: "frame",
@@ -427,12 +895,40 @@ export const catalog: Record<Kind, Definition> = {
     fields: [
       { key: "epochs", label: "Épocas", value: 60, min: 1, max: 2000 },
       { key: "batch_size", label: "Lote", value: 64, min: 4, max: 8192 },
-      { key: "patience", label: "Paciencia (early stopping)", value: 10, min: 1, max: 500 },
-      { key: "min_delta", label: "Mejora mínima", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "scheduler", label: "Scheduler de lr", value: "plateau", options: ["none", "plateau", "cosine"] },
-      { key: "nan_policy", label: "Ante NaN en pérdida/gradiente", value: "reduce_lr", options: ["reduce_lr", "stop"] },
+      {
+        key: "patience",
+        label: "Paciencia (early stopping)",
+        value: 10,
+        min: 1,
+        max: 500,
+      },
+      {
+        key: "min_delta",
+        label: "Mejora mínima",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "scheduler",
+        label: "Scheduler de lr",
+        value: "plateau",
+        options: ["none", "plateau", "cosine"],
+      },
+      {
+        key: "nan_policy",
+        label: "Ante NaN en pérdida/gradiente",
+        value: "reduce_lr",
+        options: ["reduce_lr", "stop"],
+      },
       { key: "save_as", label: "Guardar modelo como (vacío = no)", value: "" },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda"] },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -444,16 +940,50 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "source", label: "Modelo base", value: "pin", options: ["pin", "file"] },
-      { key: "load", label: "Archivo del modelo (nombre)", value: "", showIf: { key: "source", value: "file" } },
-      { key: "freeze", label: "Congelar", value: "hidden_bottom", options: ["none", "hidden_bottom", "all_but_output", "embeddings"] },
-      { key: "freeze_layers", label: "Capas ocultas congeladas (desde abajo)", value: 1, min: 0, max: 32, showIf: { key: "freeze", value: "hidden_bottom" } },
-      { key: "lr_factor", label: "Factor de learning rate", value: 0.1, min: 0.001, max: 1, step: 0.01 },
+      {
+        key: "source",
+        label: "Modelo base",
+        value: "pin",
+        options: ["pin", "file"],
+      },
+      {
+        key: "load",
+        label: "Archivo del modelo (nombre)",
+        value: "",
+        showIf: { key: "source", value: "file" },
+      },
+      {
+        key: "freeze",
+        label: "Congelar",
+        value: "hidden_bottom",
+        options: ["none", "hidden_bottom", "all_but_output", "embeddings"],
+      },
+      {
+        key: "freeze_layers",
+        label: "Capas ocultas congeladas (desde abajo)",
+        value: 1,
+        min: 0,
+        max: 32,
+        showIf: { key: "freeze", value: "hidden_bottom" },
+      },
+      {
+        key: "lr_factor",
+        label: "Factor de learning rate",
+        value: 0.1,
+        min: 0.001,
+        max: 1,
+        step: 0.01,
+      },
       { key: "epochs", label: "Épocas", value: 30, min: 1, max: 2000 },
       { key: "batch_size", label: "Lote", value: 64, min: 4, max: 8192 },
       { key: "patience", label: "Paciencia", value: 6, min: 1, max: 500 },
       { key: "save_as", label: "Guardar como (vacío = no)", value: "" },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda"] },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda"],
+      },
     ],
   },
   nn_predict: {
@@ -464,45 +994,188 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "interval", label: "Nivel de la banda", value: 0.9, min: 0.5, max: 0.99, step: 0.01 },
+      {
+        key: "interval",
+        label: "Nivel de la banda",
+        value: 0.9,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
       { key: "export", label: "Exportar CSV como (vacío = no)", value: "" },
     ],
   },
   dl_recurrent_compare: {
     label: "DL · LSTM vs GRU (secuencias)",
-    subtitle: "Secuencias batch×20×11 · LSTM / GRU / bidireccional · selección VA · vs Ridge en bps",
+    subtitle:
+      "Secuencias batch×20×11 · LSTM / GRU / bidireccional · selección VA · vs Ridge en bps",
     category: "12 / DL TOOLS",
     color: "#ff9e64",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "features", label: "Indicadores (coma; vacío = todas las numéricas salvo OHLCV)", value: "LogReturn,Lag_1,Lag_2,Lag_3,Lag_4,Lag_5,RSI,MACD,MACDSignal,MACDHistogram,Volatility" },
-      { key: "target", label: "Objetivo de la sesión siguiente", value: "next_intraday", options: ["next_intraday", "next_close"] },
-      { key: "target_scale", label: "Escala de salida (10000 = bps)", value: 10000, min: 1, max: 100000 },
-      { key: "lookback", label: "Sesiones por secuencia", value: 20, min: 2, max: 256 },
+      {
+        key: "features",
+        label: "Indicadores (coma; vacío = todas las numéricas salvo OHLCV)",
+        value:
+          "LogReturn,Lag_1,Lag_2,Lag_3,Lag_4,Lag_5,RSI,MACD,MACDSignal,MACDHistogram,Volatility",
+      },
+      {
+        key: "target",
+        label: "Objetivo de la sesión siguiente",
+        value: "next_intraday",
+        options: ["next_intraday", "next_close"],
+      },
+      {
+        key: "target_scale",
+        label: "Escala de salida (10000 = bps)",
+        value: 10000,
+        min: 1,
+        max: 100000,
+      },
+      {
+        key: "lookback",
+        label: "Sesiones por secuencia",
+        value: 20,
+        min: 2,
+        max: 256,
+      },
       { key: "use_lstm", label: "Comparar LSTM", value: true },
       { key: "use_gru", label: "Comparar GRU", value: true },
       { key: "use_lstm_bi", label: "Comparar LSTM bidireccional", value: true },
       { key: "use_gru_bi", label: "Comparar GRU bidireccional", value: false },
-      { key: "hidden_size", label: "Capa de entrada: estado oculto LSTM/GRU", value: 32, min: 2, max: 1024 },
-      { key: "rnn_layers", label: "Capas recurrentes apiladas", value: 1, min: 1, max: 4 },
-      { key: "hidden_layers", label: "Capas intermedias tras el resumen (0 = como la infografía)", value: 0, min: 0, max: 8 },
-      { key: "units", label: "Neuronas por capa intermedia", value: 32, min: 1, max: 2048 },
-      { key: "activation", label: "Activación de las capas intermedias", value: "gelu", options: ["gelu", "relu", "tanh", "sigmoid", "swish", "leaky_relu", "elu", "identity"] },
-      { key: "dropout", label: "Dropout por capa", value: 0, min: 0, max: 0.9, step: 0.05 },
+      {
+        key: "hidden_size",
+        label: "Capa de entrada: estado oculto LSTM/GRU",
+        value: 32,
+        min: 2,
+        max: 1024,
+      },
+      {
+        key: "rnn_layers",
+        label: "Capas recurrentes apiladas",
+        value: 1,
+        min: 1,
+        max: 4,
+      },
+      {
+        key: "hidden_layers",
+        label: "Capas intermedias tras el resumen (0 = como la infografía)",
+        value: 0,
+        min: 0,
+        max: 8,
+      },
+      {
+        key: "units",
+        label: "Neuronas por capa intermedia",
+        value: 32,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "activation",
+        label: "Activación de las capas intermedias",
+        value: "gelu",
+        options: [
+          "gelu",
+          "relu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "leaky_relu",
+          "elu",
+          "identity",
+        ],
+      },
+      {
+        key: "dropout",
+        label: "Dropout por capa",
+        value: 0,
+        min: 0,
+        max: 0.9,
+        step: 0.05,
+      },
       { key: "batch_norm", label: "BatchNorm en cada capa", value: false },
-      { key: "layers", label: "Capas a medida (64:relu:0.1, 16:tanh)", value: "" },
-      { key: "optimizer", label: "Optimizador", value: "adam", options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"] },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "weight_decay", label: "Weight decay (L2)", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (SGD / RMSprop)", value: 0.9, min: 0, max: 0.99, step: 0.01, showIf: { key: "optimizer", value: "sgd" } },
+      {
+        key: "layers",
+        label: "Capas a medida (64:relu:0.1, 16:tanh)",
+        value: "",
+      },
+      {
+        key: "optimizer",
+        label: "Optimizador",
+        value: "adam",
+        options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay (L2)",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (SGD / RMSprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.99,
+        step: 0.01,
+        showIf: { key: "optimizer", value: "sgd" },
+      },
       { key: "epochs", label: "Épocas máximas", value: 60, min: 0, max: 1000 },
-      { key: "batch_size", label: "Tamaño de lote", value: 64, min: 4, max: 4096 },
-      { key: "patience", label: "Paciencia (parada temprana en VA)", value: 10, min: 1, max: 200 },
-      { key: "ridge_alpha", label: "Ridge α (línea base)", value: 1, min: 0.0001, max: 1000000 },
-      { key: "train_ratio", label: "Fracción TR", value: 0.7, min: 0.3, max: 0.9, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05 },
-      { key: "device", label: "Dispositivo", value: "auto", options: ["auto", "cpu", "mps", "cuda"] },
+      {
+        key: "batch_size",
+        label: "Tamaño de lote",
+        value: 64,
+        min: 4,
+        max: 4096,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (parada temprana en VA)",
+        value: 10,
+        min: 1,
+        max: 200,
+      },
+      {
+        key: "ridge_alpha",
+        label: "Ridge α (línea base)",
+        value: 1,
+        min: 0.0001,
+        max: 1000000,
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.7,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "auto",
+        options: ["auto", "cpu", "mps", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -515,30 +1188,177 @@ export const catalog: Record<Kind, Definition> = {
     output: "frame",
     fields: [
       { key: "column", label: "Columna a pronosticar", value: "LogRet_Close" },
-      { key: "lookback", label: "Ventana lookback", value: 20, min: 2, max: 512 },
-      { key: "architecture", label: "Capa de entrada", value: "lstm", options: ["lstm", "cnn1d", "mlp"] },
-      { key: "input_units", label: "Neuronas / filtros / celdas de entrada", value: 32, min: 1, max: 2048 },
-      { key: "input_activation", label: "Activación de entrada (MLP/CNN)", value: "gelu", options: ["gelu", "relu", "tanh", "sigmoid", "swish", "leaky_relu", "elu", "identity"] },
-      { key: "hidden_layers", label: "Capas intermedias (nº)", value: 2, min: 0, max: 8 },
-      { key: "units", label: "Neuronas por capa intermedia", value: 32, min: 1, max: 2048 },
-      { key: "activation", label: "Activación de las capas intermedias", value: "gelu", options: ["gelu", "relu", "tanh", "sigmoid", "swish", "leaky_relu", "elu", "identity"] },
-      { key: "dropout", label: "Dropout por capa", value: 0, min: 0, max: 0.9, step: 0.05 },
+      {
+        key: "lookback",
+        label: "Ventana lookback",
+        value: 20,
+        min: 2,
+        max: 512,
+      },
+      {
+        key: "architecture",
+        label: "Capa de entrada",
+        value: "lstm",
+        options: ["lstm", "cnn1d", "mlp"],
+      },
+      {
+        key: "input_units",
+        label: "Neuronas / filtros / celdas de entrada",
+        value: 32,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "input_activation",
+        label: "Activación de entrada (MLP/CNN)",
+        value: "gelu",
+        options: [
+          "gelu",
+          "relu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "leaky_relu",
+          "elu",
+          "identity",
+        ],
+      },
+      {
+        key: "hidden_layers",
+        label: "Capas intermedias (nº)",
+        value: 2,
+        min: 0,
+        max: 8,
+      },
+      {
+        key: "units",
+        label: "Neuronas por capa intermedia",
+        value: 32,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "activation",
+        label: "Activación de las capas intermedias",
+        value: "gelu",
+        options: [
+          "gelu",
+          "relu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "leaky_relu",
+          "elu",
+          "identity",
+        ],
+      },
+      {
+        key: "dropout",
+        label: "Dropout por capa",
+        value: 0,
+        min: 0,
+        max: 0.9,
+        step: 0.05,
+      },
       { key: "batch_norm", label: "BatchNorm en cada capa", value: false },
-      { key: "layers", label: "Capas a medida (64:relu:0.1:bn, 32:tanh; vacío = las de arriba)", value: "" },
-      { key: "optimizer", label: "Optimizador", value: "adam", options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"] },
-      { key: "lr", label: "Learning rate", value: 0.003, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "weight_decay", label: "Weight decay (L2)", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (SGD / RMSprop)", value: 0.9, min: 0, max: 0.99, step: 0.01, showIf: { key: "optimizer", value: "sgd" } },
-      { key: "epochs", label: "Épocas máximas (sin checkpoint)", value: 60, min: 0, max: 1000 },
-      { key: "batch_size", label: "Tamaño de lote", value: 64, min: 4, max: 4096 },
-      { key: "patience", label: "Paciencia (parada temprana)", value: 10, min: 1, max: 200 },
-      { key: "horizon", label: "Capa de salida: pasos a predecir", value: 1, min: 1, max: 64 },
-      { key: "holdout", label: "Fracción holdout final", value: 0.2, min: 0.05, max: 0.5, step: 0.05 },
-      { key: "coverage", label: "Cobertura del intervalo", value: 0.9, min: 0.5, max: 0.99, step: 0.01 },
-      { key: "standardize", label: "Estandarizar con el tramo de ajuste", value: true },
-      { key: "device", label: "Dispositivo", value: "auto", options: ["auto", "cpu", "mps", "cuda"] },
+      {
+        key: "layers",
+        label:
+          "Capas a medida (64:relu:0.1:bn, 32:tanh; vacío = las de arriba)",
+        value: "",
+      },
+      {
+        key: "optimizer",
+        label: "Optimizador",
+        value: "adam",
+        options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.003,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay (L2)",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (SGD / RMSprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.99,
+        step: 0.01,
+        showIf: { key: "optimizer", value: "sgd" },
+      },
+      {
+        key: "epochs",
+        label: "Épocas máximas (sin checkpoint)",
+        value: 60,
+        min: 0,
+        max: 1000,
+      },
+      {
+        key: "batch_size",
+        label: "Tamaño de lote",
+        value: 64,
+        min: 4,
+        max: 4096,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (parada temprana)",
+        value: 10,
+        min: 1,
+        max: 200,
+      },
+      {
+        key: "horizon",
+        label: "Capa de salida: pasos a predecir",
+        value: 1,
+        min: 1,
+        max: 64,
+      },
+      {
+        key: "holdout",
+        label: "Fracción holdout final",
+        value: 0.2,
+        min: 0.05,
+        max: 0.5,
+        step: 0.05,
+      },
+      {
+        key: "coverage",
+        label: "Cobertura del intervalo",
+        value: 0.9,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
+      {
+        key: "standardize",
+        label: "Estandarizar con el tramo de ajuste",
+        value: true,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "auto",
+        options: ["auto", "cpu", "mps", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
-      { key: "fit_on_input", label: "Ajustar con la entrada si no hay checkpoint", value: true },
+      {
+        key: "fit_on_input",
+        label: "Ajustar con la entrada si no hay checkpoint",
+        value: true,
+      },
     ],
   },
   dl_sequence_classifier: {
@@ -549,31 +1369,174 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "column", label: "Columna (señal / rendimiento)", value: "LogRet_Close" },
-      { key: "lookback", label: "Ventana lookback", value: 20, min: 2, max: 512 },
-      { key: "input_units", label: "Capa de entrada GRU: celdas", value: 32, min: 1, max: 2048 },
-      { key: "hidden_layers", label: "Capas intermedias (nº)", value: 1, min: 0, max: 8 },
-      { key: "units", label: "Neuronas por capa intermedia", value: 16, min: 1, max: 2048 },
-      { key: "activation", label: "Activación de las capas intermedias", value: "gelu", options: ["gelu", "relu", "tanh", "sigmoid", "swish", "leaky_relu", "elu", "identity"] },
-      { key: "dropout", label: "Dropout por capa", value: 0, min: 0, max: 0.9, step: 0.05 },
+      {
+        key: "column",
+        label: "Columna (señal / rendimiento)",
+        value: "LogRet_Close",
+      },
+      {
+        key: "lookback",
+        label: "Ventana lookback",
+        value: 20,
+        min: 2,
+        max: 512,
+      },
+      {
+        key: "input_units",
+        label: "Capa de entrada GRU: celdas",
+        value: 32,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "hidden_layers",
+        label: "Capas intermedias (nº)",
+        value: 1,
+        min: 0,
+        max: 8,
+      },
+      {
+        key: "units",
+        label: "Neuronas por capa intermedia",
+        value: 16,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "activation",
+        label: "Activación de las capas intermedias",
+        value: "gelu",
+        options: [
+          "gelu",
+          "relu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "leaky_relu",
+          "elu",
+          "identity",
+        ],
+      },
+      {
+        key: "dropout",
+        label: "Dropout por capa",
+        value: 0,
+        min: 0,
+        max: 0.9,
+        step: 0.05,
+      },
       { key: "batch_norm", label: "BatchNorm en cada capa", value: false },
-      { key: "layers", label: "Capas a medida (64:relu:0.1:bn, 32:tanh; vacío = las de arriba)", value: "" },
-      { key: "optimizer", label: "Optimizador", value: "adam", options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"] },
-      { key: "lr", label: "Learning rate", value: 0.003, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "weight_decay", label: "Weight decay (L2)", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (SGD / RMSprop)", value: 0.9, min: 0, max: 0.99, step: 0.01, showIf: { key: "optimizer", value: "sgd" } },
-      { key: "epochs", label: "Épocas máximas (sin checkpoint)", value: 60, min: 0, max: 1000 },
-      { key: "batch_size", label: "Tamaño de lote", value: 64, min: 4, max: 4096 },
-      { key: "patience", label: "Paciencia (parada temprana)", value: 10, min: 1, max: 200 },
-      { key: "classes", label: "Capa de salida: clases", value: 2, options: ["2", "3"] },
-      { key: "dead_zone", label: "Zona muerta (3 clases: |valor| ≤ plano)", value: 0.002, min: 0, max: 1, step: 0.001, showIf: { key: "classes", value: "3" } },
-      { key: "class_weighting", label: "Ponderar la pérdida por frecuencia de clase", value: true },
-      { key: "threshold", label: "Probabilidad mínima para emitir etiqueta", value: 0.5, min: 0.05, max: 0.95, step: 0.01 },
-      { key: "holdout", label: "Fracción holdout final", value: 0.2, min: 0.05, max: 0.5, step: 0.05 },
-      { key: "standardize", label: "Estandarizar con el tramo de ajuste", value: true },
-      { key: "device", label: "Dispositivo", value: "auto", options: ["auto", "cpu", "mps", "cuda"] },
+      {
+        key: "layers",
+        label:
+          "Capas a medida (64:relu:0.1:bn, 32:tanh; vacío = las de arriba)",
+        value: "",
+      },
+      {
+        key: "optimizer",
+        label: "Optimizador",
+        value: "adam",
+        options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.003,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay (L2)",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (SGD / RMSprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.99,
+        step: 0.01,
+        showIf: { key: "optimizer", value: "sgd" },
+      },
+      {
+        key: "epochs",
+        label: "Épocas máximas (sin checkpoint)",
+        value: 60,
+        min: 0,
+        max: 1000,
+      },
+      {
+        key: "batch_size",
+        label: "Tamaño de lote",
+        value: 64,
+        min: 4,
+        max: 4096,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (parada temprana)",
+        value: 10,
+        min: 1,
+        max: 200,
+      },
+      {
+        key: "classes",
+        label: "Capa de salida: clases",
+        value: 2,
+        options: ["2", "3"],
+      },
+      {
+        key: "dead_zone",
+        label: "Zona muerta (3 clases: |valor| ≤ plano)",
+        value: 0.002,
+        min: 0,
+        max: 1,
+        step: 0.001,
+        showIf: { key: "classes", value: "3" },
+      },
+      {
+        key: "class_weighting",
+        label: "Ponderar la pérdida por frecuencia de clase",
+        value: true,
+      },
+      {
+        key: "threshold",
+        label: "Probabilidad mínima para emitir etiqueta",
+        value: 0.5,
+        min: 0.05,
+        max: 0.95,
+        step: 0.01,
+      },
+      {
+        key: "holdout",
+        label: "Fracción holdout final",
+        value: 0.2,
+        min: 0.05,
+        max: 0.5,
+        step: 0.05,
+      },
+      {
+        key: "standardize",
+        label: "Estandarizar con el tramo de ajuste",
+        value: true,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "auto",
+        options: ["auto", "cpu", "mps", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
-      { key: "fit_on_input", label: "Ajustar con la entrada si no hay checkpoint", value: true },
+      {
+        key: "fit_on_input",
+        label: "Ajustar con la entrada si no hay checkpoint",
+        value: true,
+      },
     ],
   },
   dl_anomaly_autoencoder: {
@@ -584,30 +1547,177 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "columns", label: "Columnas (coma; vacío = numéricas)", value: "" },
-      { key: "input_units", label: "Capa de entrada: neuronas", value: 32, min: 1, max: 2048 },
-      { key: "input_activation", label: "Activación de entrada", value: "gelu", options: ["gelu", "relu", "tanh", "sigmoid", "swish", "leaky_relu", "elu", "identity"] },
-      { key: "hidden_layers", label: "Capas intermedias del codificador (el decodificador las refleja)", value: 1, min: 0, max: 8 },
-      { key: "units", label: "Neuronas por capa intermedia", value: 16, min: 1, max: 2048 },
-      { key: "activation", label: "Activación de las capas intermedias", value: "gelu", options: ["gelu", "relu", "tanh", "sigmoid", "swish", "leaky_relu", "elu", "identity"] },
-      { key: "dropout", label: "Dropout por capa", value: 0, min: 0, max: 0.9, step: 0.05 },
+      {
+        key: "columns",
+        label: "Columnas (coma; vacío = numéricas)",
+        value: "",
+      },
+      {
+        key: "input_units",
+        label: "Capa de entrada: neuronas",
+        value: 32,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "input_activation",
+        label: "Activación de entrada",
+        value: "gelu",
+        options: [
+          "gelu",
+          "relu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "leaky_relu",
+          "elu",
+          "identity",
+        ],
+      },
+      {
+        key: "hidden_layers",
+        label:
+          "Capas intermedias del codificador (el decodificador las refleja)",
+        value: 1,
+        min: 0,
+        max: 8,
+      },
+      {
+        key: "units",
+        label: "Neuronas por capa intermedia",
+        value: 16,
+        min: 1,
+        max: 2048,
+      },
+      {
+        key: "activation",
+        label: "Activación de las capas intermedias",
+        value: "gelu",
+        options: [
+          "gelu",
+          "relu",
+          "tanh",
+          "sigmoid",
+          "swish",
+          "leaky_relu",
+          "elu",
+          "identity",
+        ],
+      },
+      {
+        key: "dropout",
+        label: "Dropout por capa",
+        value: 0,
+        min: 0,
+        max: 0.9,
+        step: 0.05,
+      },
       { key: "batch_norm", label: "BatchNorm en cada capa", value: false },
-      { key: "layers", label: "Capas a medida (64:relu:0.1:bn, 32:tanh; vacío = las de arriba)", value: "" },
-      { key: "optimizer", label: "Optimizador", value: "adam", options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"] },
-      { key: "lr", label: "Learning rate", value: 0.005, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "weight_decay", label: "Weight decay (L2)", value: 0, min: 0, max: 1, step: 0.0001 },
-      { key: "momentum", label: "Momentum (SGD / RMSprop)", value: 0.9, min: 0, max: 0.99, step: 0.01, showIf: { key: "optimizer", value: "sgd" } },
-      { key: "epochs", label: "Épocas máximas (sin checkpoint)", value: 150, min: 0, max: 1000 },
-      { key: "batch_size", label: "Tamaño de lote", value: 64, min: 4, max: 4096 },
-      { key: "patience", label: "Paciencia (parada temprana)", value: 10, min: 1, max: 200 },
-      { key: "latent", label: "Cuello de botella (< nº de columnas)", value: 1, min: 1, max: 64 },
-      { key: "error", label: "Error de reconstrucción", value: "mse", options: ["mse", "mae"] },
-      { key: "threshold_mode", label: "Umbral", value: "quantile", options: ["quantile", "absolute"] },
-      { key: "threshold", label: "Cuantil (0–1) o valor absoluto", value: 0.99, min: 0.0001, max: 1000, step: 0.005 },
-      { key: "fit_fraction", label: "Filas iniciales para ajustar", value: 0.7, min: 0.2, max: 1, step: 0.05 },
-      { key: "device", label: "Dispositivo", value: "auto", options: ["auto", "cpu", "mps", "cuda"] },
+      {
+        key: "layers",
+        label:
+          "Capas a medida (64:relu:0.1:bn, 32:tanh; vacío = las de arriba)",
+        value: "",
+      },
+      {
+        key: "optimizer",
+        label: "Optimizador",
+        value: "adam",
+        options: ["adam", "adamw", "sgd", "rmsprop", "adagrad"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.005,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay (L2)",
+        value: 0,
+        min: 0,
+        max: 1,
+        step: 0.0001,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (SGD / RMSprop)",
+        value: 0.9,
+        min: 0,
+        max: 0.99,
+        step: 0.01,
+        showIf: { key: "optimizer", value: "sgd" },
+      },
+      {
+        key: "epochs",
+        label: "Épocas máximas (sin checkpoint)",
+        value: 150,
+        min: 0,
+        max: 1000,
+      },
+      {
+        key: "batch_size",
+        label: "Tamaño de lote",
+        value: 64,
+        min: 4,
+        max: 4096,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (parada temprana)",
+        value: 10,
+        min: 1,
+        max: 200,
+      },
+      {
+        key: "latent",
+        label: "Cuello de botella (< nº de columnas)",
+        value: 1,
+        min: 1,
+        max: 64,
+      },
+      {
+        key: "error",
+        label: "Error de reconstrucción",
+        value: "mse",
+        options: ["mse", "mae"],
+      },
+      {
+        key: "threshold_mode",
+        label: "Umbral",
+        value: "quantile",
+        options: ["quantile", "absolute"],
+      },
+      {
+        key: "threshold",
+        label: "Cuantil (0–1) o valor absoluto",
+        value: 0.99,
+        min: 0.0001,
+        max: 1000,
+        step: 0.005,
+      },
+      {
+        key: "fit_fraction",
+        label: "Filas iniciales para ajustar",
+        value: 0.7,
+        min: 0.2,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "auto",
+        options: ["auto", "cpu", "mps", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
-      { key: "fit_on_input", label: "Ajustar con la entrada si no hay checkpoint", value: true },
+      {
+        key: "fit_on_input",
+        label: "Ajustar con la entrada si no hay checkpoint",
+        value: true,
+      },
     ],
   },
   ml_select: {
@@ -619,8 +1729,16 @@ export const catalog: Record<Kind, Definition> = {
     output: "frame",
     fields: [
       { key: "mode", label: "Modo", value: "keep", options: ["keep", "drop"] },
-      { key: "columns", label: "Columnas (coma; vacío = todas)", value: "Close,Volume" },
-      { key: "always_keep", label: "Conservar siempre (coma, opcional)", value: "" },
+      {
+        key: "columns",
+        label: "Columnas (coma; vacío = todas)",
+        value: "Close,Volume",
+      },
+      {
+        key: "always_keep",
+        label: "Conservar siempre (coma, opcional)",
+        value: "",
+      },
       { key: "numeric_only", label: "Sólo columnas numéricas", value: true },
       { key: "rename", label: "Renombrar (viejo=nuevo, coma)", value: "" },
     ],
@@ -634,12 +1752,37 @@ export const catalog: Record<Kind, Definition> = {
     output: "frame",
     fields: [
       { key: "columns", label: "Columnas de precio (coma)", value: "Close" },
-      { key: "return_type", label: "Tipo", value: "log", options: ["simple", "log", "both"] },
-      { key: "periods", label: "Periodos k (Pₜ / Pₜ₋ₖ)", value: 1, min: 1, max: 252 },
-      { key: "prefix_simple", label: "Prefijo simple", value: "Ret_", showIf: { key: "return_type", value: "simple" } },
-      { key: "prefix_log", label: "Prefijo logarítmico", value: "LogRet_", showIf: { key: "return_type", value: "log" } },
+      {
+        key: "return_type",
+        label: "Tipo",
+        value: "log",
+        options: ["simple", "log", "both"],
+      },
+      {
+        key: "periods",
+        label: "Periodos k (Pₜ / Pₜ₋ₖ)",
+        value: 1,
+        min: 1,
+        max: 252,
+      },
+      {
+        key: "prefix_simple",
+        label: "Prefijo simple",
+        value: "Ret_",
+        showIf: { key: "return_type", value: "simple" },
+      },
+      {
+        key: "prefix_log",
+        label: "Prefijo logarítmico",
+        value: "LogRet_",
+        showIf: { key: "return_type", value: "log" },
+      },
       { key: "replace", label: "Sustituir la columna de precio", value: false },
-      { key: "drop_na", label: "Eliminar las primeras filas sin rendimiento", value: true },
+      {
+        key: "drop_na",
+        label: "Eliminar las primeras filas sin rendimiento",
+        value: true,
+      },
     ],
   },
   ml_clean: {
@@ -650,16 +1793,84 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "columns", label: "Columnas a limpiar (coma; vacío = numéricas)", value: "" },
-      { key: "missing", label: "Faltantes", value: "ffill", options: ["ffill", "drop", "bfill", "ffill_bfill", "interpolate", "zero", "mean", "median", "none"] },
-      { key: "outliers", label: "Atípicos", value: "none", options: ["none", "clip_zscore", "clip_quantile", "remove_zscore", "remove_iqr"] },
-      { key: "z_threshold", label: "Umbral z", value: 4, min: 1, max: 20, step: 0.5 },
-      { key: "q_low", label: "Cuantil inferior", value: 0.01, min: 0, max: 0.5, step: 0.005, showIf: { key: "outliers", value: "clip_quantile" } },
-      { key: "q_high", label: "Cuantil superior", value: 0.99, min: 0.5, max: 1, step: 0.005, showIf: { key: "outliers", value: "clip_quantile" } },
-      { key: "fit_fraction", label: "Fracción inicial para ajustar estadísticos (sin fuga)", value: 0.7, min: 0.1, max: 1, step: 0.05 },
+      {
+        key: "columns",
+        label: "Columnas a limpiar (coma; vacío = numéricas)",
+        value: "",
+      },
+      {
+        key: "missing",
+        label: "Faltantes",
+        value: "ffill",
+        options: [
+          "ffill",
+          "drop",
+          "bfill",
+          "ffill_bfill",
+          "interpolate",
+          "zero",
+          "mean",
+          "median",
+          "none",
+        ],
+      },
+      {
+        key: "outliers",
+        label: "Atípicos",
+        value: "none",
+        options: [
+          "none",
+          "clip_zscore",
+          "clip_quantile",
+          "remove_zscore",
+          "remove_iqr",
+        ],
+      },
+      {
+        key: "z_threshold",
+        label: "Umbral z",
+        value: 4,
+        min: 1,
+        max: 20,
+        step: 0.5,
+      },
+      {
+        key: "q_low",
+        label: "Cuantil inferior",
+        value: 0.01,
+        min: 0,
+        max: 0.5,
+        step: 0.005,
+        showIf: { key: "outliers", value: "clip_quantile" },
+      },
+      {
+        key: "q_high",
+        label: "Cuantil superior",
+        value: 0.99,
+        min: 0.5,
+        max: 1,
+        step: 0.005,
+        showIf: { key: "outliers", value: "clip_quantile" },
+      },
+      {
+        key: "fit_fraction",
+        label: "Fracción inicial para ajustar estadísticos (sin fuga)",
+        value: 0.7,
+        min: 0.1,
+        max: 1,
+        step: 0.05,
+      },
       { key: "drop_duplicates", label: "Eliminar duplicados", value: true },
-      { key: "drop_constant", label: "Eliminar columnas constantes", value: true },
-      { key: "drop_remaining_na", label: "Eliminar filas con faltantes restantes", value: true },
+      {
+        key: "drop_constant",
+        label: "Eliminar columnas constantes",
+        value: true,
+      },
+      {
+        key: "drop_remaining_na",
+        label: "Eliminar filas con faltantes restantes",
+        value: true,
+      },
       { key: "sort_index", label: "Ordenar por fecha", value: true },
     ],
   },
@@ -671,18 +1882,83 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "target", label: "Columna objetivo (vacío = primer rendimiento)", value: "" },
-      { key: "target_mode", label: "Objetivo", value: "next", options: ["next", "direction", "same"] },
-      { key: "horizon", label: "Horizonte (filas hacia delante)", value: 1, min: 1, max: 252 },
-      { key: "task", label: "Tarea", value: "auto", options: ["auto", "regression", "classification"] },
-      { key: "features", label: "Rasgos (coma; vacío = resto de numéricas)", value: "" },
-      { key: "method", label: "Método", value: "chronological", options: ["chronological", "random"] },
-      { key: "train_ratio", label: "Fracción TR (entrenamiento)", value: 0.7, min: 0.3, max: 0.9, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA (validación)", value: 0.15, min: 0.05, max: 0.4, step: 0.05 },
-      { key: "gap", label: "Hueco entre conjuntos (filas, embargo)", value: 0, min: 0, max: 500 },
-      { key: "scaling", label: "Escalado (ajustado en TR)", value: "standard", options: ["standard", "minmax", "robust", "none"] },
-      { key: "keep_future", label: "Conservar filas FUT para el pronóstico", value: true },
-      { key: "seed", label: "Semilla (aleatorio)", value: 42, min: 0, max: 99999, showIf: { key: "method", value: "random" } },
+      {
+        key: "target",
+        label: "Columna objetivo (vacío = primer rendimiento)",
+        value: "",
+      },
+      {
+        key: "target_mode",
+        label: "Objetivo",
+        value: "next",
+        options: ["next", "direction", "same"],
+      },
+      {
+        key: "horizon",
+        label: "Horizonte (filas hacia delante)",
+        value: 1,
+        min: 1,
+        max: 252,
+      },
+      {
+        key: "task",
+        label: "Tarea",
+        value: "auto",
+        options: ["auto", "regression", "classification"],
+      },
+      {
+        key: "features",
+        label: "Rasgos (coma; vacío = resto de numéricas)",
+        value: "",
+      },
+      {
+        key: "method",
+        label: "Método",
+        value: "chronological",
+        options: ["chronological", "random"],
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR (entrenamiento)",
+        value: 0.7,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA (validación)",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
+      {
+        key: "gap",
+        label: "Hueco entre conjuntos (filas, embargo)",
+        value: 0,
+        min: 0,
+        max: 500,
+      },
+      {
+        key: "scaling",
+        label: "Escalado (ajustado en TR)",
+        value: "standard",
+        options: ["standard", "minmax", "robust", "none"],
+      },
+      {
+        key: "keep_future",
+        label: "Conservar filas FUT para el pronóstico",
+        value: true,
+      },
+      {
+        key: "seed",
+        label: "Semilla (aleatorio)",
+        value: 42,
+        min: 0,
+        max: 99999,
+        showIf: { key: "method", value: "random" },
+      },
     ],
   },
   ml_train: {
@@ -693,200 +1969,850 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "algorithm", label: "Algoritmo (regresión)", value: "Compare", options: ["Compare", "Linear", "Ridge", "Lasso", "ElasticNet", "Decision Tree", "Random Forest", "XGBoost", "Gradient Boosting", "Histogram Boosting", "SVR", "KNN", "MLP"] },
-      { key: "algorithm_cls", label: "Algoritmo (clasificación)", value: "Compare", options: ["Compare", "Logistic", "Naive Bayes", "Decision Tree", "Random Forest", "XGBoost", "Gradient Boosting", "Histogram Boosting", "SVC", "KNN", "MLP"] },
-      { key: "alpha", label: "Regularización α / C", value: 1, min: 0.0001, max: 1000, step: 0.1 },
-      { key: "estimators", label: "Árboles / iteraciones", value: 200, min: 10, max: 1000 },
-      { key: "max_depth", label: "Profundidad máxima", value: 6, min: 1, max: 32 },
-      { key: "learning_rate", label: "Learning rate (boosting / MLP)", value: 0.05, min: 0.001, max: 1, step: 0.005 },
+      {
+        key: "algorithm",
+        label: "Algoritmo (regresión)",
+        value: "Compare",
+        options: [
+          "Compare",
+          "Linear",
+          "Ridge",
+          "Lasso",
+          "ElasticNet",
+          "Decision Tree",
+          "Random Forest",
+          "XGBoost",
+          "Gradient Boosting",
+          "Histogram Boosting",
+          "SVR",
+          "KNN",
+          "MLP",
+        ],
+      },
+      {
+        key: "algorithm_cls",
+        label: "Algoritmo (clasificación)",
+        value: "Compare",
+        options: [
+          "Compare",
+          "Logistic",
+          "Naive Bayes",
+          "Decision Tree",
+          "Random Forest",
+          "XGBoost",
+          "Gradient Boosting",
+          "Histogram Boosting",
+          "SVC",
+          "KNN",
+          "MLP",
+        ],
+      },
+      {
+        key: "alpha",
+        label: "Regularización α / C",
+        value: 1,
+        min: 0.0001,
+        max: 1000,
+        step: 0.1,
+      },
+      {
+        key: "estimators",
+        label: "Árboles / iteraciones",
+        value: 200,
+        min: 10,
+        max: 1000,
+      },
+      {
+        key: "max_depth",
+        label: "Profundidad máxima",
+        value: 6,
+        min: 1,
+        max: 32,
+      },
+      {
+        key: "learning_rate",
+        label: "Learning rate (boosting / MLP)",
+        value: 0.05,
+        min: 0.001,
+        max: 1,
+        step: 0.005,
+      },
       { key: "neighbors", label: "Vecinos (KNN)", value: 10, min: 1, max: 200 },
-      { key: "hidden_layers", label: "Capas ocultas MLP (coma)", value: "64,32" },
-      { key: "refit_train_val", label: "Reentrenar el ganador con TR+VA", value: false },
+      {
+        key: "hidden_layers",
+        label: "Capas ocultas MLP (coma)",
+        value: "64,32",
+      },
+      {
+        key: "refit_train_val",
+        label: "Reentrenar el ganador con TR+VA",
+        value: false,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   ml_cluster: {
-    label: "Clustering", subtitle: "No supervisado · K-Means · DBSCAN · Jerárquico", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Clustering",
+    subtitle: "No supervisado · K-Means · DBSCAN · Jerárquico",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "algorithm", label: "Algoritmo", value: "Compare", options: ["Compare", "K-Means", "DBSCAN", "Hierarchical"] },
+      {
+        key: "algorithm",
+        label: "Algoritmo",
+        value: "Compare",
+        options: ["Compare", "K-Means", "DBSCAN", "Hierarchical"],
+      },
       { key: "features", label: "Rasgos (coma; vacío = numéricas)", value: "" },
-      { key: "clusters", label: "Clusters (K-Means / jerárquico)", value: 3, min: 2, max: 20 },
-      { key: "linkage", label: "Enlace jerárquico", value: "ward", options: ["ward", "average", "complete", "single"] },
-      { key: "eps", label: "eps (DBSCAN, unidades z)", value: 1, min: 0.05, max: 10, step: 0.05 },
-      { key: "min_samples", label: "min_samples (DBSCAN)", value: 10, min: 2, max: 200 },
-      { key: "fit_fraction", label: "Fracción de ajuste (si no hay división)", value: 0.7, min: 0.2, max: 1, step: 0.05 }, { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
+      {
+        key: "clusters",
+        label: "Clusters (K-Means / jerárquico)",
+        value: 3,
+        min: 2,
+        max: 20,
+      },
+      {
+        key: "linkage",
+        label: "Enlace jerárquico",
+        value: "ward",
+        options: ["ward", "average", "complete", "single"],
+      },
+      {
+        key: "eps",
+        label: "eps (DBSCAN, unidades z)",
+        value: 1,
+        min: 0.05,
+        max: 10,
+        step: 0.05,
+      },
+      {
+        key: "min_samples",
+        label: "min_samples (DBSCAN)",
+        value: 10,
+        min: 2,
+        max: 200,
+      },
+      {
+        key: "fit_fraction",
+        label: "Fracción de ajuste (si no hay división)",
+        value: 0.7,
+        min: 0.2,
+        max: 1,
+        step: 0.05,
+      },
+      { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   ml_reduce: {
-    label: "Reducción de dimensionalidad", subtitle: "No supervisado · PCA · ICA · t-SNE · UMAP", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Reducción de dimensionalidad",
+    subtitle: "No supervisado · PCA · ICA · t-SNE · UMAP",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "algorithm", label: "Algoritmo", value: "PCA", options: ["PCA", "ICA", "t-SNE", "UMAP"] },
+      {
+        key: "algorithm",
+        label: "Algoritmo",
+        value: "PCA",
+        options: ["PCA", "ICA", "t-SNE", "UMAP"],
+      },
       { key: "features", label: "Rasgos (coma; vacío = numéricas)", value: "" },
       { key: "components", label: "Componentes", value: 2, min: 1, max: 10 },
-      { key: "perplexity", label: "Perplejidad (t-SNE)", value: 30, min: 5, max: 100 },
-      { key: "neighbors", label: "Vecinos (UMAP)", value: 15, min: 2, max: 200 },
-      { key: "fit_fraction", label: "Fracción de ajuste (si no hay división)", value: 0.7, min: 0.2, max: 1, step: 0.05 }, { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
+      {
+        key: "perplexity",
+        label: "Perplejidad (t-SNE)",
+        value: 30,
+        min: 5,
+        max: 100,
+      },
+      {
+        key: "neighbors",
+        label: "Vecinos (UMAP)",
+        value: 15,
+        min: 2,
+        max: 200,
+      },
+      {
+        key: "fit_fraction",
+        label: "Fracción de ajuste (si no hay división)",
+        value: 0.7,
+        min: 0.2,
+        max: 1,
+        step: 0.05,
+      },
+      { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   ml_assoc: {
-    label: "Reglas de asociación", subtitle: "No supervisado · Apriori · FP-Growth · eventos de mercado", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Reglas de asociación",
+    subtitle: "No supervisado · Apriori · FP-Growth · eventos de mercado",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "algorithm", label: "Algoritmo", value: "Apriori", options: ["Apriori", "FP-Growth"] },
+      {
+        key: "algorithm",
+        label: "Algoritmo",
+        value: "Apriori",
+        options: ["Apriori", "FP-Growth"],
+      },
       { key: "features", label: "Rasgos (coma; vacío = numéricas)", value: "" },
-      { key: "quantile", label: "Cuantil para ↑/↓", value: 0.33, min: 0.05, max: 0.45, step: 0.01 },
-      { key: "next_day", label: "Incluir resultado de la sesión siguiente", value: true },
-      { key: "min_support", label: "Soporte mínimo", value: 0.05, min: 0.005, max: 0.9, step: 0.005 },
-      { key: "min_confidence", label: "Confianza mínima", value: 0.55, min: 0.1, max: 1, step: 0.05 },
-      { key: "max_len", label: "Longitud máxima del conjunto", value: 3, min: 2, max: 4 },
+      {
+        key: "quantile",
+        label: "Cuantil para ↑/↓",
+        value: 0.33,
+        min: 0.05,
+        max: 0.45,
+        step: 0.01,
+      },
+      {
+        key: "next_day",
+        label: "Incluir resultado de la sesión siguiente",
+        value: true,
+      },
+      {
+        key: "min_support",
+        label: "Soporte mínimo",
+        value: 0.05,
+        min: 0.005,
+        max: 0.9,
+        step: 0.005,
+      },
+      {
+        key: "min_confidence",
+        label: "Confianza mínima",
+        value: 0.55,
+        min: 0.1,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: "max_len",
+        label: "Longitud máxima del conjunto",
+        value: 3,
+        min: 2,
+        max: 4,
+      },
       { key: "top", label: "Reglas a mostrar", value: 30, min: 1, max: 200 },
-      { key: "fit_fraction", label: "Fracción de ajuste (si no hay división)", value: 0.7, min: 0.2, max: 1, step: 0.05 },
+      {
+        key: "fit_fraction",
+        label: "Fracción de ajuste (si no hay división)",
+        value: 0.7,
+        min: 0.2,
+        max: 1,
+        step: 0.05,
+      },
     ],
   },
   ml_anomaly: {
-    label: "Detección de anomalías", subtitle: "No supervisado · Isolation Forest · Z-Score · One-Class SVM", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Detección de anomalías",
+    subtitle: "No supervisado · Isolation Forest · Z-Score · One-Class SVM",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "algorithm", label: "Algoritmo", value: "Compare", options: ["Compare", "Isolation Forest", "Z-Score", "One-Class SVM"] },
+      {
+        key: "algorithm",
+        label: "Algoritmo",
+        value: "Compare",
+        options: ["Compare", "Isolation Forest", "Z-Score", "One-Class SVM"],
+      },
       { key: "features", label: "Rasgos (coma; vacío = numéricas)", value: "" },
-      { key: "contamination", label: "Contaminación esperada", value: 0.02, min: 0.001, max: 0.3, step: 0.005 },
-      { key: "z_threshold", label: "Umbral |z| (Z-Score)", value: 3, min: 1, max: 10, step: 0.1 },
-      { key: "fit_fraction", label: "Fracción de ajuste (si no hay división)", value: 0.7, min: 0.2, max: 1, step: 0.05 }, { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
+      {
+        key: "contamination",
+        label: "Contaminación esperada",
+        value: 0.02,
+        min: 0.001,
+        max: 0.3,
+        step: 0.005,
+      },
+      {
+        key: "z_threshold",
+        label: "Umbral |z| (Z-Score)",
+        value: 3,
+        min: 1,
+        max: 10,
+        step: 0.1,
+      },
+      {
+        key: "fit_fraction",
+        label: "Fracción de ajuste (si no hay división)",
+        value: 0.7,
+        min: 0.2,
+        max: 1,
+        step: 0.05,
+      },
+      { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   ml_semi: {
-    label: "Semi-supervisado", subtitle: "Self-Training · Co-Training · Label Propagation · tras Dividir", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Semi-supervisado",
+    subtitle: "Self-Training · Co-Training · Label Propagation · tras Dividir",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "algorithm", label: "Técnica", value: "Compare", options: ["Compare", "Self-Training", "Co-Training", "Label Propagation"] },
-      { key: "labeled_fraction", label: "Fracción de TR con etiqueta", value: 0.1, min: 0.01, max: 0.9, step: 0.01 },
-      { key: "threshold", label: "Confianza mínima (Self-Training)", value: 0.6, min: 0.5, max: 0.99, step: 0.01 },
-      { key: "neighbors", label: "Vecinos (Label Propagation)", value: 10, min: 2, max: 100 },
-      { key: "rounds", label: "Rondas (Co-Training)", value: 10, min: 1, max: 50 },
+      {
+        key: "algorithm",
+        label: "Técnica",
+        value: "Compare",
+        options: [
+          "Compare",
+          "Self-Training",
+          "Co-Training",
+          "Label Propagation",
+        ],
+      },
+      {
+        key: "labeled_fraction",
+        label: "Fracción de TR con etiqueta",
+        value: 0.1,
+        min: 0.01,
+        max: 0.9,
+        step: 0.01,
+      },
+      {
+        key: "threshold",
+        label: "Confianza mínima (Self-Training)",
+        value: 0.6,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
+      {
+        key: "neighbors",
+        label: "Vecinos (Label Propagation)",
+        value: 10,
+        min: 2,
+        max: 100,
+      },
+      {
+        key: "rounds",
+        label: "Rondas (Co-Training)",
+        value: 10,
+        min: 1,
+        max: 50,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   ml_selfsup: {
-    label: "Auto-supervisado", subtitle: "Contrastivo · Masked modeling · Autoencoder · sonda lineal", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Auto-supervisado",
+    subtitle: "Contrastivo · Masked modeling · Autoencoder · sonda lineal",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "algorithm", label: "Enfoque", value: "Contrastive", options: ["Contrastive", "Masked Modeling", "Autoencoder"] },
+      {
+        key: "algorithm",
+        label: "Enfoque",
+        value: "Contrastive",
+        options: ["Contrastive", "Masked Modeling", "Autoencoder"],
+      },
       { key: "window", label: "Ventana (filas)", value: 10, min: 2, max: 60 },
-      { key: "embedding", label: "Dimensión del embedding", value: 8, min: 2, max: 64 },
-      { key: "mask_ratio", label: "Fracción enmascarada", value: 0.3, min: 0.05, max: 0.9, step: 0.05 },
+      {
+        key: "embedding",
+        label: "Dimensión del embedding",
+        value: 8,
+        min: 2,
+        max: 64,
+      },
+      {
+        key: "mask_ratio",
+        label: "Fracción enmascarada",
+        value: 0.3,
+        min: 0.05,
+        max: 0.9,
+        step: 0.05,
+      },
       { key: "epochs", label: "Épocas", value: 30, min: 1, max: 300 },
-      { key: "learning_rate", label: "Learning rate", value: 0.001, min: 0.00001, max: 0.1, step: 0.0001 },
+      {
+        key: "learning_rate",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.00001,
+        max: 0.1,
+        step: 0.0001,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   ml_rl: {
-    label: "Refuerzo · model-free / model-based", subtitle: "Q-Learning · DQN · PPO · Dyna-Q · MCTS", category: "18 / TAXONOMÍA ML", color: "#e0af68", input: "frame", output: "frame",
+    label: "Refuerzo · model-free / model-based",
+    subtitle: "Q-Learning · DQN · PPO · Dyna-Q · MCTS",
+    category: "18 / TAXONOMÍA ML",
+    color: "#e0af68",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "family", label: "Familia (Compare)", value: "model-free", options: ["model-free", "model-based", "all"] },
-      { key: "algorithm", label: "Algoritmo", value: "Compare", options: ["Compare", "Q-Learning", "DQN", "PPO", "Dyna-Q", "MCTS"] },
+      {
+        key: "family",
+        label: "Familia (Compare)",
+        value: "model-free",
+        options: ["model-free", "model-based", "all"],
+      },
+      {
+        key: "algorithm",
+        label: "Algoritmo",
+        value: "Compare",
+        options: ["Compare", "Q-Learning", "DQN", "PPO", "Dyna-Q", "MCTS"],
+      },
       { key: "features", label: "Rasgos extra del estado (coma)", value: "" },
       { key: "episodes", label: "Episodios", value: 20, min: 1, max: 300 },
-      { key: "gamma", label: "Gamma", value: 0.95, min: 0.5, max: 0.999, step: 0.005 },
-      { key: "bins", label: "Intervalos por rasgo (tabular)", value: 3, min: 2, max: 8 },
-      { key: "planning_steps", label: "Pasos de planificación (Dyna-Q)", value: 10, min: 1, max: 100 },
-      { key: "simulations", label: "Simulaciones (MCTS)", value: 60, min: 10, max: 1000 },
+      {
+        key: "gamma",
+        label: "Gamma",
+        value: 0.95,
+        min: 0.5,
+        max: 0.999,
+        step: 0.005,
+      },
+      {
+        key: "bins",
+        label: "Intervalos por rasgo (tabular)",
+        value: 3,
+        min: 2,
+        max: 8,
+      },
+      {
+        key: "planning_steps",
+        label: "Pasos de planificación (Dyna-Q)",
+        value: 10,
+        min: 1,
+        max: 100,
+      },
+      {
+        key: "simulations",
+        label: "Simulaciones (MCTS)",
+        value: 60,
+        min: 10,
+        max: 1000,
+      },
       { key: "depth", label: "Profundidad (MCTS)", value: 5, min: 1, max: 20 },
-      { key: "fee_bps", label: "Coste por cambio (bps)", value: 5, min: 0, max: 100 },
-      { key: "train_ratio", label: "Fracción TR", value: 0.7, min: 0.3, max: 0.9, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05 },
+      {
+        key: "fee_bps",
+        label: "Coste por cambio (bps)",
+        value: 5,
+        min: 0,
+        max: 100,
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.7,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   cap5_capacity: {
-    label: "Capacidad", subtitle: "Cap. 5 · OLS por grado · DNN por capas × unidades", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Capacidad",
+    subtitle: "Cap. 5 · OLS por grado · DNN por capas × unidades",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "ols_degrees", label: "Grados OLS (coma, 0–21)", value: "1,3,5,7,9,11" },
+      {
+        key: "ols_degrees",
+        label: "Grados OLS (coma, 0–21)",
+        value: "1,3,5,7,9,11",
+      },
       { key: "dnn", label: "Incluir redes neuronales", value: true },
-      { key: "dnn_configs", label: "Redes capasxunidades (coma, máx. 3)", value: "1x256,3x256" },
+      {
+        key: "dnn_configs",
+        label: "Redes capasxunidades (coma, máx. 3)",
+        value: "1x256,3x256",
+      },
       { key: "epochs", label: "Épocas DNN", value: 1500, min: 1, max: 5000 },
       { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
     ],
   },
   cap5_evaluation: {
-    label: "Evaluación TR / VA / TE", subtitle: "Cap. 5 · sobreajuste · early stopping · test una vez", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Evaluación TR / VA / TE",
+    subtitle: "Cap. 5 · sobreajuste · early stopping · test una vez",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "split", label: "Partición", value: "chronological", options: ["chronological", "random"] },
-      { key: "val_ratio", label: "Fracción VA", value: 0.25, min: 0.05, max: 0.4, step: 0.05 },
-      { key: "test_ratio", label: "Fracción TE", value: 0.25, min: 0.05, max: 0.4, step: 0.05 },
-      { key: "degrees", label: "Grados OLS (coma, 0–21)", value: "1,5,9,13,17,21" },
+      {
+        key: "split",
+        label: "Partición",
+        value: "chronological",
+        options: ["chronological", "random"],
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.25,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
+      {
+        key: "test_ratio",
+        label: "Fracción TE",
+        value: 0.25,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
+      {
+        key: "degrees",
+        label: "Grados OLS (coma, 0–21)",
+        value: "1,5,9,13,17,21",
+      },
       { key: "dnn", label: "Entrenar DNN con early stopping", value: true },
-      { key: "hidden_layers", label: "Capas ocultas DNN", value: 2, min: 1, max: 5 },
-      { key: "hidden_units", label: "Unidades por capa", value: 256, min: 1, max: 512 },
-      { key: "epochs", label: "Épocas máximas", value: 3000, min: 1, max: 5000 },
-      { key: "patience", label: "Paciencia (early stopping)", value: 100, min: 1, max: 1000 },
-      { key: "monitor", label: "Monitor", value: "val_loss", options: ["val_loss", "loss"] },
+      {
+        key: "hidden_layers",
+        label: "Capas ocultas DNN",
+        value: 2,
+        min: 1,
+        max: 5,
+      },
+      {
+        key: "hidden_units",
+        label: "Unidades por capa",
+        value: 256,
+        min: 1,
+        max: 512,
+      },
+      {
+        key: "epochs",
+        label: "Épocas máximas",
+        value: 3000,
+        min: 1,
+        max: 5000,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (early stopping)",
+        value: 100,
+        min: 1,
+        max: 1000,
+      },
+      {
+        key: "monitor",
+        label: "Monitor",
+        value: "val_loss",
+        options: ["val_loss", "loss"],
+      },
       { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
     ],
   },
   cap5_biasvar: {
-    label: "Sesgo y varianza", subtitle: "Cap. 5 · alto sesgo vs alta varianza · MSE, R², sesgo, varianza", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Sesgo y varianza",
+    subtitle: "Cap. 5 · alto sesgo vs alta varianza · MSE, R², sesgo, varianza",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "points", label: "Primeros puntos usados", value: 20, min: 12, max: 60 },
-      { key: "low_degree", label: "Grado del modelo de alto sesgo", value: 1, min: 0, max: 20 },
-      { key: "high_degree", label: "Grado del modelo de alta varianza", value: 9, min: 1, max: 21 },
+      {
+        key: "points",
+        label: "Primeros puntos usados",
+        value: 20,
+        min: 12,
+        max: 60,
+      },
+      {
+        key: "low_degree",
+        label: "Grado del modelo de alto sesgo",
+        value: 1,
+        min: 0,
+        max: 20,
+      },
+      {
+        key: "high_degree",
+        label: "Grado del modelo de alta varianza",
+        value: 9,
+        min: 1,
+        max: 21,
+      },
     ],
   },
   cap5_crossval: {
-    label: "Validación cruzada", subtitle: "Cap. 5 · K-Fold · K-Fold barajado · TimeSeriesSplit · OLS y DNN", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Validación cruzada",
+    subtitle: "Cap. 5 · K-Fold · K-Fold barajado · TimeSeriesSplit · OLS y DNN",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
-      { key: "scheme", label: "Esquema", value: "kfold", options: ["kfold", "kfold_shuffle", "timeseries"] },
+      {
+        key: "scheme",
+        label: "Esquema",
+        value: "kfold",
+        options: ["kfold", "kfold_shuffle", "timeseries"],
+      },
       { key: "folds", label: "Pliegues", value: 5, min: 3, max: 10 },
-      { key: "degrees", label: "Grados OLS (coma, 0–15)", value: "0,1,2,3,4,5,6,7,8,9" },
-      { key: "focus_degree", label: "Grado para comparar esquemas", value: 5, min: 0, max: 15 },
+      {
+        key: "degrees",
+        label: "Grados OLS (coma, 0–15)",
+        value: "0,1,2,3,4,5,6,7,8,9",
+      },
+      {
+        key: "focus_degree",
+        label: "Grado para comparar esquemas",
+        value: 5,
+        min: 0,
+        max: 15,
+      },
       { key: "dnn", label: "Incluir redes neuronales (lento)", value: false },
-      { key: "dnn_configs", label: "Redes capasxunidades", value: "1x36,3x256" },
+      {
+        key: "dnn_configs",
+        label: "Redes capasxunidades",
+        value: "1x36,3x256",
+      },
       { key: "epochs", label: "Épocas DNN", value: 300, min: 1, max: 5000 },
-      { key: "clip_r2", label: "Recorte de R² en gráficos", value: -10, min: -1000, max: -1 },
+      {
+        key: "clip_r2",
+        label: "Recorte de R² en gráficos",
+        value: -10,
+        min: -1000,
+        max: -1,
+      },
       { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
     ],
   },
   ols: {
-    label: "OLS", subtitle: "Regresión lineal simple y = b0 + b1·x · coeficientes · MAE · MSE · RMSE · R²", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "OLS",
+    subtitle:
+      "Regresión lineal simple y = b0 + b1·x · coeficientes · MAE · MSE · RMSE · R²",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
       { key: "y_column", label: "Variable dependiente y", value: "Close" },
-      { key: "x_column", label: "Regresor x (vacío/ausente: coordenada −2…2)", value: "Coordinate" },
-      { key: "evaluation", label: "Evaluación", value: "temporal", options: ["temporal", "in_sample"] },
-      { key: "covariance", label: "Covarianza de los errores estándar", value: "nonrobust", options: ["nonrobust", "HC3"] },
-      { key: "goodness", label: "Mostrar STC, SEC, SRC", value: "no", options: ["no", "si"] },
-      { key: "train_ratio", label: "Fracción TR (temporal)", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA (temporal)", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
-      { key: "learning", label: "Curva de aprendizaje (ajusta con las primeras i filas)", value: "si", options: ["no", "si"] },
-      { key: "learning_degree", label: "Grado de la curva de aprendizaje", value: 1, min: 1, max: 15 },
-      { key: "learning_start", label: "Muestras iniciales", value: 10, min: 2, max: 200 },
-      { key: "learning_step", label: "Paso entre muestras", value: 20, min: 1, max: 500 },
+      {
+        key: "x_column",
+        label: "Regresor x (vacío/ausente: coordenada −2…2)",
+        value: "Coordinate",
+      },
+      {
+        key: "evaluation",
+        label: "Evaluación",
+        value: "temporal",
+        options: ["temporal", "in_sample"],
+      },
+      {
+        key: "covariance",
+        label: "Covarianza de los errores estándar",
+        value: "nonrobust",
+        options: ["nonrobust", "HC3"],
+      },
+      {
+        key: "goodness",
+        label: "Mostrar STC, SEC, SRC",
+        value: "no",
+        options: ["no", "si"],
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR (temporal)",
+        value: 0.6,
+        min: 0.3,
+        max: 0.8,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA (temporal)",
+        value: 0.2,
+        min: 0.05,
+        max: 0.3,
+        step: 0.05,
+      },
+      {
+        key: "learning",
+        label: "Curva de aprendizaje (ajusta con las primeras i filas)",
+        value: "si",
+        options: ["no", "si"],
+      },
+      {
+        key: "learning_degree",
+        label: "Grado de la curva de aprendizaje",
+        value: 1,
+        min: 1,
+        max: 15,
+      },
+      {
+        key: "learning_start",
+        label: "Muestras iniciales",
+        value: 10,
+        min: 2,
+        max: 200,
+      },
+      {
+        key: "learning_step",
+        label: "Paso entre muestras",
+        value: 20,
+        min: 1,
+        max: 500,
+      },
     ],
   },
   ols_multiple: {
-    label: "OLS múltiple", subtitle: "y(t+1) ~ varios rasgos · coeficientes · beta · VIF · MAE · MSE · RMSE · R²", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "OLS múltiple",
+    subtitle:
+      "y(t+1) ~ varios rasgos · coeficientes · beta · VIF · MAE · MSE · RMSE · R²",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
       { key: "target", label: "Objetivo (columna)", value: "LogReturn" },
-      { key: "target_mode", label: "Momento del objetivo", value: "next", options: ["next", "same"] },
-      { key: "features", label: "Rasgos (coma; vacío = numéricas salvo OHLCV y objetivo)", value: "LogReturn,Volatility,RSI,EMA,SMA" },
-      { key: "evaluation", label: "Evaluación", value: "temporal", options: ["temporal", "in_sample"] },
-      { key: "covariance", label: "Covarianza de los errores estándar", value: "nonrobust", options: ["nonrobust", "HC3"] },
-      { key: "goodness", label: "Mostrar STC, SEC, SRC", value: "no", options: ["no", "si"] },
-      { key: "test_var", label: "Contraste de un coeficiente: rasgo (vacío = ninguno)", value: "" },
-      { key: "alternative", label: "Alternativa", value: "two-sided", options: ["two-sided", "greater", "less"] },
+      {
+        key: "target_mode",
+        label: "Momento del objetivo",
+        value: "next",
+        options: ["next", "same"],
+      },
+      {
+        key: "features",
+        label: "Rasgos (coma; vacío = numéricas salvo OHLCV y objetivo)",
+        value: "LogReturn,Volatility,RSI,EMA,SMA",
+      },
+      {
+        key: "evaluation",
+        label: "Evaluación",
+        value: "temporal",
+        options: ["temporal", "in_sample"],
+      },
+      {
+        key: "covariance",
+        label: "Covarianza de los errores estándar",
+        value: "nonrobust",
+        options: ["nonrobust", "HC3"],
+      },
+      {
+        key: "goodness",
+        label: "Mostrar STC, SEC, SRC",
+        value: "no",
+        options: ["no", "si"],
+      },
+      {
+        key: "test_var",
+        label: "Contraste de un coeficiente: rasgo (vacío = ninguno)",
+        value: "",
+      },
+      {
+        key: "alternative",
+        label: "Alternativa",
+        value: "two-sided",
+        options: ["two-sided", "greater", "less"],
+      },
       { key: "h0_value", label: "Valor bajo H₀", value: 0, step: 0.1 },
-      { key: "alpha", label: "Nivel α", value: 0.05, min: 0.001, max: 0.2, step: 0.005 },
-      { key: "train_ratio", label: "Fracción TR (temporal)", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA (temporal)", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
+      {
+        key: "alpha",
+        label: "Nivel α",
+        value: 0.05,
+        min: 0.001,
+        max: 0.2,
+        step: 0.005,
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR (temporal)",
+        value: 0.6,
+        min: 0.3,
+        max: 0.8,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA (temporal)",
+        value: 0.2,
+        min: 0.05,
+        max: 0.3,
+        step: 0.05,
+      },
     ],
   },
   poly_evaluator: {
-    label: "Evaluador de polinomios", subtitle: "OLS de grado 1…N comparados · MAE · MSE · RMSE · R² · elección por VA", category: "19 / FUNDAMENTOS ML", color: "#7dcfff", input: "frame", output: "frame",
+    label: "Evaluador de polinomios",
+    subtitle:
+      "OLS de grado 1…N comparados · MAE · MSE · RMSE · R² · elección por VA",
+    category: "19 / FUNDAMENTOS ML",
+    color: "#7dcfff",
+    input: "frame",
+    output: "frame",
     fields: [
       { key: "degree_min", label: "Grado mínimo", value: 1, min: 1, max: 15 },
       { key: "degree_max", label: "Grado máximo", value: 10, min: 1, max: 15 },
-      { key: "evaluation", label: "Evaluación", value: "temporal", options: ["temporal", "in_sample"] },
-      { key: "train_ratio", label: "Fracción TR (temporal)", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA (temporal)", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
-      { key: "plot_degrees", label: "Grados a dibujar (coma)", value: "1,3,5,10" },
-      { key: "learning", label: "Curva de aprendizaje (ajusta con las primeras i filas)", value: "si", options: ["no", "si"] },
-      { key: "learning_degree", label: "Grado de la curva de aprendizaje", value: 3, min: 1, max: 15 },
-      { key: "learning_start", label: "Muestras iniciales", value: 10, min: 2, max: 200 },
-      { key: "learning_step", label: "Paso entre muestras", value: 20, min: 1, max: 500 },
+      {
+        key: "evaluation",
+        label: "Evaluación",
+        value: "temporal",
+        options: ["temporal", "in_sample"],
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR (temporal)",
+        value: 0.6,
+        min: 0.3,
+        max: 0.8,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA (temporal)",
+        value: 0.2,
+        min: 0.05,
+        max: 0.3,
+        step: 0.05,
+      },
+      {
+        key: "plot_degrees",
+        label: "Grados a dibujar (coma)",
+        value: "1,3,5,10",
+      },
+      {
+        key: "learning",
+        label: "Curva de aprendizaje (ajusta con las primeras i filas)",
+        value: "si",
+        options: ["no", "si"],
+      },
+      {
+        key: "learning_degree",
+        label: "Grado de la curva de aprendizaje",
+        value: 3,
+        min: 1,
+        max: 15,
+      },
+      {
+        key: "learning_start",
+        label: "Muestras iniciales",
+        value: 10,
+        min: 2,
+        max: 200,
+      },
+      {
+        key: "learning_step",
+        label: "Paso entre muestras",
+        value: 20,
+        min: 1,
+        max: 500,
+      },
     ],
   },
   ml_evaluate: {
@@ -899,8 +2825,19 @@ export const catalog: Record<Kind, Definition> = {
     fields: [
       { key: "eval_te", label: "Evaluar TE (prueba)", value: true },
       { key: "eval_va", label: "Evaluar VA (validación)", value: true },
-      { key: "eval_tr", label: "Evaluar TR (entrenamiento, para ver sobreajuste)", value: true },
-      { key: "threshold", label: "Umbral de clase 1 (clasificación)", value: 0.5, min: 0.05, max: 0.95, step: 0.01 },
+      {
+        key: "eval_tr",
+        label: "Evaluar TR (entrenamiento, para ver sobreajuste)",
+        value: true,
+      },
+      {
+        key: "threshold",
+        label: "Umbral de clase 1 (clasificación)",
+        value: 0.5,
+        min: 0.05,
+        max: 0.95,
+        step: 0.01,
+      },
     ],
   },
   ml_predict: {
@@ -911,11 +2848,35 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "scope", label: "Filas a predecir", value: "test_future", options: ["test_future", "test", "future", "validation", "all"] },
+      {
+        key: "scope",
+        label: "Filas a predecir",
+        value: "test_future",
+        options: ["test_future", "test", "future", "validation", "all"],
+      },
       { key: "output_column", label: "Columna de salida", value: "Prediction" },
-      { key: "threshold", label: "Umbral de clase 1 (clasificación)", value: 0.5, min: 0.05, max: 0.95, step: 0.01 },
-      { key: "interval", label: "Intervalo de predicción (regresión)", value: true },
-      { key: "coverage", label: "Cobertura del intervalo", value: 0.9, min: 0.5, max: 0.99, step: 0.01, showIf: { key: "interval", value: true } },
+      {
+        key: "threshold",
+        label: "Umbral de clase 1 (clasificación)",
+        value: 0.5,
+        min: 0.05,
+        max: 0.95,
+        step: 0.01,
+      },
+      {
+        key: "interval",
+        label: "Intervalo de predicción (regresión)",
+        value: true,
+      },
+      {
+        key: "coverage",
+        label: "Cobertura del intervalo",
+        value: 0.9,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+        showIf: { key: "interval", value: true },
+      },
       { key: "signal", label: "Añadir señal ±1", value: true },
       { key: "rows", label: "Filas en la tabla", value: 20, min: 5, max: 200 },
     ],
@@ -935,11 +2896,26 @@ export const catalog: Record<Kind, Definition> = {
       { key: "series", label: "Serie real vs predicho", value: true },
       { key: "scatter", label: "Dispersión real vs predicho", value: true },
       { key: "residuals", label: "Histograma de residuos", value: true },
-      { key: "cumulative", label: "Estrategia acumulada ilustrativa", value: true },
-      { key: "allow_short", label: "Estrategia con cortos", value: true, showIf: { key: "cumulative", value: true } },
+      {
+        key: "cumulative",
+        label: "Estrategia acumulada ilustrativa",
+        value: true,
+      },
+      {
+        key: "allow_short",
+        label: "Estrategia con cortos",
+        value: true,
+        showIf: { key: "cumulative", value: true },
+      },
       { key: "importance", label: "Importancia de rasgos", value: true },
       { key: "selection", label: "Comparación de modelos", value: true },
-      { key: "max_points", label: "Puntos máximos", value: 1500, min: 100, max: 10000 },
+      {
+        key: "max_points",
+        label: "Puntos máximos",
+        value: 1500,
+        min: 100,
+        max: 10000,
+      },
     ],
   },
   gen_windows: {
@@ -950,9 +2926,25 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "return_column", label: "Columna de retornos (auto = LogReturn o log Close)", value: "auto" },
-      { key: "horizon", label: "HORIZON (sesiones por ventana)", value: 16, min: 4, max: 64 },
-      { key: "stride", label: "Paso entre ventanas", value: 1, min: 1, max: 64 },
+      {
+        key: "return_column",
+        label: "Columna de retornos (auto = LogReturn o log Close)",
+        value: "auto",
+      },
+      {
+        key: "horizon",
+        label: "HORIZON (sesiones por ventana)",
+        value: 16,
+        min: 4,
+        max: 64,
+      },
+      {
+        key: "stride",
+        label: "Paso entre ventanas",
+        value: 1,
+        min: 1,
+        max: 64,
+      },
     ],
   },
   gen_condition: {
@@ -963,10 +2955,27 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "lookback", label: "Sesiones anteriores", value: 20, min: 5, max: 252 },
+      {
+        key: "lookback",
+        label: "Sesiones anteriores",
+        value: 20,
+        min: 5,
+        max: 252,
+      },
       { key: "use_log_vol", label: "Log-volatilidad", value: true },
-      { key: "use_momentum", label: "Momentum (suma de retornos)", value: false },
-      { key: "floor", label: "Piso de σ (evita log 0)", value: 1e-8, min: 1e-12, max: 1e-3, step: 1e-8 },
+      {
+        key: "use_momentum",
+        label: "Momentum (suma de retornos)",
+        value: false,
+      },
+      {
+        key: "floor",
+        label: "Piso de σ (evita log 0)",
+        value: 1e-8,
+        min: 1e-12,
+        max: 1e-3,
+        step: 1e-8,
+      },
     ],
   },
   gen_split: {
@@ -977,11 +2986,42 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "cut_mode", label: "Cortes", value: "ratio", options: ["ratio", "dates"] },
-      { key: "train_ratio", label: "Fracción TR", value: 0.7, min: 0.3, max: 0.9, step: 0.05, showIf: { key: "cut_mode", value: "ratio" } },
-      { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05, showIf: { key: "cut_mode", value: "ratio" } },
-      { key: "val_start", label: "VAL_START (AAAA-MM-DD)", value: "2021-01-01", showIf: { key: "cut_mode", value: "dates" } },
-      { key: "test_start", label: "TEST_START (AAAA-MM-DD)", value: "2023-01-01", showIf: { key: "cut_mode", value: "dates" } },
+      {
+        key: "cut_mode",
+        label: "Cortes",
+        value: "ratio",
+        options: ["ratio", "dates"],
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.7,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+        showIf: { key: "cut_mode", value: "ratio" },
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+        showIf: { key: "cut_mode", value: "ratio" },
+      },
+      {
+        key: "val_start",
+        label: "VAL_START (AAAA-MM-DD)",
+        value: "2021-01-01",
+        showIf: { key: "cut_mode", value: "dates" },
+      },
+      {
+        key: "test_start",
+        label: "TEST_START (AAAA-MM-DD)",
+        value: "2023-01-01",
+        showIf: { key: "cut_mode", value: "dates" },
+      },
     ],
   },
   gen_scale: {
@@ -991,7 +3031,14 @@ export const catalog: Record<Kind, Definition> = {
     color: "#f7768e",
     input: "frame",
     output: "frame",
-    fields: [{ key: "return_scale", label: "Escala de retornos", value: "global", options: ["global", "per_step"] }],
+    fields: [
+      {
+        key: "return_scale",
+        label: "Escala de retornos",
+        value: "global",
+        options: ["global", "per_step"],
+      },
+    ],
   },
   gen_cvae: {
     label: "05 · VAE condicional",
@@ -1003,7 +3050,13 @@ export const catalog: Record<Kind, Definition> = {
     fields: [
       { key: "latent_dim", label: "ZDIM", value: 4, min: 1, max: 32 },
       { key: "widths", label: "Anchos ocultos (coma)", value: "64,64" },
-      { key: "logvar_clamp", label: "Clamp de log σ² (±)", value: 8, min: 1, max: 20 },
+      {
+        key: "logvar_clamp",
+        label: "Clamp de log σ² (±)",
+        value: 8,
+        min: 1,
+        max: 20,
+      },
     ],
   },
   gen_reparam: {
@@ -1014,9 +3067,27 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "mode", label: "Muestreo en entrenamiento", value: "sample", options: ["sample", "mean"] },
-      { key: "temperature", label: "Temperatura al generar", value: 1, min: 0.1, max: 3, step: 0.1 },
-      { key: "seed", label: "Semilla de la demostración", value: 0, min: 0, max: 99999 },
+      {
+        key: "mode",
+        label: "Muestreo en entrenamiento",
+        value: "sample",
+        options: ["sample", "mean"],
+      },
+      {
+        key: "temperature",
+        label: "Temperatura al generar",
+        value: 1,
+        min: 0.1,
+        max: 3,
+        step: 0.1,
+      },
+      {
+        key: "seed",
+        label: "Semilla de la demostración",
+        value: 0,
+        min: 0,
+        max: 99999,
+      },
     ],
   },
   gen_vae_train: {
@@ -1027,14 +3098,52 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "beta", label: "β (peso KL)", value: 0.01, min: 0, max: 5, step: 0.005 },
-      { key: "kl_warmup", label: "Calentamiento KL (épocas, 0 = no)", value: 0, min: 0, max: 200 },
+      {
+        key: "beta",
+        label: "β (peso KL)",
+        value: 0.01,
+        min: 0,
+        max: 5,
+        step: 0.005,
+      },
+      {
+        key: "kl_warmup",
+        label: "Calentamiento KL (épocas, 0 = no)",
+        value: 0,
+        min: 0,
+        max: 200,
+      },
       { key: "epochs", label: "Épocas", value: 60, min: 1, max: 1000 },
       { key: "batch_size", label: "Lote", value: 128, min: 8, max: 2048 },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.00001, max: 0.1, step: 0.0001 },
-      { key: "grad_clip", label: "Clip de gradiente", value: 1, min: 0.01, max: 100, step: 0.1 },
-      { key: "snapshot_every", label: "Instantánea cada (épocas)", value: 1, min: 1, max: 50 },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda"] },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.00001,
+        max: 0.1,
+        step: 0.0001,
+      },
+      {
+        key: "grad_clip",
+        label: "Clip de gradiente",
+        value: 1,
+        min: 0.01,
+        max: 100,
+        step: 0.1,
+      },
+      {
+        key: "snapshot_every",
+        label: "Instantánea cada (épocas)",
+        value: 1,
+        min: 1,
+        max: 50,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -1049,14 +3158,59 @@ export const catalog: Record<Kind, Definition> = {
       { key: "widths", label: "Anchos G/D (coma)", value: "64,64" },
       { key: "epochs", label: "Épocas", value: 60, min: 1, max: 1000 },
       { key: "batch_size", label: "Lote", value: 128, min: 8, max: 2048 },
-      { key: "lr_g", label: "Learning rate G", value: 0.0002, min: 0.00001, max: 0.01, step: 0.00005 },
-      { key: "lr_d", label: "Learning rate D", value: 0.0002, min: 0.00001, max: 0.01, step: 0.00005 },
-      { key: "d_steps", label: "Pasos de D por paso de G", value: 1, min: 1, max: 5 },
-      { key: "label_smoothing", label: "Suavizado de etiqueta real", value: 0, min: 0, max: 0.3, step: 0.05 },
-      { key: "grad_clip", label: "Clip de gradiente", value: 1, min: 0.01, max: 100, step: 0.1 },
+      {
+        key: "lr_g",
+        label: "Learning rate G",
+        value: 0.0002,
+        min: 0.00001,
+        max: 0.01,
+        step: 0.00005,
+      },
+      {
+        key: "lr_d",
+        label: "Learning rate D",
+        value: 0.0002,
+        min: 0.00001,
+        max: 0.01,
+        step: 0.00005,
+      },
+      {
+        key: "d_steps",
+        label: "Pasos de D por paso de G",
+        value: 1,
+        min: 1,
+        max: 5,
+      },
+      {
+        key: "label_smoothing",
+        label: "Suavizado de etiqueta real",
+        value: 0,
+        min: 0,
+        max: 0.3,
+        step: 0.05,
+      },
+      {
+        key: "grad_clip",
+        label: "Clip de gradiente",
+        value: 1,
+        min: 0.01,
+        max: 100,
+        step: 0.1,
+      },
       { key: "amp", label: "AMP float16 (sólo GPU)", value: false },
-      { key: "snapshot_every", label: "Instantánea cada (épocas)", value: 1, min: 1, max: 50 },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda"] },
+      {
+        key: "snapshot_every",
+        label: "Instantánea cada (épocas)",
+        value: 1,
+        min: 1,
+        max: 50,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -1068,11 +3222,45 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "noise_seed", label: "Semilla del ruido fijo", value: 43, min: 0, max: 99999 },
-      { key: "w_marginal", label: "Peso W1 marginal", value: 1, min: 0, max: 10, step: 0.1 },
-      { key: "w_cumulative", label: "Peso W1 acumulado", value: 1, min: 0, max: 10, step: 0.1 },
-      { key: "w_vol_cluster", label: "Peso ACF de |r|", value: 1, min: 0, max: 10, step: 0.1 },
-      { key: "w_tail", label: "Peso ES 5 %", value: 1, min: 0, max: 10, step: 0.1 },
+      {
+        key: "noise_seed",
+        label: "Semilla del ruido fijo",
+        value: 43,
+        min: 0,
+        max: 99999,
+      },
+      {
+        key: "w_marginal",
+        label: "Peso W1 marginal",
+        value: 1,
+        min: 0,
+        max: 10,
+        step: 0.1,
+      },
+      {
+        key: "w_cumulative",
+        label: "Peso W1 acumulado",
+        value: 1,
+        min: 0,
+        max: 10,
+        step: 0.1,
+      },
+      {
+        key: "w_vol_cluster",
+        label: "Peso ACF de |r|",
+        value: 1,
+        min: 0,
+        max: 10,
+        step: 0.1,
+      },
+      {
+        key: "w_tail",
+        label: "Peso ES 5 %",
+        value: 1,
+        min: 0,
+        max: 10,
+        step: 0.1,
+      },
     ],
   },
   gen_evaluate: {
@@ -1083,37 +3271,97 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "scenarios_per_condition", label: "Escenarios por ventana TE", value: 20, min: 1, max: 500 },
-      { key: "var_level", label: "Nivel VaR / ES", value: 0.05, min: 0.01, max: 0.2, step: 0.01 },
-      { key: "bootstrap_baseline", label: "Comparar con bootstrap TR", value: true },
+      {
+        key: "scenarios_per_condition",
+        label: "Escenarios por ventana TE",
+        value: 20,
+        min: 1,
+        max: 500,
+      },
+      {
+        key: "var_level",
+        label: "Nivel VaR / ES",
+        value: 0.05,
+        min: 0.01,
+        max: 0.2,
+        step: 0.01,
+      },
+      {
+        key: "bootstrap_baseline",
+        label: "Comparar con bootstrap TR",
+        value: true,
+      },
       { key: "seed", label: "Semilla", value: 7, min: 0, max: 99999 },
     ],
   },
   sup_target: {
     label: "Definir el objetivo",
-    subtitle: "U2-03 · U4-01 · y_bps = 10000·log(Close[t+1]/Open[t+1]) o dirección",
+    subtitle:
+      "U2-03 · U4-01 · y_bps = 10000·log(Close[t+1]/Open[t+1]) o dirección",
     category: "15 / SUPERVISADO U2–U7",
     color: "#7dcfff",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "features", label: "Rasgos al cierre t (coma)", value: "LogReturn,Volatility,RSI,EMA,SMA,VWAP,MACD,MACDSignal,BBUpper,BBMiddle,BBLower" },
-      { key: "task", label: "Objetivo", value: "regression", options: ["regression", "direction"] },
+      {
+        key: "features",
+        label: "Rasgos al cierre t (coma)",
+        value:
+          "LogReturn,Volatility,RSI,EMA,SMA,VWAP,MACD,MACDSignal,BBUpper,BBMiddle,BBLower",
+      },
+      {
+        key: "task",
+        label: "Objetivo",
+        value: "regression",
+        options: ["regression", "direction"],
+      },
     ],
   },
   sup_split: {
     label: "Separar el tiempo",
-    subtitle: "U2-04 · TR / VA / TE cronológico por fecha de señal y de objetivo",
+    subtitle:
+      "U2-04 · TR / VA / TE cronológico por fecha de señal y de objetivo",
     category: "15 / SUPERVISADO U2–U7",
     color: "#7dcfff",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "cut_mode", label: "Cortes", value: "ratio", options: ["ratio", "dates"] },
-      { key: "train_ratio", label: "Fracción TR", value: 0.65, min: 0.3, max: 0.9, step: 0.05, showIf: { key: "cut_mode", value: "ratio" } },
-      { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05, showIf: { key: "cut_mode", value: "ratio" } },
-      { key: "val_start", label: "VAL_START (AAAA-MM-DD)", value: "2024-01-01", showIf: { key: "cut_mode", value: "dates" } },
-      { key: "test_start", label: "TEST_START (AAAA-MM-DD)", value: "2025-01-01", showIf: { key: "cut_mode", value: "dates" } },
+      {
+        key: "cut_mode",
+        label: "Cortes",
+        value: "ratio",
+        options: ["ratio", "dates"],
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.65,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+        showIf: { key: "cut_mode", value: "ratio" },
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+        showIf: { key: "cut_mode", value: "ratio" },
+      },
+      {
+        key: "val_start",
+        label: "VAL_START (AAAA-MM-DD)",
+        value: "2024-01-01",
+        showIf: { key: "cut_mode", value: "dates" },
+      },
+      {
+        key: "test_start",
+        label: "TEST_START (AAAA-MM-DD)",
+        value: "2025-01-01",
+        showIf: { key: "cut_mode", value: "dates" },
+      },
     ],
   },
   sup_scale: {
@@ -1124,7 +3372,12 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "method", label: "Escalador de entradas", value: "standard", options: ["standard", "minmax"] },
+      {
+        key: "method",
+        label: "Escalador de entradas",
+        value: "standard",
+        options: ["standard", "minmax"],
+      },
       { key: "scale_target", label: "Escalar y_bps (regresión)", value: true },
     ],
   },
@@ -1135,7 +3388,15 @@ export const catalog: Record<Kind, Definition> = {
     color: "#7dcfff",
     input: "frame",
     output: "frame",
-    fields: [{ key: "lookback", label: "LOOKBACK (sesiones)", value: 20, min: 1, max: 250 }],
+    fields: [
+      {
+        key: "lookback",
+        label: "LOOKBACK (sesiones)",
+        value: 20,
+        min: 1,
+        max: 250,
+      },
+    ],
   },
   sup_init: {
     label: "Fijar la inicialización",
@@ -1145,7 +3406,17 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "scheme", label: "Esquema", value: "kaiming_normal", options: ["kaiming_normal", "kaiming_uniform", "xavier_uniform", "pytorch_default"] },
+      {
+        key: "scheme",
+        label: "Esquema",
+        value: "kaiming_normal",
+        options: [
+          "kaiming_normal",
+          "kaiming_uniform",
+          "xavier_uniform",
+          "pytorch_default",
+        ],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -1159,10 +3430,26 @@ export const catalog: Record<Kind, Definition> = {
     fields: [
       { key: "name", label: "Nombre del modelo", value: "" },
       { key: "widths", label: "Anchos ocultos (coma)", value: "64,32" },
-      { key: "activation", label: "Activación", value: "ReLU", options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"] },
-      { key: "dropout", label: "Dropout", value: 0, min: 0, max: 0.9, step: 0.05 },
+      {
+        key: "activation",
+        label: "Activación",
+        value: "ReLU",
+        options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"],
+      },
+      {
+        key: "dropout",
+        label: "Dropout",
+        value: 0,
+        min: 0,
+        max: 0.9,
+        step: 0.05,
+      },
       { key: "batchnorm", label: "BatchNorm1d", value: false },
-      { key: "include_as_candidate", label: "Competir como candidato (si no, sólo plantilla)", value: true },
+      {
+        key: "include_as_candidate",
+        label: "Competir como candidato (si no, sólo plantilla)",
+        value: true,
+      },
     ],
   },
   sup_cnn: {
@@ -1176,8 +3463,17 @@ export const catalog: Record<Kind, Definition> = {
       { key: "name", label: "Nombre del modelo", value: "CNN_1D" },
       { key: "channels", label: "Canales (dos, coma)", value: "32,64" },
       { key: "kernel", label: "Kernel (sesiones)", value: 3, min: 1, max: 30 },
-      { key: "activation", label: "Activación", value: "ReLU", options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"] },
-      { key: "include_as_candidate", label: "Competir como candidato", value: true },
+      {
+        key: "activation",
+        label: "Activación",
+        value: "ReLU",
+        options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"],
+      },
+      {
+        key: "include_as_candidate",
+        label: "Competir como candidato",
+        value: true,
+      },
     ],
   },
   sup_rnn: {
@@ -1191,47 +3487,104 @@ export const catalog: Record<Kind, Definition> = {
       { key: "name", label: "Nombre del modelo", value: "" },
       { key: "cell", label: "Celda", value: "LSTM", options: ["LSTM", "GRU"] },
       { key: "hidden", label: "Unidades ocultas", value: 32, min: 2, max: 512 },
-      { key: "bidirectional", label: "Bidireccional (ventana histórica)", value: false },
-      { key: "include_as_candidate", label: "Competir como candidato", value: true },
+      {
+        key: "bidirectional",
+        label: "Bidireccional (ventana histórica)",
+        value: false,
+      },
+      {
+        key: "include_as_candidate",
+        label: "Competir como candidato",
+        value: true,
+      },
     ],
   },
   sup_optimizer: {
     label: "Definir el optimizador",
-    subtitle: "U3-03 · variante de la plantilla con SGD / RMSprop / Adam / AdamW",
+    subtitle:
+      "U3-03 · variante de la plantilla con SGD / RMSprop / Adam / AdamW",
     category: "15 / SUPERVISADO U2–U7",
     color: "#e0af68",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "optimizer", label: "Optimizador", value: "AdamW", options: ["SGD", "RMSprop", "Adam", "AdamW"] },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "momentum", label: "Momentum (sólo SGD)", value: 0, min: 0, max: 0.99, step: 0.01 },
+      {
+        key: "optimizer",
+        label: "Optimizador",
+        value: "AdamW",
+        options: ["SGD", "RMSprop", "Adam", "AdamW"],
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "momentum",
+        label: "Momentum (sólo SGD)",
+        value: 0,
+        min: 0,
+        max: 0.99,
+        step: 0.01,
+      },
     ],
   },
   sup_regularizer: {
     label: "Añadir regularización",
-    subtitle: "U4-03…07 · variante con Dropout / L1 / L2 / BatchNorm / Early stopping",
+    subtitle:
+      "U4-03…07 · variante con Dropout / L1 / L2 / BatchNorm / Early stopping",
     category: "15 / SUPERVISADO U2–U7",
     color: "#e0af68",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "kind", label: "Técnica", value: "Dropout", options: ["Baseline", "Dropout", "L1", "L2", "BatchNorm", "EarlyStopping"] },
-      { key: "value", label: "p · λ · weight_decay · paciencia", value: 0.3, min: 0, max: 200, step: 0.00001 },
+      {
+        key: "kind",
+        label: "Técnica",
+        value: "Dropout",
+        options: [
+          "Baseline",
+          "Dropout",
+          "L1",
+          "L2",
+          "BatchNorm",
+          "EarlyStopping",
+        ],
+      },
+      {
+        key: "value",
+        label: "p · λ · weight_decay · paciencia",
+        value: 0.3,
+        min: 0,
+        max: 200,
+        step: 0.00001,
+      },
     ],
   },
   sup_loss: {
     label: "Elegir la pérdida",
-    subtitle: "U2-07 · MSE / Huber para magnitud · BCE con logits para dirección",
+    subtitle:
+      "U2-07 · MSE / Huber para magnitud · BCE con logits para dirección",
     category: "15 / SUPERVISADO U2–U7",
     color: "#e0af68",
     input: "frame",
     output: "frame",
-    fields: [{ key: "loss", label: "Pérdida", value: "auto", options: ["auto", "MSE", "Huber", "BCE"] }],
+    fields: [
+      {
+        key: "loss",
+        label: "Pérdida",
+        value: "auto",
+        options: ["auto", "MSE", "Huber", "BCE"],
+      },
+    ],
   },
   sup_hpo: {
     label: "Búsqueda de hiperparámetros",
-    subtitle: "U5-02…08 · espacio · muestreo log · folds causales · escaladores por fold",
+    subtitle:
+      "U5-02…08 · espacio · muestreo log · folds causales · escaladores por fold",
     category: "15 / SUPERVISADO U2–U7",
     color: "#e0af68",
     input: "frame",
@@ -1240,33 +3593,103 @@ export const catalog: Record<Kind, Definition> = {
       { key: "trials", label: "Pruebas", value: 6, min: 1, max: 50 },
       { key: "width_choices", label: "Anchos posibles", value: "32,64,128" },
       { key: "depth_choices", label: "Profundidades posibles", value: "1,2,3" },
-      { key: "log_lr_min", label: "log10(lr) mínimo", value: -4, min: -7, max: 0, step: 0.1 },
-      { key: "log_lr_max", label: "log10(lr) máximo", value: -2.5, min: -7, max: 0, step: 0.1 },
-      { key: "wd_choices", label: "weight_decay posibles", value: "0,0.0001,0.001" },
-      { key: "folds", label: "Cortes de fold (fracción de TR)", value: "0.5,0.75" },
+      {
+        key: "log_lr_min",
+        label: "log10(lr) mínimo",
+        value: -4,
+        min: -7,
+        max: 0,
+        step: 0.1,
+      },
+      {
+        key: "log_lr_max",
+        label: "log10(lr) máximo",
+        value: -2.5,
+        min: -7,
+        max: 0,
+        step: 0.1,
+      },
+      {
+        key: "wd_choices",
+        label: "weight_decay posibles",
+        value: "0,0.0001,0.001",
+      },
+      {
+        key: "folds",
+        label: "Cortes de fold (fracción de TR)",
+        value: "0.5,0.75",
+      },
       { key: "epochs", label: "Épocas por fold", value: 12, min: 1, max: 300 },
-      { key: "patience", label: "Paciencia por fold", value: 5, min: 1, max: 100 },
+      {
+        key: "patience",
+        label: "Paciencia por fold",
+        value: 5,
+        min: 1,
+        max: 100,
+      },
       { key: "batch_size", label: "Lote", value: 64, min: 2, max: 1024 },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   sup_train: {
     label: "Entrenar con checkpoint",
-    subtitle: "U2-08/09 · U3-04…08 · zero_grad → backward → clip → step · mejor VA",
+    subtitle:
+      "U2-08/09 · U3-04…08 · zero_grad → backward → clip → step · mejor VA",
     category: "15 / SUPERVISADO U2–U7",
     color: "#9ece6a",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "epochs", label: "Épocas (mismo presupuesto para todos)", value: 30, min: 1, max: 2000 },
+      {
+        key: "epochs",
+        label: "Épocas (mismo presupuesto para todos)",
+        value: 30,
+        min: 1,
+        max: 2000,
+      },
       { key: "batch_size", label: "Lote", value: 64, min: 2, max: 4096 },
-      { key: "lr", label: "Learning rate (si el candidato no fija uno)", value: 0.001, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "patience", label: "Paciencia (0 = sin early stopping)", value: 5, min: 0, max: 500 },
-      { key: "restore_best", label: "Restaurar el mejor checkpoint de VA", value: true },
-      { key: "grad_clip", label: "Clipping de norma", value: 1, min: 0.01, max: 100, step: 0.1 },
+      {
+        key: "lr",
+        label: "Learning rate (si el candidato no fija uno)",
+        value: 0.001,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (0 = sin early stopping)",
+        value: 5,
+        min: 0,
+        max: 500,
+      },
+      {
+        key: "restore_best",
+        label: "Restaurar el mejor checkpoint de VA",
+        value: true,
+      },
+      {
+        key: "grad_clip",
+        label: "Clipping de norma",
+        value: 1,
+        min: 0.01,
+        max: 100,
+        step: 0.1,
+      },
       { key: "amp", label: "AMP (sólo CUDA)", value: false },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda", "mps"] },
-      { key: "seed", label: "Semilla (orden de lotes)", value: 42, min: 0, max: 99999 },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda", "mps"],
+      },
+      {
+        key: "seed",
+        label: "Semilla (orden de lotes)",
+        value: 42,
+        min: 0,
+        max: 99999,
+      },
     ],
   },
   sup_select: {
@@ -1286,23 +3709,56 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "threshold", label: "Umbral de señal (bps o probabilidad)", value: 0, min: -100, max: 100, step: 0.01 },
+      {
+        key: "threshold",
+        label: "Umbral de señal (bps o probabilidad)",
+        value: 0,
+        min: -100,
+        max: 100,
+        step: 0.01,
+      },
       { key: "allow_short", label: "Permitir cortos", value: true },
-      { key: "cost_bps", label: "Costes por lado (bps)", value: 5, min: 0, max: 100 },
+      {
+        key: "cost_bps",
+        label: "Costes por lado (bps)",
+        value: 5,
+        min: 0,
+        max: 100,
+      },
       { key: "ridge", label: "Comparar con Ridge (regresión)", value: true },
-      { key: "ridge_alpha", label: "α de Ridge", value: 1, min: 0, max: 1000, step: 0.1 },
+      {
+        key: "ridge_alpha",
+        label: "α de Ridge",
+        value: 1,
+        min: 0,
+        max: 1000,
+        step: 0.1,
+      },
     ],
   },
   rl_env: {
     label: "Construir el entorno",
-    subtitle: "U10-02/03 · estado = rasgos + posición · acciones {-1, 0, 1} · recompensa neta",
+    subtitle:
+      "U10-02/03 · estado = rasgos + posición · acciones {-1, 0, 1} · recompensa neta",
     category: "16 / REFUERZO U10",
     color: "#ff757f",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "cost_bps", label: "Costes por unidad de cambio (bps)", value: 5, min: 0, max: 100 },
-      { key: "reward_scale", label: "Escala de recompensa", value: 100, min: 1, max: 10000 },
+      {
+        key: "cost_bps",
+        label: "Costes por unidad de cambio (bps)",
+        value: 5,
+        min: 0,
+        max: 100,
+      },
+      {
+        key: "reward_scale",
+        label: "Escala de recompensa",
+        value: 100,
+        min: 1,
+        max: 10000,
+      },
     ],
   },
   rl_qnet: {
@@ -1314,7 +3770,14 @@ export const catalog: Record<Kind, Definition> = {
     output: "frame",
     fields: [
       { key: "widths", label: "Anchos ocultos", value: "64,32" },
-      { key: "lr", label: "Learning rate (Adam)", value: 0.001, min: 0.00001, max: 0.1, step: 0.0005 },
+      {
+        key: "lr",
+        label: "Learning rate (Adam)",
+        value: 0.001,
+        min: 0.00001,
+        max: 0.1,
+        step: 0.0005,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -1326,13 +3789,51 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "capacity", label: "Capacidad del buffer", value: 10000, min: 100, max: 1000000 },
-      { key: "warmup", label: "Experiencias antes de aprender", value: 128, min: 8, max: 100000 },
+      {
+        key: "capacity",
+        label: "Capacidad del buffer",
+        value: 10000,
+        min: 100,
+        max: 1000000,
+      },
+      {
+        key: "warmup",
+        label: "Experiencias antes de aprender",
+        value: 128,
+        min: 8,
+        max: 100000,
+      },
       { key: "batch_size", label: "Lote", value: 64, min: 8, max: 4096 },
-      { key: "update_every", label: "Actualizar cada (pasos)", value: 4, min: 1, max: 100 },
-      { key: "eps_start", label: "ε inicial", value: 1, min: 0, max: 1, step: 0.05 },
-      { key: "eps_end", label: "ε final", value: 0.05, min: 0, max: 1, step: 0.01 },
-      { key: "eps_decay_steps", label: "Pasos de decaimiento de ε", value: 5000, min: 1, max: 1000000 },
+      {
+        key: "update_every",
+        label: "Actualizar cada (pasos)",
+        value: 4,
+        min: 1,
+        max: 100,
+      },
+      {
+        key: "eps_start",
+        label: "ε inicial",
+        value: 1,
+        min: 0,
+        max: 1,
+        step: 0.05,
+      },
+      {
+        key: "eps_end",
+        label: "ε final",
+        value: 0.05,
+        min: 0,
+        max: 1,
+        step: 0.01,
+      },
+      {
+        key: "eps_decay_steps",
+        label: "Pasos de decaimiento de ε",
+        value: 5000,
+        min: 1,
+        max: 1000000,
+      },
     ],
   },
   rl_target: {
@@ -1343,7 +3844,14 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "gamma", label: "γ (descuento)", value: 0.95, min: 0, max: 0.999, step: 0.005 },
+      {
+        key: "gamma",
+        label: "γ (descuento)",
+        value: 0.95,
+        min: 0,
+        max: 0.999,
+        step: 0.005,
+      },
       { key: "double", label: "Double DQN (si no, DQN clásica)", value: true },
     ],
   },
@@ -1355,8 +3863,19 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "sync_every", label: "Copiar cada (actualizaciones)", value: 100, min: 1, max: 100000 },
-      { key: "checkpoint_metric", label: "Métrica de checkpoint en VA", value: "ROI neto", options: ["ROI neto", "Sharpe"] },
+      {
+        key: "sync_every",
+        label: "Copiar cada (actualizaciones)",
+        value: 100,
+        min: 1,
+        max: 100000,
+      },
+      {
+        key: "checkpoint_metric",
+        label: "Métrica de checkpoint en VA",
+        value: "ROI neto",
+        options: ["ROI neto", "Sharpe"],
+      },
     ],
   },
   rl_train: {
@@ -1367,8 +3886,21 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "epochs", label: "Épocas (pasadas por TR)", value: 12, min: 1, max: 500 },
-      { key: "grad_clip", label: "Clipping de norma", value: 1, min: 0.01, max: 100, step: 0.1 },
+      {
+        key: "epochs",
+        label: "Épocas (pasadas por TR)",
+        value: 12,
+        min: 1,
+        max: 500,
+      },
+      {
+        key: "grad_clip",
+        label: "Clipping de norma",
+        value: 1,
+        min: 0.01,
+        max: 100,
+        step: 0.1,
+      },
     ],
   },
   rl_baselines: {
@@ -1382,7 +3914,13 @@ export const catalog: Record<Kind, Definition> = {
       { key: "q_learning", label: "Q-learning tabular", value: true },
       { key: "always_long", label: "Siempre largo", value: true },
       { key: "cash", label: "Efectivo", value: true },
-      { key: "epochs", label: "Épocas de Q-learning", value: 12, min: 1, max: 500 },
+      {
+        key: "epochs",
+        label: "Épocas de Q-learning",
+        value: 12,
+        min: 1,
+        max: 500,
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -1397,53 +3935,150 @@ export const catalog: Record<Kind, Definition> = {
   },
   gen_dcgan_train: {
     label: "08b · cDCGAN 1D",
-    subtitle: "Generativos ampliación · embedding de régimen · ConvTranspose1d · D Conv1d",
+    subtitle:
+      "Generativos ampliación · embedding de régimen · ConvTranspose1d · D Conv1d",
     category: "14 / GENERATIVOS",
     color: "#f7768e",
     input: "frame",
     output: "frame",
     fields: [
       { key: "latent_dim", label: "Dimensión de z", value: 8, min: 1, max: 64 },
-      { key: "embedding_dim", label: "Dimensión del embedding de régimen", value: 3, min: 1, max: 16 },
-      { key: "channels", label: "Canales convolucionales", value: 32, min: 4, max: 256 },
-      { key: "regime_cut", label: "Corte de régimen (momentum escalado)", value: 0.5, min: 0, max: 3, step: 0.1 },
+      {
+        key: "embedding_dim",
+        label: "Dimensión del embedding de régimen",
+        value: 3,
+        min: 1,
+        max: 16,
+      },
+      {
+        key: "channels",
+        label: "Canales convolucionales",
+        value: 32,
+        min: 4,
+        max: 256,
+      },
+      {
+        key: "regime_cut",
+        label: "Corte de régimen (momentum escalado)",
+        value: 0.5,
+        min: 0,
+        max: 3,
+        step: 0.1,
+      },
       { key: "batchnorm", label: "BatchNorm en G", value: true },
       { key: "epochs", label: "Épocas", value: 60, min: 1, max: 1000 },
       { key: "batch_size", label: "Lote", value: 128, min: 8, max: 2048 },
-      { key: "lr_g", label: "Learning rate G", value: 0.0002, min: 0.00001, max: 0.01, step: 0.00005 },
-      { key: "lr_d", label: "Learning rate D", value: 0.0002, min: 0.00001, max: 0.01, step: 0.00005 },
-      { key: "grad_clip", label: "Clip de gradiente", value: 1, min: 0.01, max: 100, step: 0.1 },
-      { key: "snapshot_every", label: "Instantánea cada (épocas)", value: 1, min: 1, max: 50 },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda"] },
+      {
+        key: "lr_g",
+        label: "Learning rate G",
+        value: 0.0002,
+        min: 0.00001,
+        max: 0.01,
+        step: 0.00005,
+      },
+      {
+        key: "lr_d",
+        label: "Learning rate D",
+        value: 0.0002,
+        min: 0.00001,
+        max: 0.01,
+        step: 0.00005,
+      },
+      {
+        key: "grad_clip",
+        label: "Clip de gradiente",
+        value: 1,
+        min: 0.01,
+        max: 100,
+        step: 0.1,
+      },
+      {
+        key: "snapshot_every",
+        label: "Instantánea cada (épocas)",
+        value: 1,
+        min: 1,
+        max: 50,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
   gen_regime_compare: {
     label: "09b · Comparar regímenes",
-    subtitle: "Generativos ampliación · mismo ruido · bajista / lateral / alcista",
+    subtitle:
+      "Generativos ampliación · mismo ruido · bajista / lateral / alcista",
     category: "14 / GENERATIVOS",
     color: "#f7768e",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "scenarios", label: "Escenarios por régimen", value: 500, min: 10, max: 5000 },
-      { key: "noise_seed", label: "Semilla del ruido", value: 43, min: 0, max: 99999 },
+      {
+        key: "scenarios",
+        label: "Escenarios por régimen",
+        value: 500,
+        min: 10,
+        max: 5000,
+      },
+      {
+        key: "noise_seed",
+        label: "Semilla del ruido",
+        value: 43,
+        min: 0,
+        max: 99999,
+      },
     ],
   },
   ae_split: {
     label: "1 · Validar y dividir",
-    subtitle: "Autoencoders · controles de entrada · y_bps · TR/VA/TE cronológico",
+    subtitle:
+      "Autoencoders · controles de entrada · y_bps · TR/VA/TE cronológico",
     category: "13 / AUTOENCODERS",
     color: "#ff9e64",
     input: "frame",
     output: "frame",
     fields: [
-      { key: "features", label: "Indicadores (coma)", value: "LogReturn,Volatility,RSI,EMA,SMA,VWAP,MACD,MACDSignal,BBUpper,BBMiddle,BBLower" },
+      {
+        key: "features",
+        label: "Indicadores (coma)",
+        value:
+          "LogReturn,Volatility,RSI,EMA,SMA,VWAP,MACD,MACDSignal,BBUpper,BBMiddle,BBLower",
+      },
       { key: "target", label: "Rendimiento para y_bps", value: "LogReturn" },
-      { key: "horizon", label: "Horizonte de y_bps (filas)", value: 16, min: 1, max: 252 },
-      { key: "train_ratio", label: "Fracción TR", value: 0.65, min: 0.3, max: 0.9, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05 },
-      { key: "gap", label: "Hueco mínimo entre conjuntos (filas)", value: 0, min: 0, max: 500 },
+      {
+        key: "horizon",
+        label: "Horizonte de y_bps (filas)",
+        value: 16,
+        min: 1,
+        max: 252,
+      },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.65,
+        min: 0.3,
+        max: 0.9,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.15,
+        min: 0.05,
+        max: 0.4,
+        step: 0.05,
+      },
+      {
+        key: "gap",
+        label: "Hueco mínimo entre conjuntos (filas)",
+        value: 0,
+        min: 0,
+        max: 500,
+      },
     ],
   },
   ae_standardize: {
@@ -1462,7 +4097,9 @@ export const catalog: Record<Kind, Definition> = {
     color: "#ff9e64",
     input: "frame",
     output: "frame",
-    fields: [{ key: "components", label: "Componentes", value: 3, min: 1, max: 10 }],
+    fields: [
+      { key: "components", label: "Componentes", value: 3, min: 1, max: 10 },
+    ],
   },
   ae_encoder: {
     label: "4 · Encoder",
@@ -1472,9 +4109,20 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "hidden", label: "Neuronas ocultas h", value: 32, min: 2, max: 1024 },
+      {
+        key: "hidden",
+        label: "Neuronas ocultas h",
+        value: 32,
+        min: 2,
+        max: 1024,
+      },
       { key: "latent", label: "Código latente k", value: 3, min: 1, max: 10 },
-      { key: "activation", label: "Activación", value: "ReLU", options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"] },
+      {
+        key: "activation",
+        label: "Activación",
+        value: "ReLU",
+        options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"],
+      },
     ],
   },
   ae_decoder: {
@@ -1485,8 +4133,19 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "hidden", label: "Neuronas ocultas h", value: 32, min: 2, max: 1024 },
-      { key: "activation", label: "Activación", value: "ReLU", options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"] },
+      {
+        key: "hidden",
+        label: "Neuronas ocultas h",
+        value: 32,
+        min: 2,
+        max: 1024,
+      },
+      {
+        key: "activation",
+        label: "Activación",
+        value: "ReLU",
+        options: ["ReLU", "Tanh", "GELU", "SiLU", "LeakyReLU"],
+      },
     ],
   },
   ae_noise: {
@@ -1497,8 +4156,21 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "sigma", label: "σ del ruido gaussiano", value: 0.1, min: 0.01, max: 2, step: 0.01 },
-      { key: "seed", label: "Semilla (muestra)", value: 42, min: 0, max: 99999 },
+      {
+        key: "sigma",
+        label: "σ del ruido gaussiano",
+        value: 0.1,
+        min: 0.01,
+        max: 2,
+        step: 0.01,
+      },
+      {
+        key: "seed",
+        label: "Semilla (muestra)",
+        value: 42,
+        min: 0,
+        max: 99999,
+      },
     ],
   },
   ae_train: {
@@ -1512,12 +4184,50 @@ export const catalog: Record<Kind, Definition> = {
       { key: "train_ae", label: "Entrenar AE", value: true },
       { key: "train_dae", label: "Entrenar DAE (requiere Ruido)", value: true },
       { key: "epochs", label: "Épocas máximas", value: 80, min: 1, max: 2000 },
-      { key: "batch_size", label: "Tamaño de lote", value: 64, min: 8, max: 4096 },
-      { key: "lr", label: "Learning rate", value: 0.001, min: 0.00001, max: 1, step: 0.0005 },
-      { key: "weight_decay", label: "Weight decay", value: 0, min: 0, max: 0.1, step: 0.0001 },
-      { key: "patience", label: "Paciencia (épocas sin mejora en VA)", value: 12, min: 1, max: 200 },
-      { key: "grad_clip", label: "Clipping de gradiente (norma)", value: 1, min: 0, max: 100, step: 0.1 },
-      { key: "device", label: "Dispositivo", value: "cpu", options: ["cpu", "auto", "cuda", "mps"] },
+      {
+        key: "batch_size",
+        label: "Tamaño de lote",
+        value: 64,
+        min: 8,
+        max: 4096,
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.001,
+        min: 0.00001,
+        max: 1,
+        step: 0.0005,
+      },
+      {
+        key: "weight_decay",
+        label: "Weight decay",
+        value: 0,
+        min: 0,
+        max: 0.1,
+        step: 0.0001,
+      },
+      {
+        key: "patience",
+        label: "Paciencia (épocas sin mejora en VA)",
+        value: 12,
+        min: 1,
+        max: 200,
+      },
+      {
+        key: "grad_clip",
+        label: "Clipping de gradiente (norma)",
+        value: 1,
+        min: 0,
+        max: 100,
+        step: 0.1,
+      },
+      {
+        key: "device",
+        label: "Dispositivo",
+        value: "cpu",
+        options: ["cpu", "auto", "cuda", "mps"],
+      },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
     ],
   },
@@ -1528,7 +4238,13 @@ export const catalog: Record<Kind, Definition> = {
     color: "#ff9e64",
     input: "frame",
     output: "frame",
-    fields: [{ key: "include_pca", label: "Incluir PCA en la comparación", value: true }],
+    fields: [
+      {
+        key: "include_pca",
+        label: "Incluir PCA en la comparación",
+        value: true,
+      },
+    ],
   },
   ae_ridge: {
     label: "9 · Ridge sobre factores",
@@ -1537,7 +4253,16 @@ export const catalog: Record<Kind, Definition> = {
     color: "#ff9e64",
     input: "frame",
     output: "frame",
-    fields: [{ key: "alpha", label: "Regularización α", value: 1, min: 0, max: 1000, step: 0.1 }],
+    fields: [
+      {
+        key: "alpha",
+        label: "Regularización α",
+        value: 1,
+        min: 0,
+        max: 1000,
+        step: 0.1,
+      },
+    ],
   },
   ae_test: {
     label: "10 · Medir en test",
@@ -1555,34 +4280,129 @@ export const catalog: Record<Kind, Definition> = {
     color: "#f2ad65",
     output: "frame",
     fields: [
-      { key: "ticker", label: "Ticker de Yahoo (SPY, BTC-USD, EURUSD=X, ^GSPC…)", value: "SPY" },
+      {
+        key: "ticker",
+        label: "Ticker de Yahoo (SPY, BTC-USD, EURUSD=X, ^GSPC…)",
+        value: "SPY",
+      },
       {
         key: "interval",
         label: "Intervalo",
         value: "1d",
-        options: ["1m", "2m", "5m", "15m", "30m", "60m", "90m", "1h", "1d", "5d", "1wk", "1mo", "3mo"],
+        options: [
+          "1m",
+          "2m",
+          "5m",
+          "15m",
+          "30m",
+          "60m",
+          "90m",
+          "1h",
+          "1d",
+          "5d",
+          "1wk",
+          "1mo",
+          "3mo",
+        ],
       },
-      { key: "range_mode", label: "Rango", value: "period", options: ["period", "start_end"] },
+      {
+        key: "range_mode",
+        label: "Rango",
+        value: "period",
+        options: ["period", "start_end"],
+      },
       {
         key: "period",
         label: "Periodo",
         value: "1y",
-        options: ["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max"],
+        options: [
+          "1d",
+          "5d",
+          "1mo",
+          "3mo",
+          "6mo",
+          "1y",
+          "2y",
+          "5y",
+          "10y",
+          "ytd",
+          "max",
+        ],
         showIf: { key: "range_mode", value: "period" },
       },
-      { key: "start", label: "Inicio (AAAA-MM-DD)", value: "2024-01-01", showIf: { key: "range_mode", value: "start_end" } },
-      { key: "end", label: "Fin exclusivo (AAAA-MM-DD, vacío = hoy)", value: "", showIf: { key: "range_mode", value: "start_end" } },
-      { key: "auto_adjust", label: "auto_adjust (ajustar OHLC por dividendos y splits)", value: true },
-      { key: "back_adjust", label: "back_adjust (sólo sin auto_adjust)", value: false, showIf: { key: "auto_adjust", value: false } },
-      { key: "actions", label: "actions (columnas Dividends / StockSplits)", value: false },
-      { key: "prepost", label: "prepost (pre y post mercado, sólo intradía)", value: false },
-      { key: "repair", label: "repair (corregir errores de precio de Yahoo)", value: false },
-      { key: "keepna", label: "keepna (conservar filas sin precio)", value: false },
-      { key: "rounding", label: "rounding (redondear a la precisión de Yahoo)", value: false },
-      { key: "drop_incomplete", label: "Descartar la última barra si aún no ha cerrado", value: true },
-      { key: "timezone", label: "Zona horaria del intradía", value: "America/New_York", options: ["America/New_York", "UTC", "Europe/London", "America/Mexico_City", "Asia/Tokyo"] },
+      {
+        key: "start",
+        label: "Inicio (AAAA-MM-DD)",
+        value: "2024-01-01",
+        showIf: { key: "range_mode", value: "start_end" },
+      },
+      {
+        key: "end",
+        label: "Fin exclusivo (AAAA-MM-DD, vacío = hoy)",
+        value: "",
+        showIf: { key: "range_mode", value: "start_end" },
+      },
+      {
+        key: "auto_adjust",
+        label: "auto_adjust (ajustar OHLC por dividendos y splits)",
+        value: true,
+      },
+      {
+        key: "back_adjust",
+        label: "back_adjust (sólo sin auto_adjust)",
+        value: false,
+        showIf: { key: "auto_adjust", value: false },
+      },
+      {
+        key: "actions",
+        label: "actions (columnas Dividends / StockSplits)",
+        value: false,
+      },
+      {
+        key: "prepost",
+        label: "prepost (pre y post mercado, sólo intradía)",
+        value: false,
+      },
+      {
+        key: "repair",
+        label: "repair (corregir errores de precio de Yahoo)",
+        value: false,
+      },
+      {
+        key: "keepna",
+        label: "keepna (conservar filas sin precio)",
+        value: false,
+      },
+      {
+        key: "rounding",
+        label: "rounding (redondear a la precisión de Yahoo)",
+        value: false,
+      },
+      {
+        key: "drop_incomplete",
+        label: "Descartar la última barra si aún no ha cerrado",
+        value: true,
+      },
+      {
+        key: "timezone",
+        label: "Zona horaria del intradía",
+        value: "America/New_York",
+        options: [
+          "America/New_York",
+          "UTC",
+          "Europe/London",
+          "America/Mexico_City",
+          "Asia/Tokyo",
+        ],
+      },
       { key: "timeout", label: "Timeout (s)", value: 20, min: 3, max: 120 },
-      { key: "cache_seconds", label: "Caché (s; intradía máx. 60)", value: 300, min: 0, max: 86400 },
+      {
+        key: "cache_seconds",
+        label: "Caché (s; intradía máx. 60)",
+        value: 300,
+        min: 0,
+        max: 86400,
+      },
     ],
   },
   polymarket_dashboard: {
@@ -1596,17 +4416,75 @@ export const catalog: Record<Kind, Definition> = {
         key: "category",
         label: "Categoría",
         value: "todas",
-        options: ["todas", "politics", "crypto", "sports", "finance", "economy", "tech", "ai", "geopolitics", "elections", "culture", "weather"],
+        options: [
+          "todas",
+          "politics",
+          "crypto",
+          "sports",
+          "finance",
+          "economy",
+          "tech",
+          "ai",
+          "geopolitics",
+          "elections",
+          "culture",
+          "weather",
+        ],
       },
-      { key: "sort", label: "Ordenar eventos por", value: "volumen_24h", options: ["volumen_24h", "liquidez", "nuevos"] },
-      { key: "query", label: "Filtrar por texto en el título (opcional)", value: "" },
-      { key: "pages", label: "Páginas de 50 eventos", value: 2, min: 1, max: 10 },
+      {
+        key: "sort",
+        label: "Ordenar eventos por",
+        value: "volumen_24h",
+        options: ["volumen_24h", "liquidez", "nuevos"],
+      },
+      {
+        key: "query",
+        label: "Filtrar por texto en el título (opcional)",
+        value: "",
+      },
+      {
+        key: "pages",
+        label: "Páginas de 50 eventos",
+        value: 2,
+        min: 1,
+        max: 10,
+      },
       { key: "top_n", label: "Filas por ranking", value: 15, min: 5, max: 50 },
-      { key: "min_volume_24h", label: "Volumen 24 h mínimo ($)", value: 0, min: 0, max: 10000000 },
-      { key: "trades", label: "Operaciones recientes (mercado conectado)", value: 200, min: 20, max: 1000 },
-      { key: "refresh_seconds", label: "Refresco en vivo (s)", value: 60, min: 15, max: 3600 },
-      { key: "cache_seconds", label: "Caché (s)", value: 30, min: 0, max: 3600 },
-      { key: "timeout", label: "Timeout por petición (s)", value: 10, min: 1, max: 30 },
+      {
+        key: "min_volume_24h",
+        label: "Volumen 24 h mínimo ($)",
+        value: 0,
+        min: 0,
+        max: 10000000,
+      },
+      {
+        key: "trades",
+        label: "Operaciones recientes (mercado conectado)",
+        value: 200,
+        min: 20,
+        max: 1000,
+      },
+      {
+        key: "refresh_seconds",
+        label: "Refresco en vivo (s)",
+        value: 60,
+        min: 15,
+        max: 3600,
+      },
+      {
+        key: "cache_seconds",
+        label: "Caché (s)",
+        value: 30,
+        min: 0,
+        max: 3600,
+      },
+      {
+        key: "timeout",
+        label: "Timeout por petición (s)",
+        value: 10,
+        min: 1,
+        max: 30,
+      },
     ],
   },
   polymarket_source: {
@@ -1616,15 +4494,57 @@ export const catalog: Record<Kind, Definition> = {
     color: "#7aa2f7",
     output: "frame",
     fields: [
-      { key: "market", label: "Mercado (slug, URL, condition_id, token_id o texto)", value: "btc-updown-15m" },
-      { key: "window", label: "Ventana temporal", value: "auto", options: ["auto", "5m", "15m", "30m", "1h"] },
-      { key: "fallback_window", label: "Ventana si no se detecta", value: "1h", options: ["5m", "15m", "30m", "1h"] },
-      { key: "up_outcome", label: "Outcome UP (índice)", value: "auto", options: ["auto", "0", "1"] },
-      { key: "history_interval", label: "Historial CLOB", value: "1d", options: ["1h", "6h", "1d", "1w", "max"] },
-      { key: "fidelity", label: "Fidelidad (min por punto)", value: 1, min: 1, max: 1440 },
+      {
+        key: "market",
+        label: "Mercado (slug, URL, condition_id, token_id o texto)",
+        value: "btc-updown-15m",
+      },
+      {
+        key: "window",
+        label: "Ventana temporal",
+        value: "auto",
+        options: ["auto", "5m", "15m", "30m", "1h"],
+      },
+      {
+        key: "fallback_window",
+        label: "Ventana si no se detecta",
+        value: "1h",
+        options: ["5m", "15m", "30m", "1h"],
+      },
+      {
+        key: "up_outcome",
+        label: "Outcome UP (índice)",
+        value: "auto",
+        options: ["auto", "0", "1"],
+      },
+      {
+        key: "history_interval",
+        label: "Historial CLOB",
+        value: "1d",
+        options: ["1h", "6h", "1d", "1w", "max"],
+      },
+      {
+        key: "fidelity",
+        label: "Fidelidad (min por punto)",
+        value: 1,
+        min: 1,
+        max: 1440,
+      },
       { key: "cache_seconds", label: "Caché (s)", value: 5, min: 0, max: 3600 },
-      { key: "timeout", label: "Timeout por petición (s)", value: 8, min: 1, max: 30 },
-      { key: "refresh_seconds", label: "Refresco en vivo (s)", value: 15, min: 5, max: 600 },
+      {
+        key: "timeout",
+        label: "Timeout por petición (s)",
+        value: 8,
+        min: 1,
+        max: 30,
+      },
+      {
+        key: "refresh_seconds",
+        label: "Refresco en vivo (s)",
+        value: 15,
+        min: 5,
+        max: 600,
+      },
     ],
   },
   laya_updown: {
@@ -1635,29 +4555,154 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "window", label: "Horizonte", value: "inherit", options: ["inherit", "5m", "15m", "30m", "1h"] },
+      {
+        key: "window",
+        label: "Horizonte",
+        value: "inherit",
+        options: ["inherit", "5m", "15m", "30m", "1h"],
+      },
       { key: "use_laya", label: "Consultar Laya-MLX", value: true },
-      { key: "checkpoint", label: "Checkpoint", value: "laya-mlx", options: ["laya-mlx", "laya-multilingual-mlx"] },
-      { key: "weight_source", label: "Origen de pesos", value: "manual", options: ["manual", "calibrated", "online"] },
-      { key: "minute_buckets", label: "Pesos por minuto de la ventana", value: true },
-      { key: "online_lr", label: "Learning rate online", value: 0.05, min: 0.001, max: 1, step: 0.005 },
-      { key: "online_l2", label: "L2 online", value: 0.001, min: 0, max: 0.1, step: 0.001 },
-      { key: "commit_at", label: "Decisión que se aprende", value: "first", options: ["first", "last"] },
-      { key: "learning_key", label: "Serie de aprendizaje (vacío = auto)", value: "" },
-      { key: "w_market", label: "Peso mercado (logit P_up)", value: 1, min: -5, max: 5, step: 0.05 },
-      { key: "w_momentum", label: "Peso momentum", value: 0.5, min: -5, max: 5, step: 0.05 },
-      { key: "w_laya", label: "Peso Laya (log P_up/P_down)", value: 1, min: -5, max: 5, step: 0.05 },
-      { key: "w_imbalance", label: "Peso desequilibrio libro", value: 0.3, min: -5, max: 5, step: 0.05 },
-      { key: "w_target", label: "Peso distancia al precio a vencer (z)", value: 1, min: -5, max: 5, step: 0.05 },
+      {
+        key: "checkpoint",
+        label: "Checkpoint",
+        value: "laya-mlx",
+        options: ["laya-mlx", "laya-multilingual-mlx"],
+      },
+      {
+        key: "weight_source",
+        label: "Origen de pesos",
+        value: "manual",
+        options: ["manual", "calibrated", "online"],
+      },
+      {
+        key: "minute_buckets",
+        label: "Pesos por minuto de la ventana",
+        value: true,
+      },
+      {
+        key: "online_lr",
+        label: "Learning rate online",
+        value: 0.05,
+        min: 0.001,
+        max: 1,
+        step: 0.005,
+      },
+      {
+        key: "online_l2",
+        label: "L2 online",
+        value: 0.001,
+        min: 0,
+        max: 0.1,
+        step: 0.001,
+      },
+      {
+        key: "commit_at",
+        label: "Decisión que se aprende",
+        value: "first",
+        options: ["first", "last"],
+      },
+      {
+        key: "learning_key",
+        label: "Serie de aprendizaje (vacío = auto)",
+        value: "",
+      },
+      {
+        key: "w_market",
+        label: "Peso mercado (logit P_up)",
+        value: 1,
+        min: -5,
+        max: 5,
+        step: 0.05,
+      },
+      {
+        key: "w_momentum",
+        label: "Peso momentum",
+        value: 0.5,
+        min: -5,
+        max: 5,
+        step: 0.05,
+      },
+      {
+        key: "w_laya",
+        label: "Peso Laya (log P_up/P_down)",
+        value: 1,
+        min: -5,
+        max: 5,
+        step: 0.05,
+      },
+      {
+        key: "w_imbalance",
+        label: "Peso desequilibrio libro",
+        value: 0.3,
+        min: -5,
+        max: 5,
+        step: 0.05,
+      },
+      {
+        key: "w_target",
+        label: "Peso distancia al precio a vencer (z)",
+        value: 1,
+        min: -5,
+        max: 5,
+        step: 0.05,
+      },
       { key: "bias", label: "Sesgo", value: 0, min: -5, max: 5, step: 0.05 },
-      { key: "lookback_bars", label: "Lookback (barras)", value: 30, min: 3, max: 2000 },
-      { key: "min_confidence", label: "Confianza mínima accionable", value: 0.55, min: 0.5, max: 0.99, step: 0.01 },
-      { key: "risk_source", label: "Riesgo para la política", value: "distance", options: ["distance", "laya", "max"] },
-      { key: "ask_risk", label: "Preguntar riesgo de volatilidad a Laya (noul)", value: true },
-      { key: "risk_question", label: "Proposición noul de riesgo", value: "Is there an elevated risk of volatility or a false breakout in the remaining minutes of the window, enough to reverse the current direction?" },
-      { key: "execute_confidence", label: "Política · confianza para EXECUTE", value: 0.8, min: 0.5, max: 0.99, step: 0.01 },
-      { key: "max_risk", label: "Política · riesgo máximo para EXECUTE", value: 0.3, min: 0.01, max: 1, step: 0.01 },
-      { key: "escalate_confidence", label: "Política · confianza para ESCALATE (System 2)", value: 0.5, min: 0.5, max: 0.99, step: 0.01 },
+      {
+        key: "lookback_bars",
+        label: "Lookback (barras)",
+        value: 30,
+        min: 3,
+        max: 2000,
+      },
+      {
+        key: "min_confidence",
+        label: "Confianza mínima accionable",
+        value: 0.55,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
+      {
+        key: "risk_source",
+        label: "Riesgo para la política",
+        value: "distance",
+        options: ["distance", "laya", "max"],
+      },
+      {
+        key: "ask_risk",
+        label: "Preguntar riesgo de volatilidad a Laya (noul)",
+        value: true,
+      },
+      {
+        key: "risk_question",
+        label: "Proposición noul de riesgo",
+        value:
+          "Is there an elevated risk of volatility or a false breakout in the remaining minutes of the window, enough to reverse the current direction?",
+      },
+      {
+        key: "execute_confidence",
+        label: "Política · confianza para EXECUTE",
+        value: 0.8,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
+      {
+        key: "max_risk",
+        label: "Política · riesgo máximo para EXECUTE",
+        value: 0.3,
+        min: 0.01,
+        max: 1,
+        step: 0.01,
+      },
+      {
+        key: "escalate_confidence",
+        label: "Política · confianza para ESCALATE (System 2)",
+        value: 0.5,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
     ],
   },
   laya_signal: {
@@ -1668,23 +4713,68 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "ticker", label: "Nombre del activo en el estado (auto = ticker de Market Data)", value: "auto", mode: "daily" },
+      {
+        key: "ticker",
+        label: "Nombre del activo en el estado (auto = ticker de Market Data)",
+        value: "auto",
+        mode: "daily",
+      },
       {
         key: "checkpoint",
         label: "Checkpoint",
         value: "laya-mlx",
         options: ["laya-mlx", "laya-multilingual-mlx"],
       },
-      { key: "max_rows", label: "Últimos días a evaluar", value: 500, min: 30, max: 3000, mode: "daily" },
-      { key: "mode", label: "Modo (auto = Polymarket si la fuente lo es)", value: "auto", options: ["auto", "daily", "polymarket"] },
-      { key: "train_windows", label: "Ventanas resueltas para calibrar", value: 120, min: 20, max: 500, mode: "polymarket" },
-      { key: "bucket_s", label: "Tramos dentro de la ventana (s; 0 = un solo momento)", value: "auto", options: ["auto", "0", "60", "120", "300"], mode: "polymarket" },
-      { key: "decision_offset_s", label: "Segundos tras el inicio (si tramos = 0)", value: 60, min: 0, max: 3599, mode: "polymarket" },
-      { key: "pm_lookback", label: "Lookback (puntos de 1 min)", value: 5, min: 3, max: 60, mode: "polymarket" },
+      {
+        key: "max_rows",
+        label: "Últimos días a evaluar",
+        value: 500,
+        min: 30,
+        max: 3000,
+        mode: "daily",
+      },
+      {
+        key: "mode",
+        label: "Modo (auto = Polymarket si la fuente lo es)",
+        value: "auto",
+        options: ["auto", "daily", "polymarket"],
+      },
+      {
+        key: "train_windows",
+        label: "Ventanas resueltas para calibrar",
+        value: 120,
+        min: 20,
+        max: 500,
+        mode: "polymarket",
+      },
+      {
+        key: "bucket_s",
+        label: "Tramos dentro de la ventana (s; 0 = un solo momento)",
+        value: "auto",
+        options: ["auto", "0", "60", "120", "300"],
+        mode: "polymarket",
+      },
+      {
+        key: "decision_offset_s",
+        label: "Segundos tras el inicio (si tramos = 0)",
+        value: 60,
+        min: 0,
+        max: 3599,
+        mode: "polymarket",
+      },
+      {
+        key: "pm_lookback",
+        label: "Lookback (puntos de 1 min)",
+        value: 5,
+        min: 3,
+        max: 60,
+        mode: "polymarket",
+      },
       {
         key: "trend_question",
         label: "Pregunta choice (up/down/flat)",
-        value: "Given these technical indicators, what is the most likely direction of the next trading day?",
+        value:
+          "Given these technical indicators, what is the most likely direction of the next trading day?",
         mode: "daily",
       },
       {
@@ -1709,12 +4799,48 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "train_ratio", label: "Fracción TR", value: 0.6, min: 0.3, max: 0.8, step: 0.05 },
-      { key: "val_ratio", label: "Fracción VA", value: 0.2, min: 0.05, max: 0.3, step: 0.05 },
-      { key: "lr", label: "Learning rate", value: 0.1, min: 0.0001, max: 5, step: 0.01 },
+      {
+        key: "train_ratio",
+        label: "Fracción TR",
+        value: 0.6,
+        min: 0.3,
+        max: 0.8,
+        step: 0.05,
+      },
+      {
+        key: "val_ratio",
+        label: "Fracción VA",
+        value: 0.2,
+        min: 0.05,
+        max: 0.3,
+        step: 0.05,
+      },
+      {
+        key: "lr",
+        label: "Learning rate",
+        value: 0.1,
+        min: 0.0001,
+        max: 5,
+        step: 0.01,
+      },
       { key: "epochs", label: "Épocas", value: 300, min: 10, max: 5000 },
-      { key: "l2", label: "Regularización L2", value: 0.01, min: 0, max: 10, step: 0.01 },
-      { key: "imbalance_weight", label: "Peso fijo del desequilibrio del libro", value: 0, min: -5, max: 5, step: 0.05, mode: "polymarket" },
+      {
+        key: "l2",
+        label: "Regularización L2",
+        value: 0.01,
+        min: 0,
+        max: 10,
+        step: 0.01,
+      },
+      {
+        key: "imbalance_weight",
+        label: "Peso fijo del desequilibrio del libro",
+        value: 0,
+        min: -5,
+        max: 5,
+        step: 0.05,
+        mode: "polymarket",
+      },
     ],
   },
   laya_feedback: {
@@ -1725,17 +4851,50 @@ export const catalog: Record<Kind, Definition> = {
     input: "frame",
     output: "frame",
     fields: [
-      { key: "lr", label: "Learning rate online", value: 0.01, min: 0, max: 2, step: 0.005 },
-      { key: "min_confidence", label: "Confianza mínima para operar", value: 0.52, min: 0.5, max: 0.99, step: 0.01 },
+      {
+        key: "lr",
+        label: "Learning rate online",
+        value: 0.01,
+        min: 0,
+        max: 2,
+        step: 0.005,
+      },
+      {
+        key: "min_confidence",
+        label: "Confianza mínima para operar",
+        value: 0.52,
+        min: 0.5,
+        max: 0.99,
+        step: 0.01,
+      },
       {
         key: "positions",
         label: "Posiciones",
         value: "long_short",
         options: ["long_short", "long_only"],
       },
-      { key: "cost_bps", label: "Coste por cambio (bps)", value: 5, min: 0, max: 100 },
-      { key: "rolling_window", label: "Ventana métricas móviles", value: 20, min: 5, max: 120 },
-      { key: "start_fraction", label: "Inicio si no hay Calibrate", value: 0.6, min: 0.2, max: 0.9, step: 0.05 },
+      {
+        key: "cost_bps",
+        label: "Coste por cambio (bps)",
+        value: 5,
+        min: 0,
+        max: 100,
+      },
+      {
+        key: "rolling_window",
+        label: "Ventana métricas móviles",
+        value: 20,
+        min: 5,
+        max: 120,
+      },
+      {
+        key: "start_fraction",
+        label: "Inicio si no hay Calibrate",
+        value: 0.6,
+        min: 0.2,
+        max: 0.9,
+        step: 0.05,
+      },
     ],
   },
   data_quality: {
@@ -2119,7 +5278,8 @@ export const catalog: Record<Kind, Definition> = {
   },
   study: {
     label: "Learning Experiment (legado)",
-    subtitle: "Monolito heredado: usa las herramientas 15 / SUPERVISADO, 13, 14 y 16",
+    subtitle:
+      "Monolito heredado: usa las herramientas 15 / SUPERVISADO, 13, 14 y 16",
     category: "99 / LEGADO",
     color: "#ec9dd6",
     input: "frame",
@@ -3031,65 +6191,153 @@ export function featureOptions(
       ),
     ),
   ];
-  const split = (v: Param | undefined) => String(v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const split = (v: Param | undefined) =>
+    String(v ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
   if (node.data.kind === "ml_select") {
     const cols = split(node.data.params.columns ?? "Close,Volume");
-    const kept = node.data.params.mode === "drop" ? base.filter((c) => !cols.includes(c)) : cols.length ? cols : base;
+    const kept =
+      node.data.params.mode === "drop"
+        ? base.filter((c) => !cols.includes(c))
+        : cols.length
+          ? cols
+          : base;
     return [...new Set([...kept, ...split(node.data.params.always_keep)])];
   }
   if (node.data.kind === "ml_returns") {
     const type = String(node.data.params.return_type ?? "log");
     const k = Number(node.data.params.periods ?? 1);
     const made = split(node.data.params.columns ?? "Close").flatMap((c) => [
-      ...(type !== "log" ? [`${node.data.params.prefix_simple ?? "Ret_"}${c}${k > 1 ? `_${k}` : ""}`] : []),
-      ...(type !== "simple" ? [`${node.data.params.prefix_log ?? "LogRet_"}${c}${k > 1 ? `_${k}` : ""}`] : []),
+      ...(type !== "log"
+        ? [
+            `${node.data.params.prefix_simple ?? "Ret_"}${c}${k > 1 ? `_${k}` : ""}`,
+          ]
+        : []),
+      ...(type !== "simple"
+        ? [
+            `${node.data.params.prefix_log ?? "LogRet_"}${c}${k > 1 ? `_${k}` : ""}`,
+          ]
+        : []),
     ]);
-    const dropped = node.data.params.replace === true ? split(node.data.params.columns ?? "Close") : [];
+    const dropped =
+      node.data.params.replace === true
+        ? split(node.data.params.columns ?? "Close")
+        : [];
     return [...new Set([...base.filter((c) => !dropped.includes(c)), ...made])];
   }
   if (node.data.kind === "ml_clean") return base;
-  if (node.data.kind === "dl_tabular_forecast") return [...new Set([...base, "DL_Forecast_1"])];
-  if (node.data.kind === "dl_recurrent_compare") return [...new Set([...base, "RNN_Pred"])];
-  if (node.data.kind === "dl_sequence_classifier") return [...new Set([...base, "DL_Class"])];
-  if (node.data.kind === "dl_anomaly_autoencoder") return [...new Set([...base, "AnomalyScore", "IsAnomaly"])];
+  if (node.data.kind === "dl_tabular_forecast")
+    return [...new Set([...base, "DL_Forecast_1"])];
+  if (node.data.kind === "dl_recurrent_compare")
+    return [...new Set([...base, "RNN_Pred"])];
+  if (node.data.kind === "dl_sequence_classifier")
+    return [...new Set([...base, "DL_Class"])];
+  if (node.data.kind === "dl_anomaly_autoencoder")
+    return [...new Set([...base, "AnomalyScore", "IsAnomaly"])];
   if (node.data.kind === "ml_split") {
     const feats = split(node.data.params.features);
     return [...(feats.length ? feats : base), "Target", "Split"];
   }
-  if (["ml_train", "ml_evaluate"].includes(node.data.kind)) return [...new Set([...base, "Prediction", "Proba"])];
+  if (["ml_train", "ml_evaluate"].includes(node.data.kind))
+    return [...new Set([...base, "Prediction", "Proba"])];
   if (node.data.kind === "ml_predict")
-    return ["Split", "Actual", String(node.data.params.output_column ?? "Prediction"), "Proba", "Lower", "Upper", "Signal"];
+    return [
+      "Split",
+      "Actual",
+      String(node.data.params.output_column ?? "Prediction"),
+      "Proba",
+      "Lower",
+      "Upper",
+      "Signal",
+    ];
   if (node.data.kind === "ml_visualize") return base;
   if (node.data.kind === "gen_windows") return [...base, "Gen_WindowStart"];
-  if (node.data.kind === "gen_condition") return [...new Set([...base, "Gen_CondVol"])];
+  if (node.data.kind === "gen_condition")
+    return [...new Set([...base, "Gen_CondVol"])];
   if (node.data.kind === "gen_split") return [...new Set([...base, "Split"])];
-  if (node.data.kind === "gen_evaluate") return [...new Set([...base, "Gen_VaR_cum", "Real_cum"])];
+  if (node.data.kind === "gen_evaluate")
+    return [...new Set([...base, "Gen_VaR_cum", "Real_cum"])];
   if (node.data.kind.startsWith("gen_")) return base;
-  if (node.data.kind === "ae_split") return [...split(node.data.params.features ?? ""), "y_bps", "Split"];
-  if (node.data.kind === "ae_pca") return [...base, ...Array.from({ length: Number(node.data.params.components ?? 3) }, (_, i) => `PC${i + 1}`)];
-  if (node.data.kind === "ae_ridge") return [...new Set([...base, "Z1", "Z2", "Z3", "Pred_bps"])];
+  if (node.data.kind === "ae_split")
+    return [...split(node.data.params.features ?? ""), "y_bps", "Split"];
+  if (node.data.kind === "ae_pca")
+    return [
+      ...base,
+      ...Array.from(
+        { length: Number(node.data.params.components ?? 3) },
+        (_, i) => `PC${i + 1}`,
+      ),
+    ];
+  if (node.data.kind === "ae_ridge")
+    return [...new Set([...base, "Z1", "Z2", "Z3", "Pred_bps"])];
   if (node.data.kind.startsWith("ae_")) return base;
-  if (node.data.kind === "sup_target") return [...new Set([...base, "y_bps", ...(node.data.params.task === "direction" ? ["Direction"] : [])])];
+  if (node.data.kind === "sup_target")
+    return [
+      ...new Set([
+        ...base,
+        "y_bps",
+        ...(node.data.params.task === "direction" ? ["Direction"] : []),
+      ]),
+    ];
   if (node.data.kind === "sup_split") return [...new Set([...base, "Split"])];
-  if (node.data.kind === "sup_evaluate") return [...new Set([...base, "Prediction"])];
-  if (node.data.kind.startsWith("sup_") || node.data.kind.startsWith("rl_")) return base;
+  if (node.data.kind === "sup_evaluate")
+    return [...new Set([...base, "Prediction"])];
+  if (node.data.kind.startsWith("sup_") || node.data.kind.startsWith("rl_"))
+    return base;
   if (node.data.kind === "curve_data") return ["Close", "Coordinate"];
   if (node.data.kind === "yfinance_data")
     return [
-      "Open", "High", "Low", "Close", "Volume",
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume",
       ...(node.data.params.auto_adjust === false ? ["AdjClose"] : []),
-      ...(node.data.params.actions === true ? ["Dividends", "StockSplits"] : []),
+      ...(node.data.params.actions === true
+        ? ["Dividends", "StockSplits"]
+        : []),
     ];
   if (node.data.kind === "polymarket_dashboard")
-    return ["mercado", "prob_líder", "cambio_24h", "volumen_24h", "liquidez", "spread", "horas_al_cierre"];
+    return [
+      "mercado",
+      "prob_líder",
+      "cambio_24h",
+      "volumen_24h",
+      "liquidez",
+      "spread",
+      "horas_al_cierre",
+    ];
   if (node.data.kind === "polymarket_source")
-    return ["P_up", "P_down", "Close", "SecondsToClose", "Book_spread", "Book_imbalance"];
+    return [
+      "P_up",
+      "P_down",
+      "Close",
+      "SecondsToClose",
+      "Book_spread",
+      "Book_imbalance",
+    ];
   if (node.data.kind === "laya_updown")
     return [...new Set([...base, "UpDown_P_up", "UpDown_Decision"])];
   const laya: Partial<Record<Kind, string[]>> = {
-    laya_signal: ["Laya_P_up", "Laya_P_down", "Laya_P_flat", "Laya_P_higher", "Laya_Risk", "Laya_Confidence"],
+    laya_signal: [
+      "Laya_P_up",
+      "Laya_P_down",
+      "Laya_P_flat",
+      "Laya_P_higher",
+      "Laya_Risk",
+      "Laya_Confidence",
+    ],
     laya_calibrate: ["Laya_P_raw", "Laya_P_cal"],
-    laya_feedback: ["Feedback_P", "Position", "StrategyReturn", "Equity", "BuyHold", "RollingHitRate"],
+    laya_feedback: [
+      "Feedback_P",
+      "Position",
+      "StrategyReturn",
+      "Equity",
+      "BuyHold",
+      "RollingHitRate",
+    ],
   };
   if (laya[node.data.kind])
     return [...new Set([...base, ...(laya[node.data.kind] ?? [])])];
@@ -3175,11 +6423,16 @@ export function inputHandles(kind: Kind): Record<string, string> {
     handles.asset_c = "frame";
   }
   if (kind === "model" || kind === "curve_fit") handles.network = "network";
-  if (kind === "dl_tabular_forecast" || kind === "dl_sequence_classifier" || kind === "dl_anomaly_autoencoder" || kind === "dl_recurrent_compare")
+  if (
+    kind === "dl_tabular_forecast" ||
+    kind === "dl_sequence_classifier" ||
+    kind === "dl_anomaly_autoencoder" ||
+    kind === "dl_recurrent_compare"
+  )
     handles.network = "network"; // optional: Network Input → Layers → Network Output replaces the hidden layers
   if (kind === "merge") handles.frame_b = "frame";
   if (kind === "nn_finetune") handles.pretrained = "frame"; // modelo base: salida de «Entrenar» de otra rama
-  if (kind === "polymarket_dashboard") handles.frame = "frame";   // optional: one market from Polymarket Market
+  if (kind === "polymarket_dashboard") handles.frame = "frame"; // optional: one market from Polymarket Market
   if (kind === "plot") {
     handles.frame = "frame";
     handles.tensor = "tensor";
@@ -3194,10 +6447,25 @@ export function inputHandles(kind: Kind): Record<string, string> {
   return handles;
 }
 
+export type LinesData = {
+  xtitle: string;
+  ytitle: string;
+  ylog?: boolean;
+  traces: {
+    name: string;
+    mode: "lines" | "markers";
+    x: number[];
+    y: number[];
+    color: string;
+    width?: number;
+    size?: number;
+    text?: string[];
+  }[];
+};
 export interface CustomPlot {
   id: string;
   in_report?: boolean;
-  figure?: import("../components/LinesFigure").LinesData;
+  figure?: LinesData;
   title: string;
   origin?: string;
   colors?: Record<string, string>;
@@ -3644,11 +6912,33 @@ export interface OnlineLearning {
   logloss: number | null;
   window: number;
   lr: number;
-  learned_now: { slug: string; bucket?: number | null; p_up: number; outcome: string; hit: number }[];
+  learned_now: {
+    slug: string;
+    bucket?: number | null;
+    p_up: number;
+    outcome: string;
+    hit: number;
+  }[];
   bucket?: number | null;
   bucket_updates?: number;
-  by_bucket?: { bucket: number; n: number; hit_rate: number | null; market_hit_rate: number | null; logloss: number | null; weights: Record<string, number> }[];
-  history: { slug: string; decided_at: string; p_up: number; decision: string; outcome: string; hit: number; logloss: number; weights: Record<string, number> }[];
+  by_bucket?: {
+    bucket: number;
+    n: number;
+    hit_rate: number | null;
+    market_hit_rate: number | null;
+    logloss: number | null;
+    weights: Record<string, number>;
+  }[];
+  history: {
+    slug: string;
+    decided_at: string;
+    p_up: number;
+    decision: string;
+    outcome: string;
+    hit: number;
+    logloss: number;
+    weights: Record<string, number>;
+  }[];
 }
 export interface PolymarketSnapshot {
   slug: string;
@@ -3670,7 +6960,14 @@ export interface PolymarketSnapshot {
   seconds_to_close: number | null;
   fetched_at: string;
   underlying?: Underlying | null;
-  book: { best_bid: number | null; best_ask: number | null; spread: number | null; bid_depth: number; ask_depth: number; imbalance: number };
+  book: {
+    best_bid: number | null;
+    best_ask: number | null;
+    spread: number | null;
+    bid_depth: number;
+    ask_depth: number;
+    imbalance: number;
+  };
 }
 export interface Underlying {
   asset: string;
@@ -3681,7 +6978,13 @@ export interface Underlying {
   diff: number | null;
   diff_pct: number | null;
   leading: "UP" | "DOWN" | null;
-  signal?: { z: number; diff_pct: number; sigma_pct_min: number; minutes_left: number; source: string } | null;
+  signal?: {
+    z: number;
+    diff_pct: number;
+    sigma_pct_min: number;
+    minutes_left: number;
+    source: string;
+  } | null;
   close: number | null;
   completed: boolean;
   history: { t: number; p: number }[];
@@ -3695,14 +6998,35 @@ export interface MarketDashboardData {
   fetched_at: string;
   seconds: number;
   market: {
-    slug: string; question: string; event_title: string | null; event_slug: string | null; outcomes: string[]; outcome_prices: number[];
-    up_outcome: string; down_outcome: string; window: string | null; start: string | null; end: string | null; closed: boolean;
-    accepting_orders: boolean; resolution_source: string | null; description: string; condition_id: string; url: string; underlying?: Underlying | null;
+    slug: string;
+    question: string;
+    event_title: string | null;
+    event_slug: string | null;
+    outcomes: string[];
+    outcome_prices: number[];
+    up_outcome: string;
+    down_outcome: string;
+    window: string | null;
+    start: string | null;
+    end: string | null;
+    closed: boolean;
+    accepting_orders: boolean;
+    resolution_source: string | null;
+    description: string;
+    condition_id: string;
+    url: string;
+    underlying?: Underlying | null;
   };
   kpis: Record<string, number | null>;
   history: { hora: string; P: number }[];
   depth: { precio: number; compra?: number; venta?: number }[];
-  book: Record<string, { bids: { precio: number; acciones: number; usd: number }[]; asks: { precio: number; acciones: number; usd: number }[] }>;
+  book: Record<
+    string,
+    {
+      bids: { precio: number; acciones: number; usd: number }[];
+      asks: { precio: number; acciones: number; usd: number }[];
+    }
+  >;
   trades: DashboardRow[];
   trade_flow: DashboardRow[];
   vwap: Record<string, number>;
