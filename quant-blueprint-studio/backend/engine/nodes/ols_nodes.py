@@ -574,7 +574,7 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
     if n < 24 or not (np.isfinite(x).all() and np.isfinite(raw).all()):
         raise ValueError('Se necesitan al menos 24 observaciones finitas.')
     if str(p.get('degrees', '')).strip():
-        degs = sorted(set(_ints(p['degrees'], 'Grados', 1, 15, 15)))  # lista explícita, p. ej. 1,3,5,7,9,11
+        degs = sorted(set(_ints(p['degrees'], 'Grados', 1, 21, 15)))  # lista explícita, p. ej. 1,3,5,7,9,11
         lo, hi = degs[0], degs[-1]
     else:
         lo, hi = int(p.get('degree_min', 1)), int(p.get('degree_max', 10))
@@ -584,7 +584,7 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
     mode = str(p.get('evaluation', 'temporal'))
     if mode not in ('in_sample', 'temporal'):
         raise ValueError('Evaluación: in_sample o temporal.')
-    shown = _ints(p.get('plot_degrees', '1,3,5,10'), 'Grados a dibujar', 1, 15, 6)
+    shown = _ints(p.get('plot_degrees', '1,3,5,10'), 'Grados a dibujar', 1, 21, 6)
     tr_r, va_r = float(p.get('train_ratio', .6)), float(p.get('val_ratio', .2))
     if mode == 'temporal' and not (.3 <= tr_r <= .8 and .05 <= va_r <= .3 and tr_r + va_r <= .95):
         raise ValueError('Temporal: TR 30–80 %, VA 5–30 %, TE ≥ 5 %.')
@@ -636,7 +636,7 @@ def poly_evaluator(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = 
         c['in_report'] = True  # MAE/MSE/RMSE por grado y datos+regresión ya están en el reporte; el de aprendizaje se mantiene
     split = np.array(['muestra'] * n if mode == 'in_sample' else ['TR'] * a + ['VA'] * (b - a) + ['TE'] * (n - b))
     report = _poly_report(table, mode, (a, b, n), d_best, degs, mean, x, y, book, _curves_figure(x, raw, regs, mean, d_best, split))
-    return out, _report('poly_evaluator', report=report, selected=f'OLS grado {d_best}', scope=('in-sample · toda la muestra' if mode == 'in_sample' else 'temporal · TR ajusta · VA elige · TE una vez'),
+    return out, _report('poly_evaluator', report=report, selected=f'Polinomio grado {d_best}', scope=('in-sample · toda la muestra' if mode == 'in_sample' else 'temporal · TR ajusta · VA elige · TE una vez'),
                         features=['Coordinate'] if 'Coordinate' in frame.columns else ['índice −2…2'],
                         splits={'train': a, 'validation': b - a, 'test': n - b} if mode == 'temporal' else _splits(n),
                         metrics=metrics, table=table, charts=charts, notes=notes)

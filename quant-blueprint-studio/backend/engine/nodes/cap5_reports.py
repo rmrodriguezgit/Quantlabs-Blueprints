@@ -31,7 +31,7 @@ def capacity_report(*, n: int, f: np.ndarray, l: np.ndarray, fits: dict[str, np.
     ols = [r for r in table if r['familia'] == 'OLS']
     dnn = [r for r in table if r['familia'] == 'DNN']
     rep.equation = 'MSE = (1/n) · Σ (yᵢ − ŷᵢ)²   ·   capacidad = grado (OLS) · capas × unidades (red)'
-    rep.formulas = ['OLS grado d: ŷ = b₀ + b₁x + … + b_d·x^d  (d + 1 parámetros)', 'Red 1→u→1 ReLU: ŷ = W₂·ReLU(W₁x + b₁) + b₂  (3u + 1 parámetros)', 'MSE = SRC / n']
+    rep.formulas = ['Polinomio grado d: ŷ = b₀ + b₁x + … + b_d·x^d  (d + 1 parámetros)', 'Red 1→u→1 ReLU: ŷ = W₂·ReLU(W₁x + b₁) + b₂  (3u + 1 parámetros)', 'MSE = SRC / n']
     rep.card('data', 'Datos', f'{n} cierres mensuales; entrada = coordenada −2…2, objetivo = Close − media.', NOTE_COORD, 'muestra')
     rep.card('method', 'Evaluación sobre la misma muestra', 'Todos los modelos se ajustan y se miden con las mismas observaciones.',
              'Mide cuánto puede aproximar cada modelo; no mide capacidad de generalizar.', 'sobreajuste')
@@ -73,7 +73,7 @@ def evaluation_report(*, mode: str, sizes: tuple[int, int, int], lookahead: bool
     ntr, nva, nte = sizes
     i_tr, i_va, i_te = idx
     rep = Report(f'Evaluación TR / VA / TE: elección del grado OLS{" y red" if hist else ""}')
-    rep.equation = f'grado elegido = argmin MSE(VA)  →  OLS grado {d_best}'
+    rep.equation = f'grado elegido = argmin MSE(VA)  →  Polinomio grado {d_best}'
     rep.formulas = ['TR ajusta los parámetros · VA elige hiperparámetros (grado, parada) · TE se mide una sola vez', 'Brecha = MSE(VA) − MSE(TR)']
     rep.card('data', 'Datos y partición', f'Partición {mode}: TR {ntr} · VA {nva} · TE {nte}. Objetivo centrado con la media de TR ({mean_tr:.5f}).',
              'VA y TE no participan en el centrado: así no se filtra información.', 'validacion')
@@ -109,9 +109,9 @@ def evaluation_report(*, mode: str, sizes: tuple[int, int, int], lookahead: bool
     rep.check('validation', 'TE frente a VA (OLS)', 'exito' if te_ols <= 2 * best['MSE VA'] else 'alerta', f'MSE TE {g(te_ols)} · MSE VA {g(best["MSE VA"])}.',
               'La elección por VA se sostiene en datos nuevos.' if te_ols <= 2 * best['MSE VA'] else 'TE es mucho peor que VA: la serie cambió de régimen o VA era demasiado optimista.', 'validacion')
     if 'DNN' in te_mse:
-        rep.check('validation', 'Red frente a OLS en TE', 'info', f'Red {g(te_mse["DNN"])} · OLS grado {d_best} {g(te_ols)}.',
+        rep.check('validation', 'Red frente a OLS en TE', 'info', f'Red {g(te_mse["DNN"])} · Polinomio grado {d_best} {g(te_ols)}.',
                   'La red gana en TE.' if te_mse['DNN'] < te_ols else 'OLS iguala o supera a la red en TE con muchos menos parámetros.')
-    rep.card('conclusion', 'Veredicto', f'VA elige OLS grado {d_best}; MSE TE {g(te_ols)}.', 'Esa es la cifra que se puede defender fuera de muestra, porque TE no intervino en ninguna decisión.')
+    rep.card('conclusion', 'Veredicto', f'VA elige Polinomio grado {d_best}; MSE TE {g(te_ols)}.', 'Esa es la cifra que se puede defender fuera de muestra, porque TE no intervino en ninguna decisión.')
     rep.reading = [f'El grado {d_best} es el mejor compromiso: sube el grado y el error en TR baja, pero el de VA se degrada.',
                    f'En TE el modelo elegido tiene MSE {g(te_ols)}, frente a {g(best["MSE VA"])} en VA.', *([f'La red terminó en {len(hist["loss"])} épocas y restauró la {hist["best_epoch"]}.'] if hist else [])]
     rep.cautions = [NOTE_COORD, 'Con monitor «loss» la parada no mira VA; «val_loss» es la opción segura.']
@@ -162,7 +162,7 @@ def crossval_report(*, scheme: str, k: int, focus: int, clip: float, table: list
     rep.table('results', 'R² por modelo', ['Modelo', 'Familia', 'R² medio', 'R² mediana', 'Peor pliegue', 'R² por pliegue'], rows, 'r2')
     pos = [r for r in table]
     _lines(rep, 'results', f'R² mediano por modelo (recortado en {clip:g})', 'Modelo', 'R² mediana', [{**_scatter('R² mediana', list(range(len(pos))), [max(r['R² mediana'], clip) for r in pos], '#4cc9f0', 11), 'text': [r['modelo'] for r in pos]}], 'Orden de la tabla: de izquierda a derecha, grado creciente y luego redes.', 'r2')
-    rep.table('results', f'OLS grado {focus}: R² según el esquema', ['Esquema', 'R² medio', 'R² mediana'], [[r['esquema'], r['R² medio'], r['R² mediana']] for r in compare], 'validacion')
+    rep.table('results', f'Polinomio grado {focus}: R² según el esquema', ['Esquema', 'R² medio', 'R² mediana'], [[r['esquema'], r['R² medio'], r['R² mediana']] for r in compare], 'validacion')
     rep.check('diagnostics', 'Mejor modelo', 'exito' if best['R² mediana'] > 0 else 'alerta', f'{best["modelo"]}: R² mediano {g(best["R² mediana"])} (peor pliegue {g(best["R² peor pliegue"])}).',
               'Explica más que la media en datos no vistos.' if best['R² mediana'] > 0 else 'Ningún modelo supera a la media: la coordenada no tiene poder explicativo.', 'r2')
     spread = best['R² mediana'] - best['R² peor pliegue']

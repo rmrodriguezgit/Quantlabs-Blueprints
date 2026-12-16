@@ -54,7 +54,7 @@ class FundamentalsTest(unittest.TestCase):
         self.assertTrue(all(s['splits'][k] >= 5 for k in ('train', 'validation', 'test')))
         sweep = [r for r in s['table'] if r['bloque'].startswith('OLS')]
         best = min(sweep, key=lambda r: r['MSE VA'])
-        self.assertEqual(s['selected'], f"OLS grado {best['grado']}")
+        self.assertEqual(s['selected'], f"Polinomio grado {best['grado']}")
         # TR sólo baja con el grado; la brecha VA−TR crece
         self.assertGreater(sweep[-1]['brecha VA−TR'], sweep[0]['brecha VA−TR'])
 

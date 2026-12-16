@@ -121,7 +121,7 @@ class OLSTest(unittest.TestCase):
             for k in ('TR', 'VA', 'TE'):
                 self.assertAlmostEqual(r[f'{k} RMSE'], r[f'{k} MSE'] ** .5, places=6)
                 self.assertGreaterEqual(r[f'{k} RMSE'] + 1e-9, r[f'{k} MAE'])
-        self.assertEqual(s['selected'], f"OLS grado {int(s['metrics']['grado elegido'])}")
+        self.assertEqual(s['selected'], f"Polinomio grado {int(s['metrics']['grado elegido'])}")
 
     def test_poly_evaluator_in_sample_and_selection_ignore_test(self) -> None:
         s = run_curve('poly_evaluator', {'evaluation': 'in_sample'})

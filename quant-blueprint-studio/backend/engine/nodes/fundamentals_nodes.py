@@ -8,7 +8,7 @@ mismo frame (más ``Split`` en la evaluación) y publica su informe con tabla, m
   cap5_biasvar     · Sesgo-varianza   alto sesgo (grado bajo) frente a alta varianza (grado alto)
   cap5_crossval    · Valid. cruzada   K-Fold, K-Fold barajado y TimeSeriesSplit; OLS y DNN
 
-Éxito (OLS grado 5, curva de aprendizaje, DNN 1→256→1) ya lo cubre ``curve_fit``; los datos, ``curve_data``.
+Éxito (Polinomio grado 5, curva de aprendizaje, DNN 1→256→1) ya lo cubre ``curve_fit``; los datos, ``curve_data``.
 El objetivo se centra con la media de toda la muestra, como en el capítulo: es descriptivo, y las
 particiones de la evaluación reportan por separado TR, VA y TE.
 """
@@ -180,14 +180,14 @@ def _clip(rows: list[dict[str, Any]], lo: float, hi: float) -> list[dict[str, An
 # ---------------------------------------------------------------- M3 · capacidad
 def capacity(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) -> tuple[pd.DataFrame, dict[str, Any]]:
     f, l = _xy(frame)
-    degrees = _ints(p.get('ols_degrees', '1,3,5,7,9,11'), 'Grados OLS', 0, 21, 8)
+    degrees = _ints(p.get('ols_degrees', '1,3,5,7,9,11'), 'Grados del polinomio', 0, 21, 8)
     configs = _configs(p.get('dnn_configs', '1x256,3x256')) if p.get('dnn', True) else []
     epochs, seed = _epochs(p, 1500), _seed(p)
     table, fits = [], {}
     for d in degrees:
         fit = np.polyval(polyfit(f, l, d), f)
-        fits[f'OLS grado {d}'] = fit
-        table.append({'modelo': f'OLS grado {d}', 'familia': 'OLS', 'capacidad': f'grado {d}', 'parámetros': d + 1, 'MSE': mse(l, fit)})
+        fits[f'Polinomio grado {d}'] = fit
+        table.append({'modelo': f'Polinomio grado {d}', 'familia': 'OLS', 'capacidad': f'grado {d}', 'parámetros': d + 1, 'MSE': mse(l, fit)})
     for hl, hu in configs:
         if progress:
             progress({'detail': f'DNN {hl}×{hu}'})
@@ -210,7 +210,7 @@ def capacity(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) 
     for c in charts: c['in_report'] = True
     report = capacity_report(n=len(f), f=f, l=l, fits=fits, table=table, epochs=epochs, mono=mono, best=best)
     return _out(frame), _report('cap5_capacity', report=report, selected=best['modelo'], scope='ajuste en muestra completa (in-sample)', features=FEATURES,
-                                splits=_splits(len(f)), metrics={'mejor MSE': best['MSE'], 'MSE OLS grado mínimo': ols[0]['MSE'] if ols else 0.0},
+                                splits=_splits(len(f)), metrics={'mejor MSE': best['MSE'], 'MSE Polinomio grado mínimo': ols[0]['MSE'] if ols else 0.0},
                                 table=table, charts=charts, notes=notes)
 
 
@@ -235,7 +235,7 @@ def evaluation(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None
     lookahead = bool(i_tr.max() > i_te.min())
     close = frame['Close'].to_numpy(float)
     l = close - close[i_tr].mean()  # media sólo de TR: ni VA ni TE influyen en el centrado
-    degrees = _ints(p.get('degrees', '1,5,9,13,17,21'), 'Grados OLS', 0, 21, 8)
+    degrees = _ints(p.get('degrees', '1,5,9,13,17,21'), 'Grados del polinomio', 0, 21, 8)
     degrees = [d for d in degrees if d < len(i_tr)]
     if not degrees:
         raise ValueError('Ningún grado es menor que el tamaño de TR.')
@@ -255,7 +255,7 @@ def evaluation(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None
              f'Partición {mode}: TR {len(i_tr)} · VA {len(i_va)} · TE {len(i_te)}. VA elige hiperparámetros; TE se mide una sola vez al final.',
              'ALERTA: la partición aleatoria mezcla pasado y futuro (TR contiene fechas posteriores a TE). Es válida para datos no temporales; en series financieras usa «chronological».' if lookahead
              else 'Partición cronológica: todo TR es anterior a TE; no hay mirada al futuro.',
-             f'VA elige OLS grado {d_best}. Un grado mayor baja el MSE en TR pero el de VA acaba subiendo: sobreajuste.']
+             f'VA elige Polinomio grado {d_best}. Un grado mayor baja el MSE en TR pero el de VA acaba subiendo: sobreajuste.']
     hist, net_label, monitor, patience = None, '', 'val_loss', 0
     if p.get('dnn', True):
         hl, hu, epochs = int(p.get('hidden_layers', 2)), int(p.get('hidden_units', 256)), _epochs(p, 3000)
@@ -285,7 +285,7 @@ def evaluation(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None
     te_mse = {k: mse(l[i_te], v) for k, v in te_pred.items()}
     report = evaluation_report(mode=mode, sizes=(len(i_tr), len(i_va), len(i_te)), lookahead=lookahead, mean_tr=float(close[i_tr].mean()), f=f, l=l, idx=(i_tr, i_va, i_te), sweep=sweep, d_best=d_best,
                                te_pred=te_pred, te_mse=te_mse, hist=hist, net_label=net_label, monitor=monitor, patience=patience)
-    return out, _report('cap5_evaluation', report=report, selected=f'OLS grado {d_best}', scope=f'{mode} · TR ajusta · VA elige · TE una vez', features=FEATURES,
+    return out, _report('cap5_evaluation', report=report, selected=f'Polinomio grado {d_best}', scope=f'{mode} · TR ajusta · VA elige · TE una vez', features=FEATURES,
                         splits={'train': len(i_tr), 'validation': len(i_va), 'test': len(i_te)}, metrics={**metrics, 'mirada al futuro': float(lookahead)},
                         table=table, charts=charts, notes=notes)
 
@@ -341,7 +341,7 @@ def crossval(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) 
     scheme, k, seed = str(p.get('scheme', 'kfold')), int(p.get('folds', 5)), int(p.get('seed', 100))
     if scheme not in SCHEMES or not 3 <= k <= 10:
         raise ValueError('Esquema kfold, kfold_shuffle o timeseries y 3–10 pliegues.')
-    degrees = _ints(p.get('degrees', '0,1,2,3,4,5,6,7,8,9'), 'Grados OLS', 0, 15, 12)
+    degrees = _ints(p.get('degrees', '0,1,2,3,4,5,6,7,8,9'), 'Grados del polinomio', 0, 15, 12)
     focus = int(p.get('focus_degree', 5))
     clip = float(p.get('clip_r2', -10))
     if not -1000 <= clip <= -1:
@@ -363,7 +363,7 @@ def crossval(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) 
                       'R² peor pliegue': float(np.min(scores)), 'pliegues': ' · '.join(f'{s:.2f}' for s in scores)})
 
     for d in degrees:
-        add(f'OLS grado {d}', 'OLS', score(folds, ols(d)))
+        add(f'Polinomio grado {d}', 'OLS', score(folds, ols(d)))
     if p.get('dnn', False):
         epochs = _epochs(p, 300)
         for hl, hu in _configs(p.get('dnn_configs', '1x36,3x256')):
@@ -380,18 +380,18 @@ def crossval(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = None) 
                for sc in [score(_folds(s, k, len(f), seed), ols(focus))]]
     best = max(table, key=lambda r: r['R² mediana'])
     charts = [chart(f'R² mediano por modelo ({scheme}, {k} pliegues; recortado en {clip:g})', _clip([{'modelo': r['modelo'], 'R² mediana': r['R² mediana']} for r in table], clip, 1.0), ['R² mediana'], 'modelo', 'bar'),
-              chart(f'OLS grado {focus} · R² mediano según el esquema (recortado)', _clip([{'esquema': r['esquema'], 'R² mediana': r['R² mediana']} for r in compare], clip, 1.0), ['R² mediana'], 'esquema', 'bar')]
+              chart(f'Polinomio grado {focus} · R² mediano según el esquema (recortado)', _clip([{'esquema': r['esquema'], 'R² mediana': r['R² mediana']} for r in compare], clip, 1.0), ['R² mediana'], 'esquema', 'bar')]
     leak = next(r for r in compare if r['esquema'] == 'kfold_shuffle')['R² mediana'] - next(r for r in compare if r['esquema'] == 'timeseries')['R² mediana']
     notes = ['Validación cruzada: varias particiones TR/VA se prueban para no depender de un único corte. En el capítulo es 5-fold sin barajar sobre OLS polinómico.',
              'Los pliegues de los extremos (extrapolar a izquierda o derecha) son los peores para polinomios de grado alto; el pliegue central suele ser el mejor.',
-             f'Comparación de esquemas con OLS grado {focus}: K-Fold barajado supera a TimeSeriesSplit en {leak:.2f} de R² mediano; esa diferencia viene de mirar al futuro (interpola entre vecinos) y no es rendimiento real en series temporales.',
+             f'Comparación de esquemas con Polinomio grado {focus}: K-Fold barajado supera a TimeSeriesSplit en {leak:.2f} de R² mediano; esa diferencia viene de mirar al futuro (interpola entre vecinos) y no es rendimiento real en series temporales.',
              'El gráfico recorta el R² por debajo del umbral para poder leerse; la tabla guarda los valores exactos.']
     for c in charts: c['in_report'] = True
     report = crossval_report(scheme=scheme, k=k, focus=focus, clip=clip, table=table, compare=compare, best=best, leak=leak)
     return _out(frame), _report('cap5_crossval', report=report, selected=best['modelo'], scope=f'{scheme} · {k} pliegues', features=FEATURES, splits=_splits(len(f)),
                                 metrics={'mejor R² mediana': best['R² mediana'], f'R² mediana KFold barajado (g{focus})': next(r for r in compare if r['esquema'] == 'kfold_shuffle')['R² mediana'],
                                          f'R² mediana TimeSeriesSplit (g{focus})': next(r for r in compare if r['esquema'] == 'timeseries')['R² mediana']},
-                                table=[*table, *[{'modelo': f'OLS grado {focus}', 'familia': 'comparación', **r, 'pliegues': ''} for r in compare]], charts=charts, notes=notes)
+                                table=[*table, *[{'modelo': f'Polinomio grado {focus}', 'familia': 'comparación', **r, 'pliegues': ''} for r in compare]], charts=charts, notes=notes)
 
 
 STEPS = {'cap5_capacity': capacity, 'cap5_evaluation': evaluation, 'cap5_biasvar': biasvar, 'cap5_crossval': crossval}

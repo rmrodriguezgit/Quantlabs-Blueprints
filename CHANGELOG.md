@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.1 — 2026-12-16
+
+- Cap. 5 · 4 Evaluación se separa en tres herramientas independientes: **OLS** (recta), **Evaluador de polinomios** (grados 1,5,9,13,17,21, TR/VA/TE 50/25/25) y **Redes DNN · capacidad** (2x256 con early stopping sobre VA).
+- Los modelos polinómicos ya no se llaman «OLS»: «Polinomio grado N» en Capacidad, Evaluación, Validación cruzada y en las recetas de notebook (OLS = sólo grado 1).
+- La lista explícita de grados admite hasta 21.
+
 ## v0.10.0 — 2026-12-16
 
 - Nueva herramienta independiente **Redes DNN · capacidad** (`dnn_capacity`): redes densas ReLU `capasxunidades` (por defecto `1x256,3x256`) con MAE, MSE, RMSE y R² por partición, curva aprendida por red, capacidad frente a error, MSE por época y reporte estructurado; evaluación in_sample o temporal.

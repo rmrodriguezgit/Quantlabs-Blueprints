@@ -2814,7 +2814,7 @@ export const catalog: Record<Kind, Definition> = {
     output: "frame",
     fields: [
       { key: "degree_min", label: "Grado mínimo", value: 1, min: 1, max: 15 },
-      { key: "degree_max", label: "Grado máximo", value: 10, min: 1, max: 15 },
+      { key: "degree_max", label: "Grado máximo", value: 10, min: 1, max: 21 },
       {
         key: "degrees",
         label: "Grados explícitos (coma; vacío = rango)",
