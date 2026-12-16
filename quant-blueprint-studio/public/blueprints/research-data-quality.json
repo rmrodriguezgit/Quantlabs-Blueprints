@@ -6,6 +6,7 @@
       "id": "research-data-quality",
       "title": "Data · calidad y relleno causal",
       "area": "Data · calidad",
+      "category": "Datos y estadística",
       "description": "Orden temporal, detección de duplicados, valores no finitos y forward fill limitado.",
       "instructions": [
         "Fuente synthetic por defecto para ejecución reproducible sin internet; selecciona yfinance para activos reales.",

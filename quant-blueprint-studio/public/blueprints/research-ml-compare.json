@@ -6,6 +6,7 @@
       "id": "research-ml-compare",
       "title": "ML · siete alternativas con selección VA",
       "area": "ML · modelos clásicos",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Baseline de media, Ridge, ElasticNet, Random Forest, Histogram Boosting, SVR y KNN; selección por VA y evaluación única TE.",
       "instructions": [
         "Fuente synthetic por defecto para ejecución reproducible sin internet; selecciona yfinance para activos reales.",

@@ -6,6 +6,7 @@
       "id": "taxonomy-anomaly",
       "title": "No supervisado · Detección de anomalías",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Isolation Forest, Z-Score y One-Class SVM marcan sesiones raras.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

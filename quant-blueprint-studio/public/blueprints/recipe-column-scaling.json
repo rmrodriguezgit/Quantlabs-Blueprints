@@ -6,6 +6,7 @@
       "id": "recipe-column-scaling",
       "title": "Receta · StandardScaler visible y auditable",
       "area": "Herramientas · recetas modulares",
+      "category": "Datos y estadística",
       "description": "Ajusta sólo el primer 65% de filas y transforma todo; conserva Close junto a Scaled_Close.",
       "instructions": [
         "Transformación visible para inspección: StandardScaler se ajusta una vez sobre las primeras filas y transforma las demás sin reajuste.",

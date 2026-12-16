@@ -1,0 +1,269 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-2-exito",
+      "title": "Cap. 5 · 2 Éxito: OLS grado 5 y red 1→256→1 medidos con MSE",
+      "area": "2 · Éxito: OLS y redes",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "Éxito = MSE entre etiquetas y predicción. Ajusta OLS con monomios hasta grado 5 (con su curva de aprendizaje al ampliar los datos) y una red densa de 769 parámetros.",
+      "instructions": [
+        "Rama superior: OLS polinómico de grado 5; el gráfico de aprendizaje (gráfico 3 del informe) muestra cómo baja el MSE al exponerlo a más datos.",
+        "Rama inferior: red 1→256 ReLU→1 con RMSprop y 1500 épocas; el último gráfico es el MSE por época.",
+        "Evaluation=in_sample: miden aproximación, no capacidad de pronóstico. Para extrapolar en el tiempo cambia a temporal en el Inspector.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "ols",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_fit",
+              "label": "OLS · grado 5",
+              "params": {
+                "name": "OLS · grado 5",
+                "variant": "ols",
+                "evaluation": "in_sample",
+                "widths": "256",
+                "degree": 5,
+                "activation": "ReLU",
+                "optimizer": "RMSprop",
+                "normalize": false,
+                "epochs": 1500,
+                "batch_size": 32,
+                "lr": 0.001,
+                "l2": 0,
+                "reduce_lr": false,
+                "train_ratio": 0.65,
+                "val_ratio": 0.15,
+                "patience": 100,
+                "seed": 100
+              }
+            }
+          },
+          {
+            "id": "dnn",
+            "type": "blueprint",
+            "position": {
+              "x": 1000,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_fit",
+              "label": "Red · 1→256 ReLU→1",
+              "params": {
+                "name": "Red · 1→256 ReLU→1",
+                "variant": "dense",
+                "evaluation": "in_sample",
+                "widths": "256",
+                "degree": 5,
+                "activation": "ReLU",
+                "optimizer": "RMSprop",
+                "normalize": false,
+                "epochs": 1500,
+                "batch_size": 32,
+                "lr": 0.001,
+                "l2": 0,
+                "reduce_lr": false,
+                "train_ratio": 0.65,
+                "val_ratio": 0.15,
+                "patience": 100,
+                "seed": 100
+              }
+            }
+          },
+          {
+            "id": "ols-fit",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "OLS · datos y curva",
+              "params": {
+                "title": "OLS · datos y curva",
+                "plot_source": "auto",
+                "plot_columns": "",
+                "study_chart": 0,
+                "chart_type": "scatter_line",
+                "color": "Mint",
+                "x_column": "coordinate",
+                "scatter_columns": "actual",
+                "y_scale": "linear"
+              }
+            }
+          },
+          {
+            "id": "ols-learn",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "OLS · curva de aprendizaje",
+              "params": {
+                "title": "OLS · MSE al ampliar los datos",
+                "plot_source": "auto",
+                "plot_columns": "",
+                "study_chart": 2,
+                "chart_type": "line",
+                "color": "Violet",
+                "x_column": "samples",
+                "scatter_columns": "actual",
+                "y_scale": "linear"
+              }
+            }
+          },
+          {
+            "id": "dnn-fit",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Red · datos y curva",
+              "params": {
+                "title": "Red · datos y curva",
+                "plot_source": "auto",
+                "plot_columns": "",
+                "study_chart": 0,
+                "chart_type": "scatter_line",
+                "color": "Orange",
+                "x_column": "coordinate",
+                "scatter_columns": "actual",
+                "y_scale": "linear"
+              }
+            }
+          },
+          {
+            "id": "dnn-loss",
+            "type": "blueprint",
+            "position": {
+              "x": 1000,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Red · MSE por época",
+              "params": {
+                "title": "Red · MSE por época",
+                "plot_source": "auto",
+                "plot_columns": "",
+                "study_chart": 2,
+                "chart_type": "line",
+                "color": "Violet",
+                "x_column": "epoch",
+                "scatter_columns": "actual",
+                "y_scale": "linear"
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-ols",
+            "source": "monthly",
+            "target": "ols",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-dnn",
+            "source": "monthly",
+            "target": "dnn",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "ols-ols-fit",
+            "source": "ols",
+            "target": "ols-fit",
+            "sourceHandle": "tensor",
+            "targetHandle": "tensor",
+            "animated": true
+          },
+          {
+            "id": "ols-ols-learn",
+            "source": "ols",
+            "target": "ols-learn",
+            "sourceHandle": "tensor",
+            "targetHandle": "tensor",
+            "animated": true
+          },
+          {
+            "id": "dnn-dnn-fit",
+            "source": "dnn",
+            "target": "dnn-fit",
+            "sourceHandle": "tensor",
+            "targetHandle": "tensor",
+            "animated": true
+          },
+          {
+            "id": "dnn-dnn-loss",
+            "source": "dnn",
+            "target": "dnn-loss",
+            "sourceHandle": "tensor",
+            "targetHandle": "tensor",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

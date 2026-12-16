@@ -6,6 +6,7 @@
       "id": "taxonomy-dimred",
       "title": "No supervisado · Reducción de dimensionalidad",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "PCA, ICA, t-SNE y UMAP reducen rasgos conservando la información clave.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

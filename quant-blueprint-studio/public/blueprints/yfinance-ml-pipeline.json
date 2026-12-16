@@ -6,6 +6,7 @@
       "id": "yfinance-ml-pipeline",
       "title": "ML Pipeline · 8 módulos (SPY, dirección del día siguiente)",
       "area": "Machine learning",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Flujo ML completo con módulos independientes: seleccionar columnas, rendimientos, limpieza, división TR/VA/TE, entrenamiento con selección en VA, evaluación en TE frente a línea base, pronóstico y gráficos.",
       "instructions": [
         "Requiere internet (yfinance). Cada módulo se configura en el Inspector.",

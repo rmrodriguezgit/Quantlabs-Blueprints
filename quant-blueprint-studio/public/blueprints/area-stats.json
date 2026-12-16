@@ -6,6 +6,7 @@
       "id": "area-stats",
       "title": "Descomposición y escalado",
       "area": "Estadística",
+      "category": "Datos y estadística",
       "description": "La descomposición es diagnóstica; nunca entra al modelo como información futura.",
       "instructions": [
         "Carga y ejecuta. Selecciona cada nodo para modificar sus parámetros.",

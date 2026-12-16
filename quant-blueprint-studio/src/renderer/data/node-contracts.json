@@ -580,6 +580,26 @@
       "input": "frame",
       "output": "frame",
       "extraInputs": {}
+    },
+    "cap5_capacity": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
+    },
+    "cap5_evaluation": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
+    },
+    "cap5_biasvar": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
+    },
+    "cap5_crossval": {
+      "input": "frame",
+      "output": "frame",
+      "extraInputs": {}
     }
   },
   "tensorSources": {

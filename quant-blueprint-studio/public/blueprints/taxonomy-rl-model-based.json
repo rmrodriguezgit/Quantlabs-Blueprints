@@ -6,6 +6,7 @@
       "id": "taxonomy-rl-model-based",
       "title": "Refuerzo · Model-Based",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Dyna-Q y MCTS planifican con un modelo del entorno aprendido en TR. Comparadas con comprar y mantener y efectivo.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

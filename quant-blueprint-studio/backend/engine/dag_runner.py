@@ -17,6 +17,7 @@ from .nodes.yfinance_nodes import yfinance_data
 from .nodes.ml_pipeline_nodes import STEPS as ML_STEPS
 from .nodes.taxonomy_nodes import STEPS as TAX_STEPS
 from .nodes.ae_pipeline_nodes import STEPS as AE_STEPS
+from .nodes.fundamentals_nodes import STEPS as FM_STEPS
 from .nodes.gen_pipeline_nodes import STEPS as GEN_STEPS
 from .nodes.sup_pipeline_nodes import STEPS as SUP_STEPS
 from .nodes.rl_pipeline_nodes import STEPS as RL_STEPS
@@ -161,8 +162,8 @@ class DAGRunner:
                     output,study_report=(GEN_STEPS.get(kind) or SUP_STEPS.get(kind) or RL_STEPS[kind])(upstream,params,(lambda event: progress({'node':key,'status':'epoch' if 'epoch' in event else 'running',**event})) if progress else None)
                     report['scaling_audits'].extend({'id':key,'node_title':node['data'].get('label',kind),**audit} for audit in study_report.pop('scaling_audits',[]))
                     report['studies'].append({'id':key,'title':node['data'].get('label',kind),**study_report})
-                elif (kind in ML_STEPS or kind in AE_STEPS or kind in TAX_STEPS) and isinstance(upstream,pd.DataFrame):
-                    output,study_report=(ML_STEPS.get(kind) or TAX_STEPS.get(kind) or AE_STEPS[kind])(upstream,params,(lambda event: progress({'node':key,'status':'running',**event})) if progress else None)
+                elif (kind in ML_STEPS or kind in AE_STEPS or kind in TAX_STEPS or kind in FM_STEPS) and isinstance(upstream,pd.DataFrame):
+                    output,study_report=(ML_STEPS.get(kind) or TAX_STEPS.get(kind) or FM_STEPS.get(kind) or AE_STEPS[kind])(upstream,params,(lambda event: progress({'node':key,'status':'running',**event})) if progress else None)
                     report['studies'].append({'id':key,'title':node['data'].get('label',kind),**study_report})
                 elif kind == 'yfinance_data':
                     output,study_report=yfinance_data(params,(lambda event: progress({'node':key,'status':'running',**event})) if progress else None)

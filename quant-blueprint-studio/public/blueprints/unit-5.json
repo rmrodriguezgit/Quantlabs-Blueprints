@@ -6,6 +6,7 @@
       "id": "unit-5",
       "title": "Unidad 5 · Búsqueda temporal",
       "area": "Hiperparámetros",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Búsqueda aleatoria con folds causales dentro de train, escaladores por fold y modelo final con checkpoint en validación.",
       "instructions": [
         "Propósito: optimizar una MLP (anchura, profundidad, lr, weight decay) sin tocar validación ni test durante la búsqueda.",

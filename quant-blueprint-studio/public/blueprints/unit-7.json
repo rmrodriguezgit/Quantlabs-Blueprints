@@ -6,6 +6,7 @@
       "id": "unit-7",
       "title": "Unidad 7 · LSTM / GRU / bidireccional",
       "area": "Redes recurrentes",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Secuencias (batch, 20, 11), cuatro celdas recurrentes como herramientas independientes, selección por validación y Ridge.",
       "instructions": [
         "Propósito: estimar el siguiente intradía a partir de veinte sesiones de indicadores con memoria recurrente.",

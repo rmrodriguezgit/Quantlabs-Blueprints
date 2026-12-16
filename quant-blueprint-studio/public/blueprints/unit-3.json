@@ -6,6 +6,7 @@
       "id": "unit-3",
       "title": "Unidad 3 · SGD / RMSprop / AdamW",
       "area": "Entrenamiento",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Misma MLP, mismos pesos iniciales y mismo presupuesto; sólo cambia el optimizador.",
       "instructions": [
         "Propósito: comparar tres reglas de actualización (SGD, RMSprop, AdamW) en igualdad de condiciones.",

@@ -6,6 +6,7 @@
       "id": "yfinance-data-intraday",
       "title": "yfinance Data · intradía, ajustes y acciones corporativas",
       "area": "Datos e indicadores",
+      "category": "Datos y estadística",
       "description": "Descarga un ticker de Yahoo Finance eligiendo intervalo, periodo o fechas, ajuste por dividendos/splits, pre/post mercado y acciones corporativas, y lo prepara con Technical Features.",
       "instructions": [
         "Requiere internet. Cambia ticker, intervalo y periodo en el Inspector de yfinance Data.",

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 — 2026-12-15
+
+- Capítulo 5 · Machine Learning: seis Blueprints (datos, éxito, capacidad, evaluación, sesgo-varianza y validación cruzada) y cuatro herramientas nuevas `cap5_*`. [Guía](docs/FUNDAMENTOS_ML_CAP5.md).
+- Biblioteca organizada por categorías (8 grupos): filtro por categoría, área y texto, y lista agrupada. `scripts/organize_library.py` clasifica y ordena; 57 entradas.
+
 ## v0.7.1 — 2026-11-03
 
 - Technical Features muestra LogReturn, CumulativeLogReturn y Volatility como salidas automáticas y todas las columnas previstas; período de volatilidad configurable.

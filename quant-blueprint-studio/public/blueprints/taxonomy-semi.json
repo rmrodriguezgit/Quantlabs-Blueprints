@@ -6,6 +6,7 @@
       "id": "taxonomy-semi",
       "title": "Semi-supervisado",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Self-Training, Co-Training y Label Propagation con sólo 10 % de etiquetas en TR, frente a referencia y techo.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

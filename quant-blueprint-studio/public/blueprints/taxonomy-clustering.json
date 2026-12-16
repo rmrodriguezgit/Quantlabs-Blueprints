@@ -6,6 +6,7 @@
       "id": "taxonomy-clustering",
       "title": "No supervisado · Clustering",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "K-Means, DBSCAN y jerárquico agrupan sesiones similares (regímenes); silhouette compara.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

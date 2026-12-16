@@ -6,6 +6,7 @@
       "id": "notebook-keras-1-256-1",
       "title": "Infografía Keras · 1 → 256 ReLU → 1",
       "area": "Notebook · arquitectura neuronal",
+      "category": "Notebook EUR/USD",
       "description": "Regresión de una entrada con Dense(256, ReLU), salida lineal, MSE y RMSprop. Arquitectura explícita: 512 + 257 = 769 parámetros.",
       "instructions": [
         "Arquitectura de la infografía implementada con el motor PyTorch del proyecto; no ejecuta Keras ni promete pesos o resultados numéricos idénticos.",

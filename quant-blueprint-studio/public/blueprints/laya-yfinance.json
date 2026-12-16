@@ -6,6 +6,7 @@
       "id": "laya-yfinance",
       "title": "LAYA-01 · Laya-MLX · decisiones tipadas sobre yfinance",
       "area": "Laya · decisiones tipadas",
+      "category": "Laya y Polymarket",
       "description": "Laya responde tres preguntas por día (choice, score, noul); un ajuste logístico calibra sus pesos y un bucle de retroalimentación los corrige con cada resultado real.",
       "instructions": [
         "Requiere Apple Silicon y laya-mlx en .venv. La primera ejecución descarga el modelo (~800 MB) y tarda ~1–2 min; después usa caché.",

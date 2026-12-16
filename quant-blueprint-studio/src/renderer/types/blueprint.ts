@@ -30,6 +30,10 @@ export type Kind =
   | "ml_semi"
   | "ml_selfsup"
   | "ml_rl"
+  | "cap5_capacity"
+  | "cap5_evaluation"
+  | "cap5_biasvar"
+  | "cap5_crossval"
   | "ae_split"
   | "sup_target"
   | "sup_split"
@@ -754,6 +758,54 @@ export const catalog: Record<Kind, Definition> = {
       { key: "train_ratio", label: "Fracción TR", value: 0.7, min: 0.3, max: 0.9, step: 0.05 },
       { key: "val_ratio", label: "Fracción VA", value: 0.15, min: 0.05, max: 0.4, step: 0.05 },
       { key: "seed", label: "Semilla", value: 42, min: 0, max: 99999 },
+    ],
+  },
+  cap5_capacity: {
+    label: "Capacidad", subtitle: "Cap. 5 · OLS por grado · DNN por capas × unidades", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "ols_degrees", label: "Grados OLS (coma, 0–21)", value: "1,3,5,7,9,11" },
+      { key: "dnn", label: "Incluir redes neuronales", value: true },
+      { key: "dnn_configs", label: "Redes capasxunidades (coma, máx. 3)", value: "1x256,3x256" },
+      { key: "epochs", label: "Épocas DNN", value: 1500, min: 1, max: 5000 },
+      { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
+    ],
+  },
+  cap5_evaluation: {
+    label: "Evaluación TR / VA / TE", subtitle: "Cap. 5 · sobreajuste · early stopping · test una vez", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "split", label: "Partición", value: "chronological", options: ["chronological", "random"] },
+      { key: "val_ratio", label: "Fracción VA", value: 0.25, min: 0.05, max: 0.4, step: 0.05 },
+      { key: "test_ratio", label: "Fracción TE", value: 0.25, min: 0.05, max: 0.4, step: 0.05 },
+      { key: "degrees", label: "Grados OLS (coma, 0–21)", value: "1,5,9,13,17,21" },
+      { key: "dnn", label: "Entrenar DNN con early stopping", value: true },
+      { key: "hidden_layers", label: "Capas ocultas DNN", value: 2, min: 1, max: 5 },
+      { key: "hidden_units", label: "Unidades por capa", value: 256, min: 1, max: 512 },
+      { key: "epochs", label: "Épocas máximas", value: 3000, min: 1, max: 5000 },
+      { key: "patience", label: "Paciencia (early stopping)", value: 100, min: 1, max: 1000 },
+      { key: "monitor", label: "Monitor", value: "val_loss", options: ["val_loss", "loss"] },
+      { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
+    ],
+  },
+  cap5_biasvar: {
+    label: "Sesgo y varianza", subtitle: "Cap. 5 · alto sesgo vs alta varianza · MSE, R², sesgo, varianza", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "points", label: "Primeros puntos usados", value: 20, min: 12, max: 60 },
+      { key: "low_degree", label: "Grado del modelo de alto sesgo", value: 1, min: 0, max: 20 },
+      { key: "high_degree", label: "Grado del modelo de alta varianza", value: 9, min: 1, max: 21 },
+    ],
+  },
+  cap5_crossval: {
+    label: "Validación cruzada", subtitle: "Cap. 5 · K-Fold · K-Fold barajado · TimeSeriesSplit · OLS y DNN", category: "19 / FUNDAMENTOS ML · CAP. 5", color: "#7dcfff", input: "frame", output: "frame",
+    fields: [
+      { key: "scheme", label: "Esquema", value: "kfold", options: ["kfold", "kfold_shuffle", "timeseries"] },
+      { key: "folds", label: "Pliegues", value: 5, min: 3, max: 10 },
+      { key: "degrees", label: "Grados OLS (coma, 0–15)", value: "0,1,2,3,4,5,6,7,8,9" },
+      { key: "focus_degree", label: "Grado para comparar esquemas", value: 5, min: 0, max: 15 },
+      { key: "dnn", label: "Incluir redes neuronales (lento)", value: false },
+      { key: "dnn_configs", label: "Redes capasxunidades", value: "1x36,3x256" },
+      { key: "epochs", label: "Épocas DNN", value: 300, min: 1, max: 5000 },
+      { key: "clip_r2", label: "Recorte de R² en gráficos", value: -10, min: -1000, max: -1 },
+      { key: "seed", label: "Semilla", value: 100, min: 0, max: 99999 },
     ],
   },
   ml_evaluate: {

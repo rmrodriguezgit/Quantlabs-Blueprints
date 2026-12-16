@@ -6,11 +6,17 @@ const path = require('node:path');
 const temporary=mkdtempSync(path.join(tmpdir(),'quantlabs-library-'));
 try {
   execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'src/renderer/library.ts','--outDir',temporary,'--module','commonjs','--target','es2022','--skipLibCheck','--esModuleInterop','--resolveJsonModule'],{stdio:'inherit'});
-  const {parseLibrary,isGraph,readSaved,storeSaved}=require(path.join(temporary,'library.js'));
+  const {parseLibrary,isGraph,readSaved,storeSaved,categoryOf}=require(path.join(temporary,'library.js'));
   const {networkBindings,syncNetworkInputs}=require(path.join(temporary,'types/blueprint.js'));
   const original=JSON.parse(readFileSync('public/blueprints/library.json','utf8'));
-  assert.equal(parseLibrary(original).length,51);
+  assert.equal(parseLibrary(original).length,57);
   assert.equal(parseLibrary(original).filter(e=>e.infographic).length,11);
+  assert.ok(original.entries.every(e=>typeof e.category==='string'&&e.category.length),'every entry has a category');
+  assert.equal(original.entries.filter(e=>e.category==='Fundamentos ML · Capítulo 5').length,6);
+  const order=[...new Set(original.entries.map(e=>e.category))];
+  assert.deepEqual(original.entries.map(e=>e.category),order.flatMap(c=>original.entries.filter(e=>e.category===c).map(()=>c)),'entries are grouped by category');
+  assert.equal(categoryOf({area:'Personal'}),'Personal');assert.equal(categoryOf({area:'X'}),'Otros');assert.equal(categoryOf({area:'X',category:'Y'}),'Y');
+  assert.throws(()=>parseLibrary({...original,entries:[{...original.entries[0],category:42}]}),/invalid/);
   for(const entry of original.entries) {
     assert.ok(isGraph(entry.graph),entry.id);
     assert.equal(networkBindings(syncNetworkInputs(entry.graph)).find(b=>b.issue),undefined,entry.id);
@@ -48,5 +54,5 @@ try {
   storeSaved(original.entries);assert.deepEqual(readSaved(),original.entries);
   storeSaved([{...original.entries[0],id:"blank",graph:{nodes:[],edges:[]}}]);assert.equal(readSaved()[0].graph.nodes.length,0);
   storeSaved([]);assert.deepEqual(readSaved(),[]);
-  console.log('Library checks passed: 51 graphs, 11 references, versioned/legacy roundtrip, persistent storage, malformed pins, dimensions and metadata.');
+  console.log('Library checks passed: 57 graphs, 11 references, versioned/legacy roundtrip, persistent storage, malformed pins, dimensions and metadata.');
 } finally {rmSync(temporary,{recursive:true,force:true});}

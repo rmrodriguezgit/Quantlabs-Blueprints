@@ -6,6 +6,7 @@
       "id": "polymarket-market-dashboard",
       "title": "Polymarket · dashboard de un mercado (BTC 5m)",
       "area": "Polymarket · decisiones UP/DOWN",
+      "category": "Laya y Polymarket",
       "description": "Polymarket Market elige cualquier mercado y Polymarket Dashboard muestra todo sobre él: outcomes, cuenta atrás, BTC vs precio a vencer, libro, flujo de operaciones, últimas operaciones, mercados del evento y concentración de tenedores.",
       "instructions": [
         "Requiere internet (Gamma, CLOB y Data API v2 públicas, sólo lectura).",

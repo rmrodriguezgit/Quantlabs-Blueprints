@@ -1,0 +1,92 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-5-sesgo-varianza",
+      "title": "Cap. 5 · 5 Sesgo y varianza: lineal frente a grado 9",
+      "area": "5 · Sesgo y varianza",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "Con pocos datos, un ajuste lineal tiene alto sesgo (error alto y parecido en TR y VA) y uno de grado 9 alta varianza (error ≈ 0 en TR y muy malo en VA).",
+      "instructions": [
+        "Usa los 20 primeros puntos: TR en posiciones pares y VA en impares. Compara MSE, R², sesgo (|l−p| medio) y varianza de las predicciones.",
+        "El R² muy negativo del modelo de alta varianza en VA significa que predice peor que la media.",
+        "Cambia los grados bajo/alto o el número de puntos para ver cómo cambia el equilibrio.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "biasvar",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "cap5_biasvar",
+              "label": "Sesgo y varianza",
+              "params": {
+                "points": 20,
+                "low_degree": 1,
+                "high_degree": 9
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-biasvar",
+            "source": "monthly",
+            "target": "biasvar",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

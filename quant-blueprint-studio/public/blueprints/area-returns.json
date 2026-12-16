@@ -6,6 +6,7 @@
       "id": "area-returns",
       "title": "Retornos diarios y acumulados",
       "area": "Datos e indicadores",
+      "category": "Datos y estadística",
       "description": "Indicadores seleccionables y gráficos con leyendas y colores.",
       "instructions": [
         "Carga y ejecuta. Selecciona cada nodo para modificar sus parámetros.",

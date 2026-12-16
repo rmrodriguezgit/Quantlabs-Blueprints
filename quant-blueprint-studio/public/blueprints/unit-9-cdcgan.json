@@ -6,6 +6,7 @@
       "id": "unit-9-cdcgan",
       "title": "Unidad 9 ampliación · cDCGAN 1D en herramientas",
       "area": "Modelos generativos",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Ventanas de retornos, condición causal (volatilidad + momentum), embedding de régimen, generador ConvTranspose1d y discriminador Conv1d.",
       "instructions": [
         "Propósito: generar escenarios de retornos condicionados por régimen bajista / lateral / alcista y compararlos con el mismo ruido.",

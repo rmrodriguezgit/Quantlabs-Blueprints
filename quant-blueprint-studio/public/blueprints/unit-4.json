@@ -6,6 +6,7 @@
       "id": "unit-4",
       "title": "Unidad 4 · Regularización y dirección",
       "area": "Regularización",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Etiqueta de dirección, referencia común y una herramienta por técnica: Dropout, L1, L2, BatchNorm y early stopping.",
       "instructions": [
         "Propósito: estimar la probabilidad de alza de la sesión siguiente y ver qué regularización generaliza mejor.",

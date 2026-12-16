@@ -6,6 +6,7 @@
       "id": "unit-2",
       "title": "Unidad 2 · Feedforward 11 → 64 → 32 → 1",
       "area": "Redes feedforward",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Diez segmentos de la infografía, una herramienta por paso: objetivo intradía, cortes, escalado TR, MLP, pérdida, checkpoint y evaluación con Ridge y costes.",
       "instructions": [
         "Propósito: estimar el intradía de la sesión siguiente (bps) con una MLP 11 → 64 → 32 → 1.",

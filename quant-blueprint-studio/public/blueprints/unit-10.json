@@ -6,6 +6,7 @@
       "id": "unit-10",
       "title": "Unidad 10 · Double DQN",
       "area": "Aprendizaje por refuerzo",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Entorno de trading simulado, redes online/target, replay buffer, objetivo Double DQN, sincronización y evaluación greedy.",
       "instructions": [
         "Propósito: aprender una política corto / efectivo / largo con costes y compararla con Q-learning, siempre largo y efectivo.",

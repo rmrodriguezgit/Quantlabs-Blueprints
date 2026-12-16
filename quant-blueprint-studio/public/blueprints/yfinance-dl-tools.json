@@ -6,6 +6,7 @@
       "id": "yfinance-dl-tools",
       "title": "DL Tools · pronóstico, clasificación y anomalías (SPY)",
       "area": "Machine learning",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Tres herramientas de Deep Learning independientes (LSTM, GRU, autoencoder) sobre los rendimientos de SPY; cada una se carga, ajusta, mide en holdout y se descarga de memoria al terminar.",
       "instructions": [
         "Requiere internet. Cada herramienta usa su checkpoint si existe; si no, se ajusta con las primeras ventanas de la entrada.",

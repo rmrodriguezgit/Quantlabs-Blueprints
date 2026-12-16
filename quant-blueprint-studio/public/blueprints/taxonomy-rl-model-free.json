@@ -6,6 +6,7 @@
       "id": "taxonomy-rl-model-free",
       "title": "Refuerzo · Model-Free",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Q-Learning, DQN y PPO aprenden la política directamente de la experiencia. Comparadas con comprar y mantener y efectivo.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

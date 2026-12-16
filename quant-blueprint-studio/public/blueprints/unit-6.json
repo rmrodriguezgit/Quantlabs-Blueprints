@@ -6,6 +6,7 @@
       "id": "unit-6",
       "title": "Unidad 6 · CNN 1D",
       "area": "Redes convolucionales",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Ventanas de 20 sesiones × 11 indicadores, Conv1d 32 → 64, pooling global y MLP aplanada de referencia.",
       "instructions": [
         "Propósito: usar veinte sesiones de once indicadores para estimar el intradía siguiente con filtros compartidos.",

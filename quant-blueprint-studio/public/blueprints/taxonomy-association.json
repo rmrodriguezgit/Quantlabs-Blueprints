@@ -6,6 +6,7 @@
       "id": "taxonomy-association",
       "title": "No supervisado · Reglas de asociación",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Apriori y FP-Growth descubren eventos que co-ocurren (soporte, confianza, lift, validación fuera de muestra).",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

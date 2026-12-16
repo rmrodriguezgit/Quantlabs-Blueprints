@@ -6,6 +6,7 @@
       "id": "nn-multicapa-yfinance",
       "title": "Redes Neuronales · MLP multicapa 128 → 64 → 32 (yfinance, embeddings, ajuste fino)",
       "area": "ML / Redes Neuronales · Time Series & yFinance",
+      "category": "Series temporales y yFinance",
       "description": "Submenú 17 de extremo a extremo: yfinance con fallback, guardia de errores, entrada con lags, TR/VA/TE purgado, escalador persistido, embeddings de calendario y régimen, tres capas ocultas duplicadas con configuración propia, salida Huber, entrenamiento con checkpoint, ajuste fino SPY → QQQ y predicción en vivo con bandas.",
       "instructions": [
         "Propósito: pronosticar el log-retorno del día siguiente con una MLP multicapa y reutilizarla en otro activo por ajuste fino.",

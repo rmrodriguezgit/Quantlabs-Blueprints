@@ -6,6 +6,7 @@
       "id": "unit-8-tools",
       "title": "Unidad 8 · Autoencoders en 10 herramientas",
       "area": "Representaciones",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Los diez segmentos de la infografía como nodos independientes: validar/dividir, estandarizar en TR, PCA, encoder, decoder, ruido, entrenar AE/DAE, seleccionar por reconstrucción, Ridge sobre factores y medición en test.",
       "instructions": [
         "Serie sintética reproducible, sin internet; cambia SPY / Market Data a yfinance para datos reales.",

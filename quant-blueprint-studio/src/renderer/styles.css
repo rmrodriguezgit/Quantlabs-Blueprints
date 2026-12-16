@@ -1227,7 +1227,30 @@ i.portfolio {
   flex-wrap: wrap;
 }
 .library-tools label {
-  margin-right: auto;
+  margin-right: 0;
+}
+.library-tools .library-search {
+  flex: 1;
+  min-width: 180px;
+  margin: 0 auto 0 0;
+}
+.library-body nav .library-group {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  padding: 0 4px 4px;
+  border-bottom: 1px solid #293544;
+  color: #7dcfff;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.library-body nav .library-group span {
+  color: #7c8da3;
+}
+.library-body nav .library-empty {
+  padding: 12px;
+  color: #7c8da3;
 }
 .blueprint-library select,
 .blueprint-library input {

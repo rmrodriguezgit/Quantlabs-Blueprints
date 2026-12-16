@@ -6,6 +6,7 @@
       "id": "notebook-curve-temporal",
       "title": "Notebook EUR/USD · evaluación temporal",
       "area": "Notebook · aproximación EUR/USD",
+      "category": "Notebook EUR/USD",
       "description": "Flujo del notebook documentado: cierres mensuales, coordenada artificial, OLS de grado 5 y seis variantes neuronales; benchmark con tiempos y errores sin broadcasting.",
       "instructions": [
         "La fuente descarga EURUSD=X con yfinance, 15 años. Para ejecutar sin internet selecciona synthetic en Market Data (los resultados serán ilustrativos).",

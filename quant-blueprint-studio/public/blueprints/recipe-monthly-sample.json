@@ -6,6 +6,7 @@
       "id": "recipe-monthly-sample",
       "title": "Receta · mensual → coordenada → centrado → Scatter",
       "area": "Herramientas · recetas modulares",
+      "category": "Datos y estadística",
       "description": "Reproduce resample(ME).last(), linspace(-2,2), resta de media y puntos; no requiere entrenar un modelo.",
       "instructions": [
         "Datos sintéticos por defecto; cambia Market Data a yfinance para EURUSD=X real.",

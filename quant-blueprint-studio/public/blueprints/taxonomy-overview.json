@@ -6,6 +6,7 @@
       "id": "taxonomy-overview",
       "title": "Machine Learning · mapa completo",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Supervisado, no supervisado (clustering, reducción, asociación, anomalías), semi-supervisado, auto-supervisado y refuerzo en un solo lienzo.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",

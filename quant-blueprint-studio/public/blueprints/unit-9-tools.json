@@ -6,6 +6,7 @@
       "id": "unit-9-tools",
       "title": "Unidad 9 · Modelos generativos en 10 herramientas",
       "area": "Modelos generativos",
+      "category": "Deep Learning · Unidades 2–10",
       "description": "Los diez segmentos de la infografía como nodos independientes: ventanas de 16 retornos, condición causal de volatilidad, purga en cortes, escalas TR, CVAE, reparametrización, MSE + β·KL, cGAN alternada, selección con ruido fijo en VA y evaluación de distribución, dependencia y colas en TE.",
       "instructions": [
         "Serie sintética reproducible, sin internet; cambia SPY / Market Data a yfinance para datos reales.",

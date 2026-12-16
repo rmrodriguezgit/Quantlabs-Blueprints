@@ -6,6 +6,7 @@
       "id": "yfinance-lstm-gru-intraday",
       "title": "Cómo programar: LSTM y GRU · siguiente intradía (SPY)",
       "area": "Machine learning",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Réplica de la infografía «Diez segmentos del código»: secuencias de 20 sesiones × 11 indicadores, LSTM, GRU y LSTM bidireccional, selección por MSE de validación y comparación con Ridge en puntos básicos.",
       "instructions": [
         "Requiere internet. Cambia ticker y periodo en yfinance Data.",

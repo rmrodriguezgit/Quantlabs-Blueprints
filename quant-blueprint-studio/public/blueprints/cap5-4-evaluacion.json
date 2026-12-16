@@ -1,0 +1,101 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-4-evaluacion",
+      "title": "Cap. 5 · 4 Evaluación: TR / VA / TE, sobreajuste y early stopping",
+      "area": "4 · Evaluación",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "Divide en entrenamiento, validación y test. Muestra el sobreajuste de OLS por grado, una red con early stopping sobre validación y el test medido una sola vez.",
+      "instructions": [
+        "Partición cronológica por defecto (50/25/25): en series financieras barajar mezcla el futuro con el pasado. Cambia a random para ver la ALERTA de mirada al futuro.",
+        "VA elige el grado OLS (el MSE de TR sólo baja; el de VA sube al sobreajustar) y detiene la red (early stopping, paciencia 100). TE se evalúa una vez.",
+        "La salida añade la columna Split (TR/VA/TE): puedes conectarla a otras herramientas que esperen una división.",
+        "El objetivo se centra con la media de TR: VA y TE no influyen en el ajuste ni en la elección.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "evaluation",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "cap5_evaluation",
+              "label": "Evaluación · TR / VA / TE",
+              "params": {
+                "split": "chronological",
+                "val_ratio": 0.25,
+                "test_ratio": 0.25,
+                "degrees": "1,5,9,13,17,21",
+                "dnn": true,
+                "hidden_layers": 2,
+                "hidden_units": 256,
+                "epochs": 3000,
+                "patience": 100,
+                "monitor": "val_loss",
+                "seed": 100
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-evaluation",
+            "source": "monthly",
+            "target": "evaluation",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

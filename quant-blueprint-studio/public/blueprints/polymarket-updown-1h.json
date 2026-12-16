@@ -6,6 +6,7 @@
       "id": "polymarket-updown-1h",
       "title": "Polymarket · LAYA UP/DOWN 1h",
       "area": "Polymarket · decisiones UP/DOWN",
+      "category": "Laya y Polymarket",
       "description": "Lee un mercado Up/Down de Polymarket (ventana 1h), combina P(UP) implícita, momentum, libro de órdenes y Laya-MLX con pesos editables y emite UP o DOWN.",
       "instructions": [
         "Requiere internet (Gamma y CLOB son APIs públicas de sólo lectura) y laya-mlx en .venv para la señal Laya; desactiva «Consultar Laya-MLX» si no está disponible.",

@@ -1,0 +1,94 @@
+{
+  "format": "quantlabs-blueprint-library",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "cap5-3-capacidad",
+      "title": "Cap. 5 · 3 Capacidad: grado OLS y tamaño de la red",
+      "area": "3 · Capacidad",
+      "category": "Fundamentos ML · Capítulo 5",
+      "description": "La capacidad define qué funciones puede aprender el modelo: grado en OLS; capas y unidades en una red. Más capacidad baja el MSE dentro de la muestra.",
+      "instructions": [
+        "Una herramienta: «Capacidad». Barre grados OLS (1,3,…,11) y dos redes (1×256 con 769 parámetros y 3×256 con 132 353).",
+        "Lee la tabla (MSE y parámetros por modelo) y los gráficos de ajuste. El MSE en muestra siempre baja: no prueba que el modelo generalice.",
+        "Ajusta «Grados OLS» y «Redes capasxunidades»; reduce las épocas si quieres un resultado más rápido.",
+        "Datos: EUR/USD real (EURUSD=X, 15 años) vía yfinance, como en el capítulo. Sin internet elige «synthetic» en Market Data: es un precio sintético de otra escala, los resultados son sólo ilustrativos.",
+        "La coordenada −2…2 es una feature artificial sin poder explicativo: el capítulo la usa para ilustrar ML como proceso, no para predecir el tipo de cambio.",
+        "Implementación PyTorch/scikit-learn del código Keras del libro: las curvas y errores serán parecidos, no idénticos."
+      ],
+      "graph": {
+        "nodes": [
+          {
+            "id": "source",
+            "type": "blueprint",
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "data": {
+              "kind": "source",
+              "label": "EUR/USD · yfinance (EURUSD=X)",
+              "params": {
+                "source": "yfinance",
+                "ticker": "EURUSD=X",
+                "years": 15
+              }
+            }
+          },
+          {
+            "id": "monthly",
+            "type": "blueprint",
+            "position": {
+              "x": 360,
+              "y": 60
+            },
+            "data": {
+              "kind": "curve_data",
+              "label": "Cierres mensuales + coordenada −2…2",
+              "params": {
+                "exclude_incomplete_month": false
+              }
+            }
+          },
+          {
+            "id": "capacity",
+            "type": "blueprint",
+            "position": {
+              "x": 680,
+              "y": 60
+            },
+            "data": {
+              "kind": "cap5_capacity",
+              "label": "Capacidad · OLS y DNN",
+              "params": {
+                "ols_degrees": "1,3,5,7,9,11",
+                "dnn": true,
+                "dnn_configs": "1x256,3x256",
+                "epochs": 1500,
+                "seed": 100
+              }
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "source-monthly",
+            "source": "source",
+            "target": "monthly",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "monthly-capacity",
+            "source": "monthly",
+            "target": "capacity",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          }
+        ]
+      }
+    }
+  ]
+}

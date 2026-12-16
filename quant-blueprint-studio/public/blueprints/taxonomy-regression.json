@@ -6,6 +6,7 @@
       "id": "taxonomy-regression",
       "title": "Supervisado · Regresión",
       "area": "Taxonomía ML · panorámica",
+      "category": "Machine learning clásico y taxonomía",
       "description": "Lineal múltiple, Lasso, Ridge, Árbol, Random Forest, XGBoost, KNN, SVR… Compare entrena todos en TR, elige en VA y mide TE una vez.",
       "instructions": [
         "Fuente synthetic para ejecutar sin internet; cambia a yfinance para activos reales. Todo lo ajustado usa sólo TR.",
