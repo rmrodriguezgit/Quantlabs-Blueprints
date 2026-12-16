@@ -28,7 +28,7 @@ try {
  const chart=portfolio.nodes.find(n=>n.data.kind==='plot');
  chart.data.params={title:'My returns',color:'Coral',series_labels:'Growth'};
  const styled=presentPlot({id:chart.id,title:'Old',origin:'SPY',chart_type:'line',source:'equity',x_key:'date',series:['max_sharpe'],rows:[]},chart,0);
- assert.equal(styled.title,'My returns');assert.equal(styled.colors.max_sharpe,'#f07777');assert.equal(styled.labels.max_sharpe,'Growth');
+ assert.equal(styled.title,'My returns');assert.equal(styled.colors.max_sharpe,'#ff5c5c');assert.equal(styled.labels.max_sharpe,'Growth');
  chart.data.params.series_labels='';assert.equal(presentPlot(styled,chart,0).labels.max_sharpe,'max_sharpe');
  const raw=createNode('source',0), center=createNode('center',1), selected=createNode('select_columns',2);
  const transforms={nodes:[raw,center,selected],edges:[{id:'r-c',source:raw.id,target:center.id,sourceHandle:'frame',targetHandle:'frame'},{id:'c-s',source:center.id,target:selected.id,sourceHandle:'frame',targetHandle:'frame'}]};

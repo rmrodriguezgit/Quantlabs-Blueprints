@@ -6783,14 +6783,14 @@ export function syncNetworkInputs(graph: Graph): Graph {
 }
 
 export const plotPalette: Record<string, string> = {
-  Mint: "#6cc9ac",
-  Violet: "#9c9af8",
-  Orange: "#f2ad65",
-  Blue: "#79b4ef",
-  Pink: "#ec9dd6",
-  Yellow: "#d5d77e",
-  Coral: "#f07777",
-  Cyan: "#56d9dd",
+  Blue: "#4da3ff",
+  Orange: "#ff9f1c",
+  Mint: "#2ee6a6",
+  Pink: "#ff5fcf",
+  Yellow: "#ffe14d",
+  Violet: "#a78bfa",
+  Coral: "#ff5c5c",
+  Cyan: "#22d3ee",
 };
 export interface MetricRow {
   metric_notes?: Record<string, string>;

@@ -146,10 +146,10 @@ class PortfolioTests(unittest.TestCase):
             chart=plot(result,{'plot_source':mode,'color':'Coral','title':'Named chart'},'plot-a')
             self.assertTrue(chart['rows'])
             self.assertEqual(chart['title'],'Named chart')
-            self.assertEqual(chart['colors'][chart['series'][0]],'#f07777')
+            self.assertEqual(chart['colors'][chart['series'][0]],'#ff5c5c')
         chart=plot(result,{'plot_source':'equity','plot_columns':'max_sharpe,min_variance','series_colors':'Blue,Orange','series_labels':'Growth,Defensive'},'plot-a')
         self.assertEqual(chart['labels'],{'max_sharpe':'Growth','min_variance':'Defensive'})
-        self.assertEqual(chart['colors']['min_variance'],'#f2ad65')
+        self.assertEqual(chart['colors']['min_variance'],'#ff9f1c')
         with self.assertRaisesRegex(ValueError,'Unknown plot color'):
             plot(result,{'color':'Invisible'},'plot-a')
 

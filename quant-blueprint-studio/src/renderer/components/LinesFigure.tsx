@@ -46,6 +46,12 @@ export function LinesFigure({ data }: { data: LinesData }) {
           paper_bgcolor: "rgba(0,0,0,0)",
           plot_bgcolor: "#0d1622",
           font: { color: "#c4d0e0" },
+          hoverlabel: {
+            bgcolor: "#0b1522",
+            bordercolor: "#4da3ff",
+            font: { color: "#f1f6fc", size: 12 },
+            align: "left",
+          },
           height: 400,
           margin: { l: 64, r: 20, t: 16, b: 96 },
           xaxis: { ...axis, title: { text: data.xtitle } },

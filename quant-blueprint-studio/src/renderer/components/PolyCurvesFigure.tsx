@@ -120,6 +120,12 @@ export function PolyCurvesFigure({ data }: { data: PolyCurvesData }) {
           paper_bgcolor: "rgba(0,0,0,0)",
           plot_bgcolor: "#0d1622",
           font: { color: "#c4d0e0" },
+          hoverlabel: {
+            bgcolor: "#0b1522",
+            bordercolor: "#4da3ff",
+            font: { color: "#f1f6fc", size: 12 },
+            align: "left",
+          },
           height: 440,
           margin: { l: 64, r: 20, t: 24, b: 52 },
           xaxis: { ...axis, title: { text: "Coordenada (−2…2)" } },

@@ -87,7 +87,9 @@ export function ChartPanel({ chart }: { chart: Chart }) {
           name: label,
           x: xs,
           y: ys,
-          hovertemplate: `${label}<br>${pretty(chart.x_key)}: %{x}<br>%{y:.5g}<extra></extra>`,
+          hovertemplate: bar
+            ? `${label}<br>${pretty(chart.x_key)}: %{x}<br>%{y:.5g}<extra></extra>`
+            : `${label}: %{y:.5g}<extra></extra>`, // modo unificado: el eje x ya encabeza la carátula
         };
         if (bar)
           return {
@@ -176,6 +178,12 @@ export function ChartPanel({ chart }: { chart: Chart }) {
           paper_bgcolor: "rgba(0,0,0,0)",
           plot_bgcolor: "#0d1622",
           font: { color: "#c4d0e0" },
+          hoverlabel: {
+            bgcolor: "#0b1522",
+            bordercolor: "#4da3ff",
+            font: { color: "#f1f6fc", size: 12 },
+            align: "left",
+          },
           height: 360,
           margin: { l: 64, r: 20, t: 14, b: long ? 120 : 92 },
           barmode: "group",

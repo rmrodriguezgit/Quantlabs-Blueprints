@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.5 — 2026-12-16
+
+- Paleta de los gráficos Plot más viva y con tonos alternados (azul, naranja, menta, rosa, amarillo, violeta, coral, cian): las series consecutivas se distinguen.
+- Carátulas (tooltips) legibles en todos los gráficos, Plotly y Recharts: fondo oscuro, texto claro y borde azul (antes fondo blanco con texto gris). En modo unificado la fecha aparece una sola vez.
+
 ## v0.10.4 — 2026-12-16
 
 - Gráficos Plot de columnas, precios y capital: ya no añaden la «media móvil N» sobre cada serie (con 700 filas duplicaba cada indicador con una versión suavizada y atenuaba la original). La media móvil queda sólo para gráficos de estudio ruidosos (pérdida por época).

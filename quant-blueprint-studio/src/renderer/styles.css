@@ -2932,3 +2932,31 @@ button.live-on { background: #f7768e33; border-color: #f7768e; }
 .plot-dock .plot-title strong{color:#e8eef5}
 .plot-dock header small{color:#8ea6bd}
 .rv-fig-title{font-weight:600;font-size:13px;color:#e8eef5;margin:10px 0 4px}
+
+/* Carátulas (tooltips) legibles en tema oscuro: Recharts y Plotly */
+.recharts-default-tooltip {
+  background: #0b1522 !important;
+  border: 1px solid #4da3ff66 !important;
+  border-radius: 8px;
+  box-shadow: 0 6px 22px #0008;
+}
+.recharts-tooltip-label {
+  color: #f1f6fc !important;
+  font-weight: 600;
+}
+.recharts-tooltip-item {
+  color: #e6eef8 !important;
+}
+.recharts-tooltip-item-name,
+.recharts-tooltip-item-value,
+.recharts-tooltip-item-separator,
+.recharts-tooltip-item-unit {
+  color: #e6eef8 !important;
+}
+.js-plotly-plot .hoverlayer .hovertext path {
+  fill: #0b1522 !important;
+  stroke: #4da3ff !important;
+}
+.js-plotly-plot .hoverlayer .hovertext text {
+  fill: #f1f6fc !important;
+}
