@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.11.1 — 2026-12-16
+
+- yfinance Data (y demás gráficos de estudio): desaparece la «media móvil N» sobre Close y Volumen; sólo la pérdida por época (muy ruidosa) la conserva.
+- Volumen y precio intradía: eje x por categorías con pocas marcas legibles (antes 885 fechas amontonadas) y sin huecos de noche/fin de semana; las barras intradía de Plot llevan hora (AAAA-MM-DD HH:MM) y ya no comparten etiqueta.
+- Velas: en intradía abren en las últimas 120 barras con eje por categorías.
+
 ## v0.11.0 — 2026-12-16
 
 - Nuevo tipo de gráfico **candlestick** (velas japonesas) en el nodo Plot (fuente «columns», requiere Open/High/Low/Close): velas verdes/rojas más las columnas elegidas (Close, EMA, SMA, VWAP, Bollinger…) como líneas finas. Con más de 150 barras se abre en las últimas 120 para que las velas se lean; se puede alejar y desplazar.

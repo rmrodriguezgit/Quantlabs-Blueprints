@@ -10,6 +10,12 @@ from .portfolio_nodes import PortfolioData, PortfolioResult
 PALETTE = {'Blue':'#4da3ff', 'Orange':'#ff9f1c', 'Mint':'#2ee6a6', 'Pink':'#ff5fcf', 'Yellow':'#ffe14d', 'Violet':'#a78bfa', 'Coral':'#ff5c5c', 'Cyan':'#22d3ee'}  # orden = tonos alternados: series consecutivas se distinguen
 
 
+def _stamp(date: Any) -> str:
+    """AAAA-MM-DD, o con hora (AAAA-MM-DD HH:MM) en datos intradía: dos barras de la misma jornada no pueden compartir etiqueta."""
+    ts = pd.Timestamp(date)
+    return ts.strftime('%Y-%m-%d %H:%M') if (ts.hour or ts.minute) else ts.strftime('%Y-%m-%d')
+
+
 def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
     mode = str(params.get('plot_source', 'auto'))
     kind = str(params.get('chart_type', 'line'))
@@ -39,7 +45,7 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
         rows, defaults, x_key = chosen['rows'], chosen['series'], chosen['x_key']
     elif mode == 'asset_prices' and isinstance(value, (PortfolioData, PortfolioResult)):
         data = value.data if isinstance(value, PortfolioResult) else value
-        rows = [{'date':str(date.date()), **{str(k):float(v) for k,v in row.items()}} for date,row in data.prices.iterrows()]
+        rows = [{'date':_stamp(date), **{str(k):float(v) for k,v in row.items()}} for date,row in data.prices.iterrows()]
         defaults = list(data.prices.columns)[:12]
     elif mode == 'weights' and isinstance(value, PortfolioResult):
         x_key = 'asset'
@@ -54,7 +60,7 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
             series_frame = np.log1p(daily).cumsum()
         else:
             series_frame = equity / equity.cummax().clip(lower=1) - 1
-        rows = [{'date':str(date.date()), **{str(k):float(v) for k,v in row.items()}} for date,row in series_frame.iterrows()]
+        rows = [{'date':_stamp(date), **{str(k):float(v) for k,v in row.items()}} for date,row in series_frame.iterrows()]
         defaults = list(daily.columns)[:12]
     elif mode == 'columns'  and isinstance(value, pd.DataFrame):
         numeric = list(value.select_dtypes(include=[np.number]).columns)
@@ -70,9 +76,9 @@ def plot(value: Any, params: dict[str, Any], node_id: str) -> dict[str, Any]:
             raise ValueError(f'Plot columns unavailable: {", ".join(sorted(missing))}. Enable those indicators or change the selected columns.')
         if requested_x and requested_x!='date':
             if requested_x not in numeric: raise ValueError('Frame X column must be date or an available numeric column.')
-            rows=[{'date':str(date.date()),requested_x:float(row[requested_x]),**{column:float(row[column]) for column in defaults}} for date,row in value.iterrows()]
+            rows=[{'date':_stamp(date),requested_x:float(row[requested_x]),**{column:float(row[column]) for column in defaults}} for date,row in value.iterrows()]
         else:
-            rows = [{'date': str(date.date()), **{column: float(row[column]) for column in defaults}} for date, row in value.iterrows()]
+            rows = [{'date': _stamp(date), **{column: float(row[column]) for column in defaults}} for date, row in value.iterrows()]
     elif mode == 'decomposition' and isinstance(value, (PreparedData, ModelResult)):
         data = value.prepared if isinstance(value, ModelResult) else value
         rows, defaults = data.decomposition, ['TR', 'VA', 'TE']

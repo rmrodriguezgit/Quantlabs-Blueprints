@@ -64,7 +64,15 @@ export function ChartPanel({ chart }: { chart: Chart }) {
       const many = chart.rows.length > 60;
       // La media móvil sólo ayuda en series ruidosas de estudio (pérdida por época). Precios, indicadores y curvas de capital se dibujan tal cual.
       const src = (chart as { source?: string }).source;
-      const smooth = src === undefined || src === "study";
+      // Sólo la pérdida por época (muy ruidosa) lleva media móvil; precios, volumen e indicadores se muestran tal cual.
+      const smooth =
+        (src === undefined || src === "study") && chart.x_key === "epoch";
+      const xs0 = chart.rows.map((r) => String(r[chart.x_key]));
+      const dateLike =
+        xs0.length > 0 && xs0.every((v) => /^\d{4}-\d{2}-\d{2}/.test(v));
+      const timeLike = dateLike && xs0.some((v) => v.length > 10);
+      // Datos intradía: eje por categorías (sin huecos de noche y fin de semana) con pocas marcas legibles.
+      const categorical = timeLike || (bar && !dateLike);
       const all: number[] = [];
       const asScatter = (name: string) =>
         type === "scatter" ||
@@ -205,7 +213,10 @@ export function ChartPanel({ chart }: { chart: Chart }) {
       let xRange: [unknown, unknown] | undefined;
       if (type === "candlestick" && chart.rows.length > 150) {
         const tail = chart.rows.slice(-120);
-        xRange = [tail[0][chart.x_key], tail[tail.length - 1][chart.x_key]];
+        const n0 = chart.rows.length;
+        xRange = timeLike
+          ? [n0 - 120 - 0.5, n0 - 0.5]
+          : [tail[0][chart.x_key], tail[tail.length - 1][chart.x_key]];
         const vals: number[] = [];
         tail.forEach((r) => {
           ["High", "Low", ...chart.series].forEach((k) => {
@@ -243,7 +254,8 @@ export function ChartPanel({ chart }: { chart: Chart }) {
             range: xRange,
             title: { text: pretty(chart.x_key) },
             tickangle: long ? -30 : undefined,
-            type: bar ? "category" : undefined,
+            type: categorical ? "category" : undefined,
+            nticks: categorical && xs0.length > 12 ? 8 : undefined,
           },
           yaxis: {
             ...AXIS,
