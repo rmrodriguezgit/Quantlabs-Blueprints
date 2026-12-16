@@ -429,8 +429,10 @@ def ols_multiple(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = No
 def _curves_figure(x: np.ndarray, raw: np.ndarray, regs: dict[int, np.ndarray], mean: float, d_best: int, split: np.ndarray) -> dict[str, Any]:
     """Datos originales y la curva de cada grado (en unidades del precio) para la figura interactiva."""
     grid = np.linspace(float(x.min()), float(x.max()), 240)
+    span = float(raw.max() - raw.min())
+    lo, hi = float(raw.min()) - .6 * span, float(raw.max()) + .6 * span  # fuera de esta ventana la curva se corta (no se dibuja la cola vertical)
     return {'x': x.tolist(), 'y': raw.tolist(), 'split': split.tolist(), 'grid': grid.tolist(), 'best': int(d_best),
-            'curves': [{'degree': int(d), 'y': (np.polyval(r, grid) + mean).tolist()} for d, r in regs.items()]}
+            'curves': [{'degree': int(d), 'y': [float(v) if lo <= v <= hi else None for v in np.polyval(r, grid) + mean]} for d, r in regs.items()]}
 
 
 def _poly_stats(x: np.ndarray, y: np.ndarray, degs: list[int]) -> dict[int, dict[str, float]]:
@@ -487,7 +489,7 @@ def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, i
     rep.formulas = ['ŷ = β₀ + β₁ x + β₂ x² + … + β_g x^g  (un modelo OLS por grado g)', 'β̂ = (X′X)⁻¹ X′y, con X = [1, x, …, x^g]', 'MAE = media |yᵢ − ŷᵢ|; MSE = media (yᵢ − ŷᵢ)²; RMSE = √MSE',
                     'AIC = n·ln(SRC/n) + 2k; BIC = n·ln(SRC/n) + k·ln(n)', 'F secuencial = [(SRC_{g−1} − SRC_g) / 1] / [SRC_g / (n − k)]: ¿añadir el grado g reduce el error más que el azar?']
     rep.equation = f'ŷ = ' + ' '.join([f'{c:+.4g}·x^{d_best - i}' if d_best - i else f'{c:+.4g}' for i, c in enumerate(np.polyfit(x[:a], y[:a], d_best))]) + f'   (grado {d_best}, objetivo Close − media)'
-    rep.metrics('data', [('Observaciones', n), ('Grados comparados', hi - lo + 1), ('Objetivo', f'Close − media ({mean:.6g})'), ('Regresor', 'coordenada −2…2')] +
+    rep.metrics('data', [('Observaciones', n), ('Grados comparados', len(degs)), ('Objetivo', f'Close − media ({mean:.6g})'), ('Regresor', 'coordenada −2…2')] +
                 ([] if mode == 'in_sample' else [('TR / VA / TE', f'{a} / {b - a} / {n - b}')]))
     rep.card('method', 'Modelo polinómico', f'OLS sobre monomios de la coordenada, un modelo por grado ({label}), sin regularizar.',
              'Cada grado añade un parámetro: el error de ajuste sólo baja, así que el grado se elige con datos que no se usaron para ajustar.')
@@ -505,9 +507,11 @@ def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, i
     rep.card('results', f'Grado elegido: {d_best}', f'Menor RMSE en {pick} ({R.g(floor)}) con {d_best + 1} parámetros; RMSE de referencia ({ref}) {R.g(best[f"{ref} RMSE"])}.',
              'En in_sample es sólo el que mejor aproxima estos datos (el más alto casi siempre gana).' if mode == 'in_sample' else
              'Elegido con VA, sin mirar TE: es la elección que se puede defender fuera de muestra.')
+    agree = by_aic == d_best and by_bic == d_best
     rep.card('results', 'Criterios alternativos', f'Parsimonia (menor grado a ≤ 5 % del mejor {pick}): grado {parsimonious} · AIC: {by_aic} · BIC: {by_bic} · F secuencial: mejora significativa hasta el grado {steps or lo}.',
-             'Si los criterios coinciden en un grado bajo y el elegido es mucho mayor, la ganancia es marginal: prefiere el modelo más simple.' if parsimonious < d_best else
-             'Los criterios son coherentes con el grado elegido.')
+             ('Si los criterios coinciden en un grado bajo y el elegido es mucho mayor, la ganancia es marginal: prefiere el modelo más simple.' if parsimonious < d_best else
+              'Los criterios son coherentes con el grado elegido.') if agree else
+             'AIC y BIC se calculan sólo con TR y premian el ajuste dentro de TR; VA/TE castigan esos grados al extrapolar. Por eso discrepan del grado elegido: manda la validación.')
     if len(table) > 1:
         deg = [r['grado'] for r in table]
         sets_ = ['muestra'] if mode == 'in_sample' else ['TR', 'VA', 'TE']
@@ -548,17 +552,20 @@ def _poly_report(table: list[dict[str, Any]], mode: str, size: tuple[int, int, i
         rep.check('validation', 'Grados que superan a la media en TE', 'info' if positive else 'alerta', f'{len(positive)} de {len(table)} grados con R² de TE > 0 ({", ".join(map(str, positive)) or "ninguno"}).',
                   'Estabilidad: si sólo unos pocos grados aciertan, el resultado depende de la elección del grado.' if len(positive) < len(table) else 'Todos superan a la media: la relación es estable ante el grado.')
         gap = best['VA RMSE'] / best['TR RMSE'] if best['TR RMSE'] > 0 else 1.0
-        rep.check('validation', 'Brecha TR → VA del grado elegido', 'exito' if gap <= 1.5 else 'alerta', f'RMSE VA / TR = {gap:.2f}.',
-                  'Error parecido fuera de la muestra de ajuste.' if gap <= 1.5 else 'El grado elegido ya pierde mucho fuera de TR: considera uno menor.')
+        rep.check('validation', 'Brecha TR → VA del grado elegido', 'exito' if gap <= 1.5 and best['VA R²'] > 0 else 'alerta', f'RMSE VA / TR = {gap:.2f}; R² VA {R.g(best["VA R²"])}.',
+                  'El grado elegido ya pierde mucho fuera de TR: considera uno menor.' if gap > 1.5 else
+                  'El error no se dispara, pero R² de VA ≤ 0: ni el grado elegido supera a la media de VA (el nivel de la serie cambió respecto a TR).' if best['VA R²'] <= 0 else
+                  'Error parecido fuera de la muestra de ajuste.')
     else:
         rep.check('validation', 'Lectura in_sample', 'info', 'MAE, MSE y RMSE sobre la misma muestra que ajusta.',
                   'Descriptivo: el error nunca sube con el grado y no mide pronóstico. Cambia a temporal para validar.')
-    rep.reading = [f'Parsimonia (el menor grado casi igual de bueno): grado {parsimonious}. Criterios de información: AIC → {by_aic}, BIC → {by_bic}; si coinciden con el elegido, la decisión es robusta.',
+    rep.reading = [f'Parsimonia (el menor grado casi igual de bueno): grado {parsimonious}. Criterios de información en TR: AIC → {by_aic}, BIC → {by_bic}' + ('; coinciden con el elegido.' if agree else f'; no coinciden con el grado {d_best} elegido por {pick}: TR premia la complejidad y la validación la rechaza.'),
                    ('Con evaluación temporal, subir el grado baja el error en TR pero VA y TE lo castigan: la cola del polinomio se dispara al extrapolar.' if mode == 'temporal' else 'En la misma muestra el error sólo baja con el grado: no mide pronóstico, sólo aproximación.'),
                    'Lee primero la figura de curvas: la línea gruesa es el grado elegido; los colores distintos permiten ver dónde los demás se separan de la serie.']
-    rep.cautions = ['La coordenada −2…2 es artificial: sirve para ver cómo se comportan los modelos, no para pronosticar.', 'Los grados altos se ajustan al ruido y extrapolan muy mal fuera del rango de TR.']
+    rep.cautions = ['La coordenada −2…2 es artificial: sirve para ver cómo se comportan los modelos, no para pronosticar.', 'Los grados altos se ajustan al ruido y extrapolan muy mal fuera del rango de TR.',
+                    'AIC, BIC y el F secuencial usan sólo las filas de ajuste (TR); no sustituyen a VA/TE.']
     rep.card('conclusion', 'Veredicto', f'El grado {d_best} es el elegido por {pick} (RMSE {R.g(best[f"{ref} RMSE"])} en {ref}); '
-             f'{"AIC/BIC y parsimonia sugieren " + str(parsimonious) if parsimonious != d_best else "parsimonia, AIC y BIC no contradicen la elección"}.')
+             f'{"parsimonia, AIC y BIC no contradicen la elección" if agree and parsimonious == d_best else f"parsimonia sugiere {parsimonious}, AIC {by_aic} y BIC {by_bic} (calculados sólo en TR)"}.')
     rep.step('Ajusta el rango de grados en el Inspector y vuelve a ejecutar para ver dónde empieza el sobreajuste.')
     rep.step('Para inferencia completa sobre una recta usa «OLS»; para varios regresores, «OLS múltiple».')
     return rep.build()

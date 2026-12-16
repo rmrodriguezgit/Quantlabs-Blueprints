@@ -58,7 +58,7 @@ def dnn_capacity(frame: pd.DataFrame, p: dict[str, Any], progress: Progress = No
             h = fit_dnn(net, x, y, epochs, lr=lr)
         fit = predict(net, x)
         fits[name], curves[name], hists[name] = fit, predict(net, grid), h
-        row: dict[str, Any] = {'modelo': name, 'capas': hl, 'unidades': hu, 'parámetros': n_params(net), 'épocas': len(h['loss'])}
+        row: dict[str, Any] = {'modelo': name, 'capas': hl, 'unidades': hu, 'parámetros': n_params(net), 'épocas': len(h['loss']), 'mejor época': h.get('best_epoch') or len(h['loss'])}
         for nm, sl in sets.items():
             m = error_metrics(y[sl], fit[sl])
             row.update({f'{nm} MAE': m['MAE'], f'{nm} MSE': m['MSE'], f'{nm} RMSE': m['RMSE'], f'{nm} R²': m['R²']})
@@ -99,22 +99,26 @@ def _dnn_report(table, hists, fits, curves, grid, x, raw, mean, mode, size, sets
     rep.card('method', 'Entrenamiento', f'RMSprop · lr {lr:g} · lote 32 · hasta {epochs} épocas · semilla {seed}' + (f' · parada temprana sobre VA (paciencia {patience})' if temporal else ''),
              'Con la misma semilla el resultado es reproducible; cambia la semilla para medir la variabilidad.')
     R.evaluation_card(rep, mode, a, b, n)
-    cols = ['Red', 'Parámetros', 'Épocas'] + [f'{nm} {k}' for nm in sets for k in ('MAE', 'MSE', 'RMSE', 'R²')]
-    rep.table('results', 'Error por red y partición (centrado)', cols, [[r['modelo'], r['parámetros'], r['épocas'], *[r[c] for c in cols[3:]]] for r in table], 'rmse')
+    cols = ['Red', 'Parámetros', 'Épocas', 'Mejor época'] + [f'{nm} {k}' for nm in sets for k in ('MAE', 'MSE', 'RMSE', 'R²')]
+    rep.table('results', 'Error por red y partición (centrado)', cols, [[r['modelo'], r['parámetros'], r['épocas'], r['mejor época'], *[r[c] for c in cols[4:]]] for r in table], 'rmse')
     colors = {nm: PALETTE[(2 * k + 1) % len(PALETTE)] for k, nm in enumerate(names)}
     traces = [_scatter('Datos', x, raw, '#8fb8ff', 5)] if not temporal else [_scatter(f'Datos {nm}', x[sl], raw[sl], c, 6) for (nm, sl), c in zip(sets.items(), ('#5ad1a8', '#ffd166', '#ff7a90'))]
     traces += [_line(nm, grid, curves[nm] + mean, colors[nm], 4 if nm == best['modelo'] else 2.5) for nm in names]
-    _lines(rep, 'results', 'Datos originales y curva aprendida por cada red', 'Coordenada (−2…2)', 'Close', traces, 'Cada color es una red; la línea gruesa es la de menor error.', 'residuos')
-    _lines(rep, 'results', 'Capacidad frente a error (escala log)', 'Parámetros entrenables', f'RMSE {pick}',
-           [_scatter(r['modelo'], [r['parámetros']], [r[f'{pick} RMSE']], colors[r['modelo']], 14) for r in table], 'Más parámetros no garantizan menos error si el entrenamiento no converge.')
+    _lines(rep, 'results', 'Datos originales y curva aprendida por cada red', 'Coordenada (−2…2)', 'Close', traces, ('Cada color es una red; la línea gruesa es la de menor error.' if len(names) > 1 else 'Puntos = datos por partición; la curva rosa es lo que aprendió la red (fuera de TR una red ReLU extrapola casi en línea recta).'), 'residuos')
+    if len(table) > 1:
+        _lines(rep, 'results', 'Capacidad frente a error', 'Parámetros entrenables', f'RMSE {pick}',
+               [_scatter(r['modelo'], [r['parámetros']], [r[f'{pick} RMSE']], colors[r['modelo']], 14) for r in table], 'Más parámetros no garantizan menos error si el entrenamiento no converge.')
     loss = []
     for nm in names:
         h = hists[nm]
         ep = list(range(1, len(h['loss']) + 1))
         win = min(25, len(ep))
-        loss.append(_line(f'{nm} · MSE TR (media móvil {win})', ep[win - 1:], np.convolve(h['loss'], np.ones(win) / win, mode='valid'), colors[nm], 3))
+        smooth = pd.Series(h['loss']).rolling(win, min_periods=1).mean().to_numpy()  # ventana creciente al inicio: sin salto artificial
+        loss.append(_line(f'{nm} · MSE TR (media móvil {win})', ep, smooth, colors[nm], 3))
         if temporal:
             loss.append(_line(f'{nm} · MSE VA', ep, h['val_loss'], colors[nm], 1.5))
+            if h.get('best_epoch'):
+                loss.append(_scatter(f'{nm} · mejor época {h["best_epoch"]} (pesos restaurados)', [h['best_epoch']], [h['val_loss'][h['best_epoch'] - 1]], '#ffffff', 11))
     _lines(rep, 'results', 'MSE por época', 'Época', 'MSE (centrado)', loss, 'La media móvil muestra la tendencia; RMSprop oscila entre épocas.', 'sobreajuste', ylog=True)
     for r in table:
         h = hists[r['modelo']]
@@ -122,7 +126,7 @@ def _dnn_report(table, hists, fits, curves, grid, x, raw, mean, mode, size, sets
         tail, mid = np.mean(tr[-max(5, len(tr) // 10):]), np.mean(tr[len(tr) // 2: len(tr) // 2 + max(5, len(tr) // 10)])
         stopped = h.get('stopped')
         rep.check('diagnostics', f'Convergencia · {r["modelo"]}', 'exito' if stopped or tail <= mid else 'alerta',
-                  f'{r["épocas"]} épocas; MSE TR {R.g(tr[0])} → {R.g(tr[-1])}.', 'El entrenamiento terminó o la pérdida sigue bajando poco.' if stopped or tail <= mid else 'La pérdida no mejora en la segunda mitad: sube las épocas o baja el lr.', 'sobreajuste')
+                  f'{r["épocas"]} épocas' + (f'; se detuvo y restauró los pesos de la época {r["mejor época"]} (mejor MSE VA).' if stopped else f'; MSE TR {R.g(tr[0])} → {R.g(tr[-1])}.'), 'La parada temprana evitó seguir sobreajustando TR.' if stopped else 'El entrenamiento terminó o la pérdida sigue bajando poco.' if tail <= mid else 'La pérdida no mejora en la segunda mitad: sube las épocas o baja el lr.', 'sobreajuste')
     if temporal:
         for r in table:
             gap = r['VA RMSE'] / r['TR RMSE'] if r['TR RMSE'] else float('nan')
@@ -135,13 +139,13 @@ def _dnn_report(table, hists, fits, curves, grid, x, raw, mean, mode, size, sets
     else:
         rep.check('validation', 'Alcance de la medida', 'info', 'Error medido con los mismos datos del ajuste.', 'Más capacidad siempre baja el MSE en muestra; si generaliza se mide con evaluación temporal o validación cruzada.', 'sobreajuste')
     skill = 1 - best[f'{ref} RMSE'] / base if base else float('nan')
-    rep.card('conclusion', 'Veredicto', f'{best["modelo"]}: RMSE {ref} {R.g(best[f"{ref} RMSE"])} (R² {R.g(best[f"{ref} R²"])}; {abs(skill):.0%} {"menos" if skill > 0 else "más"} de error que la media).')
+    rep.card('conclusion', 'Veredicto', f'{best["modelo"]}: RMSE {ref} {R.g(best[f"{ref} RMSE"])} (R² {R.g(best[f"{ref} R²"])} frente a la media de {ref}, que puede ser muy negativo cuando esa partición varía poco; {abs(skill):.0%} {"menos" if skill > 0 else "más"} de error que la media).')
     rep.reading = [f'{best["modelo"]} ({best["parámetros"]:,} parámetros) es la red con menor error{" en VA" if temporal else " de ajuste"}.',
                    (f'Entre {names[0]} ({table[0]["parámetros"]:,} par.) y {names[-1]} ({table[-1]["parámetros"]:,} par.) el RMSE {ref} va de {R.g(table[0][f"{ref} RMSE"])} a {R.g(table[-1][f"{ref} RMSE"])}: la capacidad extra {"mejora" if table[-1][f"{ref} RMSE"] < table[0][f"{ref} RMSE"] else "no mejora"} el resultado.' if len(table) > 1 else 'Con una sola configuración no hay comparación de capacidad.'),
                    ('Es una medida honesta: TE no intervino en el entrenamiento ni en la parada.' if temporal else 'Es una medida de muestra: una red grande puede aproximar casi cualquier curva.')]
     rep.cautions = [NOTE_COORD, 'PyTorch no reproduce bit a bit el Keras del libro; los errores serán parecidos, no idénticos.']
     rep.step('Compara con las herramientas «OLS» y «Evaluador de polinomios» sobre los mismos datos.')
-    rep.step('Prueba la evaluación temporal para ver si la capacidad extra generaliza.')
+    rep.step('Cambia la semilla o las capas/unidades para medir cuánto varía el resultado.' if temporal else 'Prueba la evaluación temporal para ver si la capacidad extra generaliza.')
     return rep.build()
 
 

@@ -6,7 +6,7 @@ export type PolyCurvesData = {
   split: string[];
   grid: number[];
   best: number;
-  curves: { degree: number; y: number[] }[];
+  curves: { degree: number; y: (number | null)[] }[];
 };
 
 /** Un color distinto por grado (paleta categórica legible sobre fondo oscuro). */
@@ -82,6 +82,7 @@ export function PolyCurvesFigure({ data }: { data: PolyCurvesData }) {
           name: `Grado ${c.degree}${best ? " ★" : ""}`,
           x: data.grid,
           y: c.y,
+          connectgaps: false,
           line: {
             color: PALETTE[k % PALETTE.length],
             width: best ? 4 : 1.8,
@@ -91,6 +92,19 @@ export function PolyCurvesFigure({ data }: { data: PolyCurvesData }) {
           hovertemplate: `Grado ${c.degree}<br>x = %{x:.3f}<br>ŷ = %{y:.5f}<extra></extra>`,
         });
       });
+      const bounds = ["VA", "TE"]
+        .map((n) => data.split.indexOf(n))
+        .filter((i) => i > 0)
+        .map((i) => (data.x[i - 1] + data.x[i]) / 2);
+      const shapes = bounds.map((xb) => ({
+        type: "line",
+        x0: xb,
+        x1: xb,
+        yref: "paper",
+        y0: 0,
+        y1: 1,
+        line: { color: "#8ea6bd", width: 1, dash: "dot" },
+      }));
       const axis = {
         gridcolor: "#223246",
         zerolinecolor: "#30445a",
@@ -113,6 +127,7 @@ export function PolyCurvesFigure({ data }: { data: PolyCurvesData }) {
             title: { text: "Close" },
             range: [lo - pad, hi + pad],
           },
+          shapes,
           showlegend: false,
           hovermode: "closest",
         },

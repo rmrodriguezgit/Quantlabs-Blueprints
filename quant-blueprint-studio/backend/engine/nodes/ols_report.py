@@ -145,9 +145,11 @@ def generalization_checks(rep: Report, errors: list[dict[str, Any]], baseline_rm
     tr, va, te = by['TR'], by.get('VA'), by['TE']
     if va is not None and tr['RMSE'] > 0:
         ratio = va['RMSE'] / tr['RMSE']
-        rep.check('validation', 'Brecha entre entrenamiento y validación', 'exito' if ratio <= 1.5 else 'alerta',
+        rep.check('validation', 'Brecha entre entrenamiento y validación', 'exito' if ratio <= 1.5 and va['R²'] > 0 else 'alerta',
                   f'RMSE TR {g(tr["RMSE"])} · VA {g(va["RMSE"])} (×{ratio:.2f}); R² VA {g(va["R²"])}.',
-                  'El error fuera de la muestra de ajuste es parecido: no hay señales de sobreajuste.' if ratio <= 1.5 else 'El error sube mucho fuera de TR: el modelo se ajustó al ruido.', 'sobreajuste')
+                  ('El error sube mucho fuera de TR: el modelo se ajustó al ruido.' if ratio > 1.5 else
+                   'El error no se dispara, pero R² de VA ≤ 0: el modelo no supera a la media de VA (el nivel de la serie cambió respecto a TR).' if va['R²'] <= 0 else
+                   'El error fuera de la muestra de ajuste es parecido: no hay señales de sobreajuste.'), 'sobreajuste')
     rep.check('validation', 'Prueba final (TE)', 'exito' if te['R²'] > 0 else 'alerta', f'RMSE {g(te["RMSE"])} · MAE {g(te["MAE"])} · R² {g(te["R²"])}.',
               'Mejora la predicción de la media del propio conjunto.' if te['R²'] > 0 else 'R² ≤ 0: no supera a predecir con la media de TE.')
     if baseline_rmse is not None:

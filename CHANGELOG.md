@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.10.2 — 2026-12-16
+
+Revisión del reporte de Cap. 5 · 4 (inconsistencias encontradas y corregidas):
+- Evaluador de polinomios: «Grados comparados» contaba 21 en vez de 6; la conclusión decía que AIC/BIC «no contradicen» el grado elegido cuando daban 21 y 9 (ahora explica que se calculan sólo en TR y manda la validación); las cautelas ya no incluyen texto de la pendiente de OLS ni de Keras.
+- «Brecha TR → VA» (OLS y polinomio) ya no marca Éxito si R² de VA ≤ 0.
+- Figura de curvas: las colas fuera de ventana se cortan y se marcan los límites TR | VA | TE.
+- Redes DNN: sin gráfico «capacidad frente a error» con una sola red; la media móvil del MSE ya no salta al inicio; se marca la mejor época (pesos restaurados) y se añade columna «Mejor época»; el siguiente paso ya no sugiere activar la evaluación temporal cuando ya lo está.
+
 ## v0.10.1 — 2026-12-16
 
 - Cap. 5 · 4 Evaluación se separa en tres herramientas independientes: **OLS** (recta), **Evaluador de polinomios** (grados 1,5,9,13,17,21, TR/VA/TE 50/25/25) y **Redes DNN · capacidad** (2x256 con early stopping sobre VA).
