@@ -61,7 +61,8 @@
               "params": {
                 "plot_source": "columns",
                 "plot_columns": "Close",
-                "title": "Precio tras control de calidad"
+                "title": "Precio tras control de calidad",
+                "chart_type": "candlestick"
               }
             }
           }

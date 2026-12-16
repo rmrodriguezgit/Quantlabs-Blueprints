@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.11.0 — 2026-12-16
+
+- Nuevo tipo de gráfico **candlestick** (velas japonesas) en el nodo Plot (fuente «columns», requiere Open/High/Low/Close): velas verdes/rojas más las columnas elegidas (Close, EMA, SMA, VWAP, Bollinger…) como líneas finas. Con más de 150 barras se abre en las últimas 120 para que las velas se lean; se puede alejar y desplazar.
+- Ejemplos con velas: «VWAP / MACD / EMA / SMA / BB», Market Data intradía (yfinance) y Control de calidad de datos.
+- Revisión de ejemplos con el mismo problema de escalas: «Retornos diarios y acumulados» pasa a dos gráficos (el retorno diario y el acumulado no comparten escala).
+
 ## v0.10.5 — 2026-12-16
 
 - Paleta de los gráficos Plot más viva y con tonos alternados (azul, naranja, menta, rosa, amarillo, violeta, coral, cian): las series consecutivas se distinguen.

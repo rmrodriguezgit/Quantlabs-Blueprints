@@ -116,7 +116,11 @@ export function ChartPanel({ chart }: { chart: Chart }) {
           ...base,
           type: "scatter",
           mode: many ? "lines" : "lines+markers",
-          line: { color, width: noisy ? 1 : 2.4 },
+          line: {
+            color,
+            width: type === "candlestick" ? 1.2 : noisy ? 1 : 2.4,
+            dash: type === "candlestick" && name === "Close" ? "dot" : "solid",
+          },
           opacity: noisy ? 0.55 : 1,
           marker: { color, size: 6 },
           connectgaps: true,
@@ -156,6 +160,34 @@ export function ChartPanel({ chart }: { chart: Chart }) {
         });
         traces.push(...(extra as typeof traces));
       }
+      if (type === "candlestick") {
+        const c = chart.rows.filter(
+          (r) =>
+            ["Open", "High", "Low", "Close"].every((k) => num(r[k]) !== null) &&
+            r[chart.x_key] !== undefined,
+        );
+        c.forEach((r) => {
+          all.push(r.High as number, r.Low as number);
+        });
+        traces.unshift({
+          type: "candlestick",
+          name: "Velas (OHLC)",
+          x: c.map((r) => r[chart.x_key]),
+          open: c.map((r) => r.Open),
+          high: c.map((r) => r.High),
+          low: c.map((r) => r.Low),
+          close: c.map((r) => r.Close),
+          increasing: {
+            line: { color: "#2ee6a6", width: 1.5 },
+            fillcolor: "#2ee6a6",
+          },
+          decreasing: {
+            line: { color: "#ff5c5c", width: 1.5 },
+            fillcolor: "#ff5c5c",
+          },
+          hoverinfo: "x+y",
+        } as unknown as (typeof traces)[number]);
+      }
       const positive = all.filter((v) => v > 0);
       const sorted = [...positive].sort((a, b) => a - b);
       const spiky =
@@ -168,7 +200,25 @@ export function ChartPanel({ chart }: { chart: Chart }) {
           positive.length === all.length &&
           all.length > 3 &&
           (spiky || Math.max(...all) / Math.min(...all) > 1000));
-      const range = useLog ? undefined : robustRange(all);
+      let range = useLog ? undefined : robustRange(all);
+      // Velas: con cientos de barras el cuerpo mide menos de un píxel. Se abre en las últimas 120 y el usuario puede alejar/desplazar.
+      let xRange: [unknown, unknown] | undefined;
+      if (type === "candlestick" && chart.rows.length > 150) {
+        const tail = chart.rows.slice(-120);
+        xRange = [tail[0][chart.x_key], tail[tail.length - 1][chart.x_key]];
+        const vals: number[] = [];
+        tail.forEach((r) => {
+          ["High", "Low", ...chart.series].forEach((k) => {
+            const v = num(r[k]);
+            if (v !== null) vals.push(v);
+          });
+        });
+        const lo = Math.min(...vals);
+        const hi = Math.max(...vals);
+        range = useLog
+          ? undefined
+          : [lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.05];
+      }
       const names = chart.rows.map((r) => String(r[chart.x_key]));
       const long = bar && names.some((n) => n.length > 12);
       Plotly.newPlot(
@@ -189,6 +239,8 @@ export function ChartPanel({ chart }: { chart: Chart }) {
           barmode: "group",
           xaxis: {
             ...AXIS,
+            rangeslider: { visible: false },
+            range: xRange,
             title: { text: pretty(chart.x_key) },
             tickangle: long ? -30 : undefined,
             type: bar ? "category" : undefined,

@@ -58,7 +58,8 @@
               "label": "3 · Close y medias",
               "params": {
                 "title": "QQQ 1h",
-                "plot_columns": "Close,SMA,EMA"
+                "plot_columns": "Close,SMA,EMA",
+                "chart_type": "candlestick"
               }
             }
           }

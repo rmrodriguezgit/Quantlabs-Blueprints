@@ -186,7 +186,13 @@ export interface NetworkSummary {
   }[];
 }
 export type ChartType =
-  "line" | "area" | "bar" | "scatter" | "scatter_line" | "histogram";
+  | "line"
+  | "area"
+  | "bar"
+  | "scatter"
+  | "scatter_line"
+  | "histogram"
+  | "candlestick";
 export type ReportItem =
   | {
       type: "card";
@@ -5919,6 +5925,7 @@ export const catalog: Record<Kind, Definition> = {
           "scatter",
           "scatter_line",
           "histogram",
+          "candlestick",
         ],
       },
       {

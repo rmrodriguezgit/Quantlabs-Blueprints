@@ -887,11 +887,30 @@
               "kind": "plot",
               "label": "Retornos diarios y acumulados",
               "params": {
-                "title": "Retornos diarios y acumulados",
+                "title": "Retorno logarítmico diario",
                 "plot_source": "columns",
-                "plot_columns": "LogReturn,CumulativeLogReturn",
+                "plot_columns": "LogReturn",
                 "chart_type": "line",
                 "color": "Blue"
+              }
+            }
+          },
+          {
+            "id": "plot-cum",
+            "type": "blueprint",
+            "position": {
+              "x": 600,
+              "y": 420
+            },
+            "data": {
+              "kind": "plot",
+              "label": "Retorno acumulado",
+              "params": {
+                "title": "Retorno logarítmico acumulado",
+                "plot_source": "columns",
+                "plot_columns": "CumulativeLogReturn",
+                "chart_type": "line",
+                "color": "Violet"
               }
             }
           }
@@ -912,6 +931,14 @@
             "sourceHandle": "frame",
             "targetHandle": "frame",
             "animated": true
+          },
+          {
+            "id": "features-plot-cum",
+            "source": "features",
+            "target": "plot-cum",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
           }
         ]
       }
@@ -924,7 +951,7 @@
       "description": "Indicadores seleccionables y gráficos con leyendas y colores.",
       "instructions": [
         "Carga y ejecuta. Technical Features calcula cada indicador a partir de OHLCV: EMA (exponencial, 20), SMA (simple, 50), VWAP (precio típico (H+L+C)/3 ponderado por volumen, ventana 20), Bollinger (media 20 ± 2σ) y MACD (EMA 12 − EMA 26, señal EMA 9).",
-        "Primer gráfico: el precio con los indicadores que están en su misma escala. Segundo gráfico: MACD, su señal y el histograma, que oscilan alrededor de 0 y no caben en la escala del precio.",
+        "Primer gráfico: velas japonesas (verde sube, rojo baja) y la línea Close con los indicadores que están en su misma escala. Segundo gráfico: MACD, su señal y el histograma, que oscilan alrededor de 0 y no caben en la escala del precio.",
         "Los gráficos dibujan las columnas tal cual salen del módulo (sin suavizado adicional). Cambia los periodos en el Inspector de Technical Features.",
         "Datos sintéticos de demostración; cambia la fuente a yfinance para cotizaciones reales."
       ],
@@ -988,10 +1015,10 @@
               "kind": "plot",
               "label": "Precio + EMA / SMA / VWAP / Bollinger",
               "params": {
-                "title": "Precio + EMA 20 / SMA 50 / VWAP 20 / Bollinger 20±2σ",
+                "title": "Velas + Close · EMA 20 / SMA 50 / VWAP 20 / Bollinger 20±2σ",
                 "plot_source": "columns",
                 "plot_columns": "Close,EMA,SMA,VWAP,BBUpper,BBMiddle,BBLower",
-                "chart_type": "line",
+                "chart_type": "candlestick",
                 "color": "Blue"
               }
             }
@@ -1100,7 +1127,8 @@
               "label": "3 · Close y medias",
               "params": {
                 "title": "QQQ 1h",
-                "plot_columns": "Close,SMA,EMA"
+                "plot_columns": "Close,SMA,EMA",
+                "chart_type": "candlestick"
               }
             }
           }
@@ -1301,7 +1329,8 @@
               "params": {
                 "plot_source": "columns",
                 "plot_columns": "Close",
-                "title": "Precio tras control de calidad"
+                "title": "Precio tras control de calidad",
+                "chart_type": "candlestick"
               }
             }
           }
