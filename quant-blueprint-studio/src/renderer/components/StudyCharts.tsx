@@ -62,6 +62,9 @@ export function ChartPanel({ chart }: { chart: Chart }) {
       const type = chart.chart_type;
       const bar = type === "bar" || type === "histogram";
       const many = chart.rows.length > 60;
+      // La media móvil sólo ayuda en series ruidosas de estudio (pérdida por época). Precios, indicadores y curvas de capital se dibujan tal cual.
+      const src = (chart as { source?: string }).source;
+      const smooth = src === undefined || src === "study";
       const all: number[] = [];
       const asScatter = (name: string) =>
         type === "scatter" ||
@@ -106,7 +109,7 @@ export function ChartPanel({ chart }: { chart: Chart }) {
             mode: "markers",
             marker: { color, size: 7, line: { color: "#0d1622", width: 0.5 } },
           };
-        const noisy = rows.length > 200;
+        const noisy = smooth && rows.length > 200;
         return {
           ...base,
           type: "scatter",
@@ -121,7 +124,7 @@ export function ChartPanel({ chart }: { chart: Chart }) {
         };
       });
       // Series largas y ruidosas (pérdida por época): se añade la media móvil para ver la tendencia.
-      if (!bar && type !== "scatter" && chart.rows.length > 200) {
+      if (smooth && !bar && type !== "scatter" && chart.rows.length > 200) {
         const extra: unknown[] = [];
         traces.forEach((t, k) => {
           if (asScatter(chart.series[k])) return;

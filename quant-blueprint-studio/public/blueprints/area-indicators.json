@@ -9,7 +9,9 @@
       "category": "Datos y estadística",
       "description": "Indicadores seleccionables y gráficos con leyendas y colores.",
       "instructions": [
-        "Carga y ejecuta. Selecciona cada nodo para modificar sus parámetros.",
+        "Carga y ejecuta. Technical Features calcula cada indicador a partir de OHLCV: EMA (exponencial, 20), SMA (simple, 50), VWAP (precio típico (H+L+C)/3 ponderado por volumen, ventana 20), Bollinger (media 20 ± 2σ) y MACD (EMA 12 − EMA 26, señal EMA 9).",
+        "Primer gráfico: el precio con los indicadores que están en su misma escala. Segundo gráfico: MACD, su señal y el histograma, que oscilan alrededor de 0 y no caben en la escala del precio.",
+        "Los gráficos dibujan las columnas tal cual salen del módulo (sin suavizado adicional). Cambia los periodos en el Inspector de Technical Features.",
         "Datos sintéticos de demostración; cambia la fuente a yfinance para cotizaciones reales."
       ],
       "graph": {
@@ -48,7 +50,16 @@
                 "use_sma": true,
                 "use_macd": true,
                 "use_vwap": true,
-                "use_bb": true
+                "use_bb": true,
+                "ema_window": 20,
+                "sma_window": 50,
+                "vwap_window": 20,
+                "bb_window": 20,
+                "bb_std": 2,
+                "macd_fast": 12,
+                "macd_slow": 26,
+                "macd_signal": 9,
+                "rsi_window": 14
               }
             }
           },
@@ -57,17 +68,36 @@
             "type": "blueprint",
             "position": {
               "x": 600,
-              "y": 180
+              "y": 60
             },
             "data": {
               "kind": "plot",
-              "label": "VWAP / MACD / EMA / SMA / BB",
+              "label": "Precio + EMA / SMA / VWAP / Bollinger",
               "params": {
-                "title": "VWAP / MACD / EMA / SMA / BB",
+                "title": "Precio + EMA 20 / SMA 50 / VWAP 20 / Bollinger 20±2σ",
                 "plot_source": "columns",
-                "plot_columns": "Close,EMA,SMA,VWAP,BBUpper,BBLower",
+                "plot_columns": "Close,EMA,SMA,VWAP,BBUpper,BBMiddle,BBLower",
                 "chart_type": "line",
                 "color": "Blue"
+              }
+            }
+          },
+          {
+            "id": "plot-macd",
+            "type": "blueprint",
+            "position": {
+              "x": 600,
+              "y": 300
+            },
+            "data": {
+              "kind": "plot",
+              "label": "MACD 12/26/9",
+              "params": {
+                "title": "MACD (12, 26) · señal 9 · histograma",
+                "plot_source": "columns",
+                "plot_columns": "MACD,MACDSignal,MACDHistogram",
+                "chart_type": "line",
+                "color": "Violet"
               }
             }
           }
@@ -85,6 +115,14 @@
             "id": "features-plot",
             "source": "features",
             "target": "plot",
+            "sourceHandle": "frame",
+            "targetHandle": "frame",
+            "animated": true
+          },
+          {
+            "id": "features-plot-macd",
+            "source": "features",
+            "target": "plot-macd",
             "sourceHandle": "frame",
             "targetHandle": "frame",
             "animated": true

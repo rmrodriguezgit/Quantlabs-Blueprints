@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.10.4 — 2026-12-16
+
+- Gráficos Plot de columnas, precios y capital: ya no añaden la «media móvil N» sobre cada serie (con 700 filas duplicaba cada indicador con una versión suavizada y atenuaba la original). La media móvil queda sólo para gráficos de estudio ruidosos (pérdida por época).
+- Ejemplo «VWAP / MACD / EMA / SMA / BB»: dos gráficos —precio con EMA 20, SMA 50, VWAP 20 y Bollinger 20±2σ; y MACD con señal e histograma, que no comparten escala con el precio— y explicación de cómo calcula cada indicador Technical Features.
+
 ## v0.10.3 — 2026-12-16
 
 - Sesgo y varianza: la curva que sale de la ventana ya no se recorta a una pared vertical (se corta); los diagnósticos esperados pasan de «Éxito» a «Info»; razones enormes se muestran como «más de un millón de veces».
